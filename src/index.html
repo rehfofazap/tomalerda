@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>tomalerda</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="vpn.css" />
 </head>
 <body>
   <!-- fundo: luzes na cor do tema + desenho do tema -->
@@ -83,7 +84,7 @@
       <nav>
         <button class="navItem active" data-page="home"><i data-i="home"></i>Início</button>
 
-        <p class="navTitle">Mensagens</p>
+        <p class="navTitle">Limpeza</p>
         <button class="navItem" data-page="dm"><i data-i="chat"></i>Privados</button>
         <button class="navItem" data-page="servers"><i data-i="server"></i>Servidores</button>
         <button class="navItem" data-page="keyword"><i data-i="key"></i>Palavra-chave</button>
@@ -91,9 +92,14 @@
         <button class="navItem" data-page="package"><i data-i="box"></i>Pacote de dados</button>
 
         <p class="navTitle">Conta</p>
+        <button class="navItem" data-page="perfil"><i data-i="user"></i>Meu perfil</button>
         <button class="navItem" data-page="friends"><i data-i="users"></i>Amigos e PVs</button>
         <button class="navItem" data-page="leave"><i data-i="logout"></i>Sair de servidores</button>
+        <button class="navItem" data-page="backup"><i data-i="download"></i>Backup e exportar</button>
         <button class="navItem" data-page="hypesquad"><i data-i="gem"></i>HypeSquad</button>
+
+        <p class="navTitle">Rede</p>
+        <button class="navItem" data-page="vpn"><i data-i="vpn"></i>VPN<span class="live" id="vpnDot"></span></button>
 
         <p class="navTitle">Automático</p>
         <button class="navItem" data-page="idle"><i data-i="moon"></i>Modo ausente<span class="live" id="idleDot"></span></button>
@@ -164,6 +170,18 @@
               <button class="row" data-go="friends" data-focus="cardCloseDms"><span class="rIco"><i data-i="xCircle"></i></span><span class="rText"><b>Fechar todos os PVs</b><small>E sair dos grupos, se quiser</small></span><i data-i="arrow"></i></button>
               <button class="row" data-go="leave"><span class="rIco"><i data-i="logout"></i></span><span class="rText"><b>Sair de todos os servidores</b><small>Menos os seus</small></span><i data-i="arrow"></i></button>
               <button class="row" data-go="hypesquad"><span class="rIco"><i data-i="gem"></i></span><span class="rText"><b>Casa do HypeSquad</b><small>Trocar ou sair</small></span><i data-i="arrow"></i></button>
+            </div>
+
+            <p class="section">Guardar antes de limpar</p>
+            <div class="rows">
+              <button class="row" data-go="backup" data-focus="cardBackup"><span class="rIco"><i data-i="download"></i></span><span class="rText"><b>Backup de mensagens</b><small>Salva um canal ou PV em HTML, JSON ou texto</small></span><i data-i="arrow"></i></button>
+              <button class="row" data-go="backup" data-focus="cardExport"><span class="rIco"><i data-i="users"></i></span><span class="rText"><b>Exportar amigos e servidores</b><small>Uma lista em arquivo</small></span><i data-i="arrow"></i></button>
+              <button class="row" data-go="perfil"><span class="rIco"><i data-i="user"></i></span><span class="rText"><b>Meu perfil</b><small>Selos, Nitro, conexões e idade da conta</small></span><i data-i="arrow"></i></button>
+            </div>
+
+            <p class="section">Rede</p>
+            <div class="rows">
+              <button class="row" data-go="vpn"><span class="rIco"><i data-i="vpn"></i></span><span class="rText"><b>VPN com split tunneling</b><small>WireSock + servidores da Proton: escolha o que passa pelo túnel</small></span><i data-i="arrow"></i></button>
             </div>
 
             <p class="section">Automático</p>
@@ -402,6 +420,190 @@
                 <li><i data-i="check"></i>Pede um segundo clique pra confirmar antes de sair</li>
               </ul>
               <button class="primary" id="leaveBtn">Sair de todos os servidores</button>
+            </div>
+          </section>
+
+          <!-- ================= MEU PERFIL ================= -->
+          <section class="page" data-page="perfil">
+            <div class="card prof">
+              <div class="profTop">
+                <img class="profAvatar" id="profAvatar" alt="" hidden />
+                <div class="profWho">
+                  <b id="profName">—</b>
+                  <small id="profTag"></small>
+                  <span class="profNitro" id="profNitro"></span>
+                </div>
+                <button class="ghost small" id="profReload">Atualizar</button>
+              </div>
+              <div class="miniStats">
+                <div><b id="profFriends">–</b><span>amigos</span></div>
+                <div><b id="profGuilds">–</b><span>servidores</span></div>
+                <div><b id="profAge">–</b><span>de conta</span></div>
+              </div>
+              <p class="section">Selos</p>
+              <div class="profBadges" id="profBadges"></div>
+              <p class="section">Contas conectadas</p>
+              <div class="profConns" id="profConns"></div>
+              <p class="hint" id="profHint"></p>
+            </div>
+          </section>
+
+          <!-- ================= BACKUP E EXPORTAR ================= -->
+          <section class="page" data-page="backup">
+            <div class="card" id="cardBackup">
+              <div class="cardHead">
+                <b>Backup de mensagens</b>
+                <small>Salva um canal ou PV numa pasta. Não apaga nada.</small>
+              </div>
+              <input id="bkChannel" placeholder="ID do canal ou do PV" inputmode="numeric" autocomplete="off" />
+              <div class="switchRow">
+                <div><b>Só as minhas mensagens</b><small>Desligado, salva a conversa toda</small></div>
+                <label class="toggle"><input type="checkbox" id="bkMine" checked /><span></span></label>
+              </div>
+              <div class="switchRow">
+                <div><b>Baixar fotos e anexos</b><small>Ficam na subpasta midias</small></div>
+                <label class="toggle"><input type="checkbox" id="bkMedia" /><span></span></label>
+              </div>
+              <div class="vSeg bkSeg" id="bkFormat">
+                <button class="on" data-v="html">HTML</button>
+                <button data-v="json">JSON</button>
+                <button data-v="txt">Texto</button>
+              </div>
+              <div class="inputRow">
+                <input id="bkDir" placeholder="Pasta de destino" readonly />
+                <button class="ghost small" id="bkPick">Escolher</button>
+              </div>
+              <button class="primary" id="bkGo">Fazer backup</button>
+              <p class="hint" id="bkMsg"></p>
+            </div>
+            <div class="card" id="cardExport">
+              <div class="cardHead">
+                <b>Exportar listas</b>
+                <small>Amigos ou servidores num arquivo JSON, na pasta escolhida acima</small>
+              </div>
+              <div class="two">
+                <button class="ghost" id="exFriends">Exportar amigos</button>
+                <button class="ghost" id="exGuilds">Exportar servidores</button>
+              </div>
+              <p class="hint" id="exMsg"></p>
+            </div>
+          </section>
+
+          <!-- ================= VPN ================= -->
+          <section class="page" data-page="vpn">
+            <div class="card vNotice" id="vNotice" hidden></div>
+
+            <div class="card idleHero vHero">
+              <span class="bigDot" id="vDot"><i data-i="vpn"></i></span>
+              <div class="idleText"><b id="vTitle">Desconectado</b><small id="vSub">Escolha um servidor e conecte.</small></div>
+              <button class="primary" id="vToggle">Conectar</button>
+            </div>
+
+            <div class="vStats">
+              <div><span>IP público</span><b id="vIp">—</b><em id="vMask"></em></div>
+              <div><span>Servidor</span><b id="vSrv">—</b></div>
+              <div><span>Latência</span><b id="vPing">—</b></div>
+              <div><span>Download</span><b id="vDown">—</b></div>
+              <div><span>Upload</span><b id="vUp">—</b></div>
+              <div><span>Conectado há</span><b id="vTime">—</b></div>
+            </div>
+            <p class="hint vIpHint" id="vIpHint"></p>
+
+            <div class="vSeg vTabs" id="vTabs">
+              <button class="on" data-t="servers">Servidores</button>
+              <button data-t="split">Split tunneling</button>
+              <button data-t="profile">Perfil Proton</button>
+              <button data-t="log">Registro</button>
+            </div>
+
+            <!-- servidores -->
+            <div class="vPane on" data-t="servers">
+              <div class="card">
+                <div class="vFilters">
+                  <input id="vSearch" placeholder="Buscar servidor ou país" autocomplete="off" />
+                  <select id="vCountry"><option value="">Todos os países</option></select>
+                  <select id="vSort">
+                    <option value="latency">Menor ping</option>
+                    <option value="name">Nome</option>
+                    <option value="country">País</option>
+                  </select>
+                </div>
+                <div class="vChips">
+                  <label class="chip"><input type="checkbox" id="vFav" /><span>Favoritos</span></label>
+                  <label class="chip"><input type="checkbox" id="vFree" /><span>Gratuitos</span></label>
+                  <label class="vRange">Ping até <input type="range" id="vMaxPing" min="20" max="520" step="10" value="520" /><b id="vMaxPingVal">sem limite</b></label>
+                </div>
+                <div class="vActions">
+                  <button class="primary small" id="vFast">Mais rápido</button>
+                  <button class="ghost small" id="vProbe">Medir ping</button>
+                  <button class="ghost small" id="vImport">Importar .conf</button>
+                </div>
+                <p class="hint">A carga do servidor só existe na API oficial da Proton, que não aceita apps de terceiros. Aqui o critério é o ping medido neste PC.</p>
+              </div>
+              <div class="card list vList" id="vList"></div>
+            </div>
+
+            <!-- split tunneling -->
+            <div class="vPane" data-t="split">
+              <div class="card">
+                <div class="cardHead"><b>Modo</b><small>O que passa pela VPN</small></div>
+                <div class="vSeg" id="sMode">
+                  <button data-v="exclude">Tudo, exceto a lista</button>
+                  <button data-v="include">Só o que está na lista</button>
+                </div>
+                <p class="hint" id="sModeHint"></p>
+              </div>
+              <div class="card">
+                <div class="cardHead"><b>Alvos</b><small>Programas, IPs, faixas ou domínios</small></div>
+                <div class="vAdd">
+                  <select id="sKind">
+                    <option value="app">Programa</option>
+                    <option value="ip">IP</option>
+                    <option value="cidr">Faixa (CIDR)</option>
+                    <option value="domain">Domínio</option>
+                  </select>
+                  <input id="sValue" placeholder="chrome.exe" autocomplete="off" spellcheck="false" />
+                  <button class="iconBtn" id="sPickApp" title="Escolher programa (.exe)"><i data-i="folder"></i></button>
+                  <button class="primary small" id="sAdd">Adicionar</button>
+                </div>
+                <p class="hint" id="sMsg"></p>
+                <div class="vTargets" id="sList"></div>
+              </div>
+              <div class="card" id="sRules">
+                <div class="cardHead"><b>Regras ativas</b><small>Vale na próxima vez que você conectar</small></div>
+                <ul class="vRules" id="sSummary"></ul>
+                <div class="vWarn" id="sWarn"></div>
+                <details class="vPrev"><summary>Ver a configuração gerada</summary><pre id="sPreview"></pre></details>
+              </div>
+            </div>
+
+            <!-- perfil Proton -->
+            <div class="vPane" data-t="profile">
+              <div class="card">
+                <div class="cardHead">
+                  <b>Importar da Proton</b>
+                  <small>Na sua conta Proton: Downloads, Configuração WireGuard. Baixe um .conf por servidor e importe aqui.</small>
+                </div>
+                <div class="vActions">
+                  <button class="primary small" id="vImport2">Escolher arquivos .conf</button>
+                  <button class="ghost small" id="vPasteBtn">Colar o texto</button>
+                </div>
+                <div class="sub" id="vPasteBox">
+                  <textarea id="vPaste" rows="6" spellcheck="false" placeholder="[Interface]&#10;PrivateKey = ...&#10;..."></textarea>
+                  <div class="inputRow">
+                    <input id="vPasteName" placeholder="Nome do servidor (ex.: NL-12)" />
+                    <button class="primary small" id="vPasteGo">Importar</button>
+                  </div>
+                </div>
+                <p class="hint" id="vImportMsg"></p>
+                <p class="hint">A chave privada vai para o Cofre de credenciais do Windows. O app recusa .conf com comandos (PostUp) e gera o arquivo final sozinho.</p>
+              </div>
+              <div class="card list" id="vProfiles"></div>
+            </div>
+
+            <!-- registro -->
+            <div class="vPane" data-t="log">
+              <div class="card"><pre class="vLog" id="vLog">Nada ainda.</pre></div>
             </div>
           </section>
 
@@ -666,6 +868,25 @@
   <script src="anime.min.js"></script>
   <script src="anim.js"></script>
   <script src="momentos.js"></script>
-  <script src="main.js"></script>
+  <script src="anim-vpn.js"></script>
+  <!-- app, na ordem em que roda (era um main.js só) -->
+  <script src="js/01-base.js"></script>
+  <script src="js/02-icones.js"></script>
+  <script src="js/03-estado-nav.js"></script>
+  <script src="js/04-log-progresso.js"></script>
+  <script src="js/05-config-fila.js"></script>
+  <script src="js/06-limpeza.js"></script>
+  <script src="js/07-api-hypesquad.js"></script>
+  <script src="js/08-contas.js"></script>
+  <script src="js/09-protecao.js"></script>
+  <script src="js/10-aparencia.js"></script>
+  <script src="js/11-app-atualizacao.js"></script>
+  <script src="js/12-modo-ausente.js"></script>
+  <script src="js/14-perfil-backup.js"></script>
+  <script src="js/vpn/tipos.js"></script>
+  <script src="js/vpn/servico.js"></script>
+  <script src="js/vpn/estado.js"></script>
+  <script src="js/vpn/ui.js"></script>
+  <script src="js/13-eventos.js"></script>
 </body>
 </html>

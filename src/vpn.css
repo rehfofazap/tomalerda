@@ -1,0 +1,158 @@
+/* Aba VPN, Meu perfil e Backup. Usa as variáveis de cor do app, então acompanha o tema. */
+
+.hint.err, .err { color: var(--red); }
+
+/* ---- aviso de instalação / administrador ---- */
+.vNotice { padding: 6px 18px; }
+.vNote { display: flex; align-items: center; gap: 12px; padding: 12px 0; flex-wrap: wrap; }
+.vNote + .vNote { border-top: 1px solid var(--line); }
+.vNote > div { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 2px; }
+.vNote b { font-size: 13.5px; }
+.vNote small { font-size: 12px; color: var(--dim); line-height: 1.45; }
+.vNote .small { width: auto; margin: 0; }
+
+/* ---- cabeçalho ---- */
+.vHero .bigDot.err { background: rgba(255, 95, 122, .14); color: var(--red); box-shadow: 0 0 0 5px rgba(255, 95, 122, .12); }
+#vSub.err { color: var(--red); }
+
+/* ---- números ---- */
+.vStats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+.vStats > div { border-radius: 14px; padding: 11px 14px; display: flex; flex-direction: column; gap: 3px; background: var(--glass); border: 1px solid var(--line); min-width: 0; }
+.vStats span { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+.vStats b { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vStats em { font-style: normal; font-size: 11px; color: var(--dim); }
+.vStats em.ok { color: var(--green); }
+.vStats em.warn { color: var(--amber); }
+.vStats em:empty { display: none; }
+.vIpHint { margin: 4px 2px 12px; }
+
+/* ---- segmentos e abas ---- */
+.vSeg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--field); border: 1px solid var(--line); margin-bottom: 14px; }
+.vSeg button { flex: 1; padding: 9px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--dim); font-weight: 600; font-size: 13px; transition: background .2s, color .2s; }
+.vSeg button:hover { color: var(--text); }
+.vSeg button.on { background: var(--grad); color: var(--on-a); box-shadow: 0 6px 16px -8px var(--glow); }
+.vTabs { margin-top: 6px; }
+.bkSeg { margin: 14px 0; }
+.vPane { display: none; }
+.vPane.on { display: block; animation: fade .25s ease; }
+
+/* ---- campos ---- */
+.vFilters select, .vAdd select {
+  background: var(--field); border: 1px solid var(--line); color: var(--text); border-radius: 12px;
+  padding: 11px 12px; font: inherit; font-size: 13px; color-scheme: dark; min-width: 0;
+}
+.vFilters select:focus, .vAdd select:focus { outline: none; border-color: var(--glow); box-shadow: 0 0 0 3px var(--soft); }
+.vFilters { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.vChips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.vRange { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: 12.5px; color: var(--dim); }
+.vRange input[type=range] { width: 150px; flex: none; }
+.vRange b { min-width: 64px; color: var(--text); font-weight: 600; }
+.vActions { display: flex; gap: 8px; flex-wrap: wrap; }
+.vActions .small { width: auto; margin: 0; }
+
+/* ---- lista de servidores ---- */
+.vList { padding: 6px 10px; }
+.vEmpty { padding: 22px 8px; text-align: center; color: var(--dim); font-size: 13px; margin: 0; }
+.vRow, .vProf { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 12px; cursor: pointer; transition: background .15s; }
+.vRow + .vRow, .vProf + .vProf { border-top: 1px solid var(--line); }
+.vRow:hover { background: var(--glass); }
+.vRow.sel { background: var(--soft); }
+.vRow.on { box-shadow: inset 3px 0 0 var(--green); }
+.vCc { flex: none; width: 38px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 11.5px; font-weight: 800; letter-spacing: .5px; background: var(--field); color: var(--a2); border: 1px solid var(--line); }
+.vInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.vInfo b { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vInfo small { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vTag { font-style: normal; margin-left: 8px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; padding: 2px 6px; border-radius: 6px; background: var(--soft); color: var(--a2); }
+.vPingTag { flex: none; min-width: 58px; text-align: right; font-size: 12.5px; font-weight: 600; color: var(--dim); font-variant-numeric: tabular-nums; }
+.vPingTag.good { color: var(--green); }
+.vPingTag.mid { color: var(--amber); }
+.vPingTag.bad { color: var(--red); }
+.vStar, .vX { flex: none; width: 30px; height: 30px; border: 0; border-radius: 9px; background: transparent; color: var(--dim); display: grid; place-items: center; transition: color .15s, background .15s; }
+.vStar svg, .vX svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vStar:hover, .vX:hover { background: var(--glass-2); color: var(--text); }
+.vStar.on { color: var(--amber); }
+.vStar.on svg { fill: currentColor; }
+.vX:hover { color: var(--red); }
+.vRow .small, .vProf .small { width: auto; margin: 0; padding: 8px 14px; }
+
+/* ---- split tunneling ---- */
+.vAdd { display: grid; grid-template-columns: 130px 1fr auto auto; gap: 8px; }
+.vAdd .small { width: auto; margin: 0; }
+.vTargets { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.vT { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); }
+.vT.off code { opacity: .45; text-decoration: line-through; }
+.vKind { flex: none; min-width: 66px; font-size: 10.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--a2); }
+.vT code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13px ui-monospace, Consolas, monospace; }
+.vRules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; }
+.vRules li { padding-left: 16px; position: relative; word-break: break-word; }
+.vRules li::before { content: ""; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--a); }
+.vWarn p { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; color: var(--amber); background: rgba(255, 196, 107, .09); border: 1px solid rgba(255, 196, 107, .25); }
+.vWarn:empty { display: none; }
+.vPrev { margin-top: 14px; }
+.vPrev summary { cursor: pointer; font-size: 12.5px; color: var(--dim); }
+.vPrev summary:hover { color: var(--a2); }
+.vPrev pre, .vLog { margin: 10px 0 0; padding: 12px; border-radius: 12px; background: var(--field); border: 1px solid var(--line); font: 12px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; max-height: 280px; overflow: auto; user-select: text; }
+.vLog { margin: 0; min-height: 120px; }
+
+/* ---- perfil Proton ---- */
+#vPasteBox textarea { margin: 12px 0 8px; font: 12px ui-monospace, Consolas, monospace; }
+#vPasteBox .inputRow .small { width: auto; margin: 0; }
+.vProf { cursor: default; }
+
+/* ---- meu perfil ---- */
+.profTop { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.profAvatar { width: 64px; height: 64px; border-radius: 20px; object-fit: cover; background: var(--field); flex: none; }
+.profWho { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.profWho b { font-size: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profWho small { font-size: 12.5px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profNitro { align-self: flex-start; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 8px; background: var(--field); color: var(--dim); }
+.profNitro.on { background: var(--grad); color: var(--on-a); }
+.profTop .small { width: auto; margin: 0; }
+.profBadges, .profConns { display: flex; flex-wrap: wrap; gap: 6px; }
+.profChip { padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--glass); border: 1px solid var(--line); }
+.profNone { font-size: 12.5px; color: var(--dim); }
+.prof .section { margin-top: 18px; }
+.prof .miniStats { margin-bottom: 0; }
+
+/* ---- backup ---- */
+#cardBackup > input { margin-bottom: 4px; }
+#cardBackup .inputRow { margin-bottom: 12px; }
+
+/* ---- acabamento: vidro, brilho e movimento ---- */
+.vStats > div, .vList, .vNotice, .vHero {
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.vStats > div { transition: transform .25s cubic-bezier(.2, .8, .2, 1), border-color .25s, box-shadow .25s; }
+.vStats > div:hover { transform: translateY(-2px); border-color: var(--soft-2); box-shadow: 0 12px 26px -16px var(--glow), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.vRow { position: relative; transition: background .2s, transform .2s cubic-bezier(.2, .8, .2, 1); }
+.vRow:hover { transform: translateX(3px); }
+.vRow.on::after { content: ""; position: absolute; left: 41px; top: 9px; width: 8px; height: 8px; border: 2px solid var(--bg, #14090f); border-radius: 50%; background: var(--green); animation: vpnPulse 1.8s ease-out infinite; pointer-events: none; }
+.vCc { transition: transform .2s, color .2s, border-color .2s; }
+.vRow:hover .vCc { transform: scale(1.08) rotate(-3deg); color: var(--text); border-color: var(--soft-2); }
+.vT { transition: transform .2s, border-color .2s; }
+.vT:hover { transform: translateX(3px); border-color: var(--soft-2); }
+.vSeg button.on { position: relative; overflow: hidden; }
+.vSeg button.on::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .28) 50%, transparent 70%); transform: translateX(-100%); animation: vpnShine 3.2s ease-in-out infinite; pointer-events: none; }
+.vHero .bigDot { position: relative; }
+.vHero .bigDot.on { animation: vpnGlow 2.6s ease-in-out infinite; }
+.vRingFx { position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--green); pointer-events: none; }
+.profAvatar { box-shadow: 0 0 0 3px var(--soft), 0 14px 30px -14px var(--glow); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.profAvatar:hover { transform: scale(1.06) rotate(-2deg); }
+.profChip { transition: transform .2s, border-color .2s, background .2s; }
+.profChip:hover { transform: translateY(-2px); border-color: var(--soft-2); background: var(--soft); }
+@keyframes vpnPulse { 0% { box-shadow: 0 0 0 0 rgba(79, 227, 168, .55); } 100% { box-shadow: 0 0 0 9px rgba(79, 227, 168, 0); } }
+@keyframes vpnShine { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@keyframes vpnGlow { 50% { box-shadow: 0 0 0 9px rgba(79, 227, 168, .08), 0 10px 30px -8px var(--glow); } }
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .vRow:hover, .vT:hover, .vStats > div:hover { transform: none; }
+}
+.still .vRow.on::after, .still .vSeg button.on::after, .still .vHero .bigDot.on { animation: none; }
+
+@media (max-width: 760px) {
+  .vStats { grid-template-columns: repeat(2, 1fr); }
+  .vFilters { grid-template-columns: 1fr; }
+  .vRange { margin-left: 0; }
+  .vAdd { grid-template-columns: 1fr auto; }
+  .vAdd select, .vAdd input { grid-column: 1 / -1; }
+}

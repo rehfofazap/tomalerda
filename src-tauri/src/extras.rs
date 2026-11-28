@@ -1,0 +1,397 @@
+//! Extras de conta (ideias vindas do BrunnoClear): backup de mensagens, ver o
+//! próprio perfil e exportar listas. Só LEITURA: nada aqui apaga nem envia.
+//!
+//! O token só vai para discord.com. Os anexos do backup vêm do CDN do Discord
+//! e são baixados sem o token.
+
+use crate::discord::{is_snowflake, Client, API, CANCELLED};
+use crate::AppState;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use tauri::{AppHandle, Emitter, State};
+
+const MAX_MESSAGES: usize = 500_000;
+const MAX_MEDIA_BYTES: u64 = 100 * 1024 * 1024;
+const DISCORD_EPOCH_MS: i64 = 1_420_070_400_000;
+
+fn now_secs() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+fn dir_ok(p: &str) -> Result<PathBuf, String> {
+    let d = PathBuf::from(p);
+    if p.trim().is_empty() || !d.is_dir() {
+        return Err("Escolha uma pasta que exista.".into());
+    }
+    Ok(d)
+}
+
+fn s<'a>(v: &'a Value, k: &str) -> &'a str {
+    v.get(k).and_then(Value::as_str).unwrap_or("")
+}
+
+fn html_escape(t: &str) -> String {
+    t.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+}
+
+/// Nome de arquivo seguro: só letras, números, ponto, hífen e sublinhado.
+pub fn safe_name(name: &str) -> String {
+    let n: String = name
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') { c } else { '_' })
+        .take(80)
+        .collect();
+    let n = n.trim_matches('.').to_string();
+    if n.is_empty() { "arquivo".into() } else { n }
+}
+
+/// Só baixa anexo do CDN do Discord.
+fn is_cdn(url: &str) -> bool {
+    reqwest::Url::parse(url).is_ok_and(|u| {
+        u.scheme() == "https" && matches!(u.host_str(), Some("cdn.discordapp.com") | Some("media.discordapp.net"))
+    })
+}
+
+// ---------------------------------------------------------------------------
+// Backup de mensagens
+// ---------------------------------------------------------------------------
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupCfg {
+    pub token: String,
+    pub is_bot: bool,
+    pub channel_id: String,
+    pub only_mine: bool,
+    /// `json` | `txt` | `html`
+    pub format: String,
+    pub with_media: bool,
+    pub out_dir: String,
+}
+
+fn render_txt(msgs: &[Value]) -> String {
+    let mut out = String::new();
+    for m in msgs {
+        let who = m.get("author").map(|a| s(a, "username")).unwrap_or("?");
+        out.push_str(&format!("[{}] {}: {}\n", s(m, "timestamp"), who, s(m, "content")));
+        for a in m.get("attachments").and_then(Value::as_array).into_iter().flatten() {
+            out.push_str(&format!("    anexo: {}\n", s(a, "url")));
+        }
+    }
+    out
+}
+
+fn render_html(msgs: &[Value], title: &str) -> String {
+    let mut out = format!(
+        "<!doctype html><meta charset=utf-8><title>{t}</title><style>body{{background:#111;color:#ddd;font:14px system-ui;max-width:820px;margin:24px auto;padding:0 16px}}\
+         .m{{padding:8px 0;border-bottom:1px solid #222}}.a{{color:#fff;font-weight:600}}.t{{color:#777;font-size:12px;margin-left:8px}}\
+         .f{{color:#8ab4ff;font-size:13px}}pre{{white-space:pre-wrap;margin:4px 0;font:inherit}}</style><h2>{t}</h2>",
+        t = html_escape(title)
+    );
+    for m in msgs {
+        let who = m.get("author").map(|a| s(a, "username")).unwrap_or("?");
+        out.push_str(&format!(
+            "<div class=m><span class=a>{}</span><span class=t>{}</span><pre>{}</pre>",
+            html_escape(who),
+            html_escape(s(m, "timestamp")),
+            html_escape(s(m, "content"))
+        ));
+        for a in m.get("attachments").and_then(Value::as_array).into_iter().flatten() {
+            let file = a.get("local").and_then(Value::as_str).unwrap_or("");
+            let label = html_escape(s(a, "filename"));
+            if file.is_empty() {
+                out.push_str(&format!("<div class=f>{label}</div>"));
+            } else {
+                out.push_str(&format!("<div class=f><a href=\"{}\">{label}</a></div>", html_escape(file)));
+            }
+        }
+        out.push_str("</div>");
+    }
+    out
+}
+
+async fn download_media(msgs: &mut [Value], folder: &Path, app: &AppHandle, cancel: &AtomicBool) -> Result<usize, String> {
+    let http = reqwest::Client::builder()
+        .https_only(true)
+        .timeout(Duration::from_secs(60))
+        .build()
+        .map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(folder.join("midias")).map_err(|e| e.to_string())?;
+    let mut saved = 0;
+    for m in msgs.iter_mut() {
+        let mid = s(m, "id").to_string();
+        let Some(list) = m.get_mut("attachments").and_then(Value::as_array_mut) else { continue };
+        for a in list.iter_mut() {
+            if cancel.load(Ordering::SeqCst) {
+                return Err(CANCELLED.into());
+            }
+            let url = s(a, "url").to_string();
+            if !is_cdn(&url) {
+                continue;
+            }
+            let big = a.get("size").and_then(Value::as_u64).unwrap_or(0) > MAX_MEDIA_BYTES;
+            if big {
+                continue;
+            }
+            let name = format!("{mid}_{}", safe_name(s(a, "filename")));
+            let ok = async {
+                let resp = http.get(&url).send().await.ok()?;
+                if !resp.status().is_success() {
+                    return None;
+                }
+                let bytes = resp.bytes().await.ok()?;
+                if bytes.len() as u64 > MAX_MEDIA_BYTES {
+                    return None;
+                }
+                std::fs::write(folder.join("midias").join(&name), &bytes).ok()
+            }
+            .await;
+            if ok.is_some() {
+                a["local"] = json!(format!("midias/{name}"));
+                saved += 1;
+                let _ = app.emit("backup-progress", json!({ "phase": "media", "media": saved }));
+            }
+        }
+    }
+    Ok(saved)
+}
+
+async fn do_backup(app: AppHandle, cfg: BackupCfg, cancel: Arc<AtomicBool>) -> Result<Value, String> {
+    if !is_snowflake(&cfg.channel_id) {
+        return Err("O ID do canal é inválido (só números).".into());
+    }
+    if !matches!(cfg.format.as_str(), "json" | "txt" | "html") {
+        return Err("Formato inválido.".into());
+    }
+    let out_dir = dir_ok(&cfg.out_dir)?;
+    let client = Client::new(&cfg.token, cfg.is_bot, Some(app.clone()))?;
+    let me = client.me().await?;
+
+    let mut all: Vec<Value> = Vec::new();
+    let mut before: Option<String> = None;
+    loop {
+        let mut url = format!("{API}/channels/{}/messages?limit=100", cfg.channel_id);
+        if let Some(b) = &before {
+            url.push_str(&format!("&before={b}"));
+        }
+        let page: Vec<Value> = client.get_json(&url, &cancel).await?;
+        let Some(last) = page.last() else { break };
+        before = Some(s(last, "id").to_string());
+        let n = page.len();
+        for m in page {
+            let mine = m.get("author").map(|a| s(a, "id") == me.id).unwrap_or(false);
+            if !cfg.only_mine || mine {
+                all.push(m);
+            }
+        }
+        let _ = app.emit("backup-progress", json!({ "phase": "messages", "saved": all.len() }));
+        if n < 100 || all.len() >= MAX_MESSAGES {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+    }
+    all.reverse(); // do mais antigo para o mais novo
+
+    let folder = out_dir.join(format!("tomalerda-backup-{}-{}", cfg.channel_id, now_secs()));
+    std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+    let media = if cfg.with_media { download_media(&mut all, &folder, &app, &cancel).await? } else { 0 };
+
+    let (file, body) = match cfg.format.as_str() {
+        "json" => ("mensagens.json", serde_json::to_string_pretty(&all).map_err(|e| e.to_string())?),
+        "txt" => ("mensagens.txt", render_txt(&all)),
+        _ => ("mensagens.html", render_html(&all, &format!("Backup do canal {}", cfg.channel_id))),
+    };
+    std::fs::write(folder.join(file), body).map_err(|e| e.to_string())?;
+    Ok(json!({ "path": folder.display().to_string(), "messages": all.len(), "media": media }))
+}
+
+/// Faz o backup em segundo plano. Eventos: `backup-progress`, `backup-finished`, `backup-error`.
+/// Para parar, o app usa o mesmo `stop_deletion`.
+#[tauri::command]
+pub async fn backup_messages(app: AppHandle, state: State<'_, AppState>, config: BackupCfg) -> Result<(), String> {
+    if state.running.swap(true, Ordering::SeqCst) {
+        return Err("Já existe uma tarefa em andamento.".into());
+    }
+    state.cancel.store(false, Ordering::SeqCst);
+    let (cancel, running) = (state.cancel.clone(), state.running.clone());
+    tauri::async_runtime::spawn(async move {
+        let res = do_backup(app.clone(), config, cancel).await;
+        running.store(false, Ordering::SeqCst);
+        let _ = match res {
+            Ok(v) => app.emit("backup-finished", v),
+            Err(e) if e == CANCELLED => app.emit("backup-error", "Backup cancelado."),
+            Err(e) => app.emit("backup-error", e),
+        };
+    });
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Perfil da conta
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize)]
+pub struct Connection {
+    pub kind: String,
+    pub name: String,
+    pub verified: bool,
+}
+
+#[derive(Serialize)]
+pub struct Profile {
+    pub id: String,
+    pub username: String,
+    pub global_name: Option<String>,
+    pub avatar_url: Option<String>,
+    pub premium: String,
+    pub badges: Vec<String>,
+    pub created_ms: i64,
+    pub mfa: bool,
+    pub locale: String,
+    pub connections: Vec<Connection>,
+    pub friends: Option<usize>,
+    pub guilds: Option<String>,
+}
+
+const BADGES: &[(u64, &str)] = &[
+    (1, "Equipe Discord"), (2, "Parceiro"), (4, "HypeSquad Events"), (8, "Caçador de bugs"),
+    (64, "HypeSquad Bravery"), (128, "HypeSquad Brilliance"), (256, "HypeSquad Balance"),
+    (512, "Apoiador antigo"), (16384, "Caçador de bugs (ouro)"), (131072, "Dev de bot verificado"),
+    (262144, "Moderador certificado"), (4194304, "Desenvolvedor ativo"),
+];
+
+pub fn badges_from(flags: u64) -> Vec<String> {
+    BADGES.iter().filter(|(bit, _)| flags & bit != 0).map(|(_, n)| n.to_string()).collect()
+}
+
+pub fn created_ms(id: &str) -> i64 {
+    id.parse::<u64>().map(|n| (n >> 22) as i64 + DISCORD_EPOCH_MS).unwrap_or(0)
+}
+
+#[tauri::command]
+pub async fn my_profile(token: String, is_bot: bool) -> Result<Profile, String> {
+    let c = Client::new(&token, is_bot, None)?;
+    let never = AtomicBool::new(false);
+    let me: Value = c.get_json(&format!("{API}/users/@me"), &never).await?;
+    let id = s(&me, "id").to_string();
+    let flags = me.get("public_flags").and_then(Value::as_u64).unwrap_or(0);
+    let premium = match me.get("premium_type").and_then(Value::as_u64).unwrap_or(0) {
+        1 => "Nitro Classic",
+        2 => "Nitro",
+        3 => "Nitro Basic",
+        _ => "Sem Nitro",
+    };
+    let avatar_url = me
+        .get("avatar")
+        .and_then(Value::as_str)
+        .map(|h| format!("https://cdn.discordapp.com/avatars/{id}/{h}.png?size=128"));
+    // Conexões, amigos e servidores: bots não têm acesso, então falhar aqui não é erro.
+    let connections = c
+        .get_json::<Vec<Value>>(&format!("{API}/users/@me/connections"), &never)
+        .await
+        .map(|v| {
+            v.iter()
+                .map(|x| Connection { kind: s(x, "type").into(), name: s(x, "name").into(), verified: x.get("verified").and_then(Value::as_bool).unwrap_or(false) })
+                .collect()
+        })
+        .unwrap_or_default();
+    let friends = c
+        .get_json::<Vec<Value>>(&format!("{API}/users/@me/relationships"), &never)
+        .await
+        .ok()
+        .map(|v| v.iter().filter(|r| r.get("type").and_then(Value::as_u64) == Some(1)).count());
+    let guilds = c
+        .get_json::<Vec<Value>>(&format!("{API}/users/@me/guilds?limit=200"), &never)
+        .await
+        .ok()
+        .map(|v| if v.len() >= 200 { "200+".to_string() } else { v.len().to_string() });
+    Ok(Profile {
+        username: s(&me, "username").into(),
+        global_name: me.get("global_name").and_then(Value::as_str).map(String::from),
+        avatar_url,
+        premium: premium.into(),
+        badges: badges_from(flags),
+        created_ms: created_ms(&id),
+        mfa: me.get("mfa_enabled").and_then(Value::as_bool).unwrap_or(false),
+        locale: s(&me, "locale").into(),
+        id,
+        connections,
+        friends,
+        guilds,
+    })
+}
+
+// ---------------------------------------------------------------------------
+// Exportar listas (amigos e servidores)
+// ---------------------------------------------------------------------------
+
+#[tauri::command]
+pub async fn export_list(token: String, is_bot: bool, kind: String, out_dir: String) -> Result<String, String> {
+    let dir = dir_ok(&out_dir)?;
+    let c = Client::new(&token, is_bot, None)?;
+    let never = AtomicBool::new(false);
+    let (rows, label): (Vec<Value>, &str) = match kind.as_str() {
+        "friends" => {
+            let rel: Vec<Value> = c.get_json(&format!("{API}/users/@me/relationships"), &never).await?;
+            let rows = rel
+                .iter()
+                .filter(|r| r.get("type").and_then(Value::as_u64) == Some(1))
+                .map(|r| {
+                    let u = r.get("user").cloned().unwrap_or(Value::Null);
+                    json!({ "id": s(&u, "id"), "username": s(&u, "username"), "global_name": u.get("global_name"), "since": r.get("since") })
+                })
+                .collect();
+            (rows, "amigos")
+        }
+        "guilds" => {
+            let g: Vec<Value> = c.get_json(&format!("{API}/users/@me/guilds?limit=200"), &never).await?;
+            let rows = g
+                .iter()
+                .map(|x| json!({ "id": s(x, "id"), "name": s(x, "name"), "owner": x.get("owner") }))
+                .collect();
+            (rows, "servidores")
+        }
+        _ => return Err("Escolha amigos ou servidores.".into()),
+    };
+    let path = dir.join(format!("tomalerda-{label}-{}.json", now_secs()));
+    std::fs::write(&path, serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    Ok(path.display().to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn file_names_are_safe() {
+        assert_eq!(safe_name("../../x y.png"), "_.._x_y.png");
+        assert!(!safe_name("a/b\\c:d.png").contains(['/', '\\', ':']));
+        assert_eq!(safe_name("..."), "arquivo");
+    }
+
+    #[test]
+    fn only_discord_cdn() {
+        assert!(is_cdn("https://cdn.discordapp.com/attachments/1/2/a.png"));
+        assert!(is_cdn("https://media.discordapp.net/attachments/1/2/a.png"));
+        assert!(!is_cdn("http://cdn.discordapp.com/a.png"));
+        assert!(!is_cdn("https://cdn.discordapp.com.evil.com/a.png"));
+        assert!(!is_cdn("https://evil.com/cdn.discordapp.com"));
+    }
+
+    #[test]
+    fn badges_and_age() {
+        assert_eq!(badges_from(64 | 4194304), vec!["HypeSquad Bravery", "Desenvolvedor ativo"]);
+        assert_eq!(created_ms("175928847299117063"), 1_462_015_105_796);
+    }
+
+    #[test]
+    fn html_is_escaped() {
+        let m = vec![json!({"author":{"username":"<b>x"},"content":"<script>alert(1)</script>","timestamp":"t"})];
+        let h = render_html(&m, "t");
+        assert!(!h.contains("<script>") && h.contains("&lt;script&gt;"));
+    }
+}

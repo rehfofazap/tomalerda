@@ -10,9 +10,9 @@ use std::sync::Arc;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 
-const API: &str = "https://discord.com/api/v10";
+pub(crate) const API: &str = "https://discord.com/api/v10";
 const DISCORD_EPOCH_MS: i64 = 1_420_070_400_000;
-const CANCELLED: &str = "__cancelled__";
+pub(crate) const CANCELLED: &str = "__cancelled__";
 
 // ---------------------------------------------------------------------------
 // Tipos trocados com o frontend
@@ -363,7 +363,7 @@ impl Client {
         }
     }
 
-    async fn get_json<T: DeserializeOwned>(&self, url: &str, cancel: &AtomicBool) -> Result<T, String> {
+    pub(crate) async fn get_json<T: DeserializeOwned>(&self, url: &str, cancel: &AtomicBool) -> Result<T, String> {
         let (status, body) = self.send(Method::GET, url, cancel).await?;
         if !status.is_success() {
             return Err(format!("HTTP {}: {}", status.as_u16(), discord_error(&body)));
