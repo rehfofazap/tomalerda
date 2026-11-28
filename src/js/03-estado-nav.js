@@ -56,6 +56,19 @@ function go(page, focus) {
 }
 $$(".navItem").forEach((b) => b.addEventListener("click", () => go(b.dataset.page)));
 
+// mini tutorial do Início: abre/fecha e lembra a escolha
+(() => {
+  const box = $("tuto"), head = $("tutoHead");
+  if (!box || !head) return;
+  const set = (shut) => {
+    box.classList.toggle("shut", shut);
+    head.setAttribute("aria-expanded", String(!shut));
+    try { localStorage.setItem("tutoShut", shut ? "1" : ""); } catch {}
+  };
+  try { if (localStorage.getItem("tutoShut") === "1") { box.classList.add("shut"); head.setAttribute("aria-expanded", "false"); } } catch {}
+  head.addEventListener("click", () => set(!box.classList.contains("shut")));
+})();
+
 // categorias do menu: clicar no título abre/fecha o grupo (a escolha fica salva)
 (() => {
   let shut = [];

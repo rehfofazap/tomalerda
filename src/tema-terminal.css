@@ -1,0 +1,310 @@
+/* =====================================================================
+   tema completo: Terminal (Windows Terminal + PowerShell, esquema Campbell)
+   Barra de abas, botões de janela do Windows, tudo em fonte monoespaçada,
+   títulos como prompt, botões entre colchetes e linha de status embaixo.
+   ===================================================================== */
+[data-theme="terminal"] {
+  --t-bg: #0c0c0c; --t-bar: #1f1f1f; --t-fg: #cccccc; --t-hi: #f2f2f2; --t-dim: #767676;
+  --t-green: #16c60c; --t-green2: #13a10e; --t-line: #333; --t-line2: #262626; --t-raise: #1a1a1a; --t-a2: #61d6d6; --t-s1: #3b78ff; --t-cyan: #3a96dd; --t-yellow: #f9f1a5; --t-red: #e74856; --t-blue: #3b78ff; --t-mag: #b4009e;
+  --a: var(--t-green); --a2: var(--t-a2); --on-a: var(--t-bg);
+  --grad: linear-gradient(0deg, var(--t-green), var(--t-green));
+  --logo: linear-gradient(0deg, #f2f2f2, #f2f2f2);
+  --bg: var(--t-bg); --b1: transparent; --b2: transparent; --b3: transparent;
+  --glow: rgba(22, 198, 12, .25); --soft: rgba(22, 198, 12, .1); --soft-2: rgba(22, 198, 12, .2);
+  --glass: rgba(255, 255, 255, .04); --glass-2: rgba(255, 255, 255, .08);
+  --field: #000; --line: var(--t-line); --line-2: #4a4a4a;
+  --text: var(--t-fg); --muted: #a8a8a8; --dim: #767676;
+  --red: #e74856; --green: var(--t-green); --amber: #f9f1a5;
+  --r: 0px; --tb: 40px; --er: var(--t-green);
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+[data-theme="terminal"] body { --win-r: 8px; }
+[data-theme="terminal"] body::before { background: var(--t-bg); }
+[data-theme="terminal"] .bgfx { display: none; }
+[data-theme="terminal"] *, [data-theme="terminal"] button, [data-theme="terminal"] input, [data-theme="terminal"] textarea, [data-theme="terminal"] select { font-family: var(--mono); }
+[data-theme="terminal"] ::selection { background: #ffffff; color: var(--t-bg); }
+[data-theme="terminal"] svg { stroke-width: 1.6; }
+
+/* ---------- barra de abas + botões de janela do Windows ---------- */
+[data-theme="terminal"] .titlebar { height: var(--tb); padding: 0 0 0 8px; background: var(--t-bar); border-radius: var(--win-r) var(--win-r) 0 0; align-items: flex-end; }
+.wtTabs { order: -1; align-items: flex-end; gap: 2px; height: 100%; position: relative; z-index: 2; }
+.wtTab {
+  display: flex; align-items: center; gap: 8px; height: 34px; min-width: 210px; max-width: 290px; padding: 0 6px 0 12px;
+  border-radius: 8px 8px 0 0; background: var(--t-bg); color: var(--t-hi); font: 400 12px/1 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+.wtIco { width: 16px; height: 16px; border-radius: 3px; background: #012456; display: grid; place-items: center; flex: none; }
+.wtIco svg { width: 12px; height: 12px; color: #fff; stroke-width: 2.4; }
+.wtName { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wtX, .wtNew { width: 28px; height: 28px; border: 0; border-radius: 4px; background: none; color: #ccc; display: grid; place-items: center; flex: none; padding: 0; }
+.wtX svg { width: 12px; height: 12px; }
+.wtNew { height: 30px; margin-bottom: 2px; }
+.wtNew svg { width: 14px; height: 14px; }
+.wtX:hover, .wtNew:hover, .wtNew.open { background: rgba(255, 255, 255, .08); color: #fff; }
+
+[data-theme="terminal"] .lights { margin-left: auto; gap: 0; align-self: stretch; }
+[data-theme="terminal"] .light {
+  width: 46px; height: 100%; border-radius: 0; background: none !important; box-shadow: none !important;
+  transform: none !important; filter: none !important; color: #fff;
+}
+[data-theme="terminal"] .light svg { width: 11px; height: 11px; opacity: 1 !important; stroke: currentColor; stroke-width: 1.2; }
+[data-theme="terminal"] .light.green { order: 1; } [data-theme="terminal"] .light.blue { order: 2; } [data-theme="terminal"] .light.red { order: 3; }
+[data-theme="terminal"] .light:hover { background: rgba(255, 255, 255, .08) !important; }
+[data-theme="terminal"] .light.red:hover { background: #c42b1c !important; }
+[data-theme="terminal"] .light.red { border-top-right-radius: var(--win-r); }
+[data-theme="terminal"] body.blurred .light { color: #8a8a8a; }
+
+[data-theme="terminal"] .fxDrop {
+  min-width: 250px; border-radius: 8px; padding: 4px; background: #2b2b2b; color: #fff; border: 1px solid #3c3c3c;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .55); font: 400 12.5px/1 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+[data-theme="terminal"] .fxDrop button { height: 30px; padding: 0 12px; border-radius: 4px; }
+[data-theme="terminal"] .fxDrop button:not(.dis):hover { background: rgba(255, 255, 255, .08); }
+[data-theme="terminal"] .fxDrop button kbd { color: #9a9a9a; font-size: 11.5px; }
+[data-theme="terminal"] .fxDrop hr { margin: 4px 0; border-top: 1px solid #3c3c3c; }
+[data-theme="terminal"] .fxHead { padding: 8px 12px 4px; font-size: 11px; color: #9a9a9a; }
+
+/* ---------- janela inteira = o terminal ---------- */
+[data-theme="terminal"] .app { padding: var(--tb) 0 24px; gap: 0; }
+[data-theme="terminal"] :is(.sidebar, .main, .card, .option, .row, .house, .theme, .style, .tuto, .tutoSteps li, .miniStats div, .steps li) {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important;
+}
+[data-theme="terminal"] .sidebar { width: 230px; border-radius: 0; padding: 12px 8px 8px; background: var(--t-bg); border: 0; border-right: 1px solid var(--t-line2); }
+[data-theme="terminal"] .sidebar.mini { width: 64px; }
+[data-theme="terminal"] .main { border-radius: 0; padding: 14px 18px 0; background: var(--t-bg); border: 0; }
+[data-theme="terminal"] .sideToggle { top: 12px; right: 8px; width: 22px; height: 22px; border-radius: 0; border: 1px solid var(--t-line); background: var(--t-bg); color: var(--t-dim); box-shadow: none; }
+[data-theme="terminal"] .sideToggle:hover { color: var(--t-bg); background: var(--t-green); border-color: var(--t-green); }
+
+/* menu lateral como árvore de pastas */
+[data-theme="terminal"] .brand { align-items: flex-start; padding: 2px 8px 10px; margin: 0 0 6px; border-bottom: 1px dashed var(--t-line); }
+[data-theme="terminal"] .logo { font: 700 14px/1.3 var(--mono); background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--t-green); filter: none; animation: none; padding: 0; }
+[data-theme="terminal"] .logo::before { content: "~/"; color: var(--t-dim); }
+[data-theme="terminal"] .by { font-family: var(--mono); color: var(--t-dim); }
+[data-theme="terminal"] .navTitle, [data-theme="terminal"] button.navTitle { font: 700 11.5px/1.4 var(--mono); letter-spacing: 0; text-transform: none; color: var(--t-cyan); margin: 10px 4px 2px; padding: 1px 4px; border-radius: 0; }
+[data-theme="terminal"] button.navTitle span::before { content: "▾ "; }
+[data-theme="terminal"] .navGroup.shut button.navTitle span::before { content: "▸ "; }
+[data-theme="terminal"] button.navTitle svg { display: none; }
+[data-theme="terminal"] button.navTitle:hover { background: none; color: var(--t-hi); }
+[data-theme="terminal"] .navItem { gap: 6px; padding: 0 6px 0 10px; border-radius: 0; font-size: 12.5px; color: var(--t-fg); max-height: 24px; min-height: 20px; }
+[data-theme="terminal"] .navItem svg { display: none; }
+[data-theme="terminal"] .navItem::before { content: "├─"; color: #4a4a4a; }
+[data-theme="terminal"] .navItem:hover { background: var(--t-raise); color: var(--t-hi); }
+[data-theme="terminal"] .navItem.active { background: var(--t-fg); color: var(--t-bg); box-shadow: none; }
+[data-theme="terminal"] .navItem.active::before { color: var(--t-bg); content: "└>"; }
+[data-theme="terminal"] .sidebar.mini .navItem svg { display: block; }
+[data-theme="terminal"] .sidebar.mini .navItem::before { display: none; }
+[data-theme="terminal"] .sidebar.mini .navItem.active { background: var(--t-fg); }
+[data-theme="terminal"] .sidebar.mini .navItem.active svg { color: var(--t-bg); }
+[data-theme="terminal"] .sidebar.mini .navItem.active::before { display: none; }
+[data-theme="terminal"] .live.on { background: var(--t-green); box-shadow: none; }
+[data-theme="terminal"] .me, [data-theme="terminal"] .swapBtn { border-radius: 0; border: 1px solid var(--t-line); background: none; }
+[data-theme="terminal"] .avatar { border-radius: 0; box-shadow: none; }
+[data-theme="terminal"] .navTip { border-radius: 0; background: #2b2b2b; border: 1px solid #3c3c3c; font-family: var(--mono); }
+
+/* título da página como prompt do PowerShell */
+[data-theme="terminal"] .topbar { padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px dashed var(--t-line); }
+[data-theme="terminal"] .pageIcon { display: none; }
+[data-theme="terminal"] .topbar h1 { font: 400 14px/1.4 var(--mono); color: var(--t-hi); }
+[data-theme="terminal"] .topbar h1::before { content: "PS C:\\tomalerda> "; color: var(--t-fg); }
+[data-theme="terminal"] .topbar h1::after { content: "_"; color: var(--t-green); animation: tPisca 1s steps(1) infinite; }
+@keyframes tPisca { 50% { opacity: 0; } }
+[data-theme="terminal"] .topbar p { font: 400 12.5px/1.4 var(--mono); color: var(--t-green2); margin-top: 2px; }
+[data-theme="terminal"] .topbar p::before { content: "# "; }
+[data-theme="terminal"] .content { padding: 10px 0 16px; }
+
+/* conteúdo */
+[data-theme="terminal"] :is(.main) :is(.card, .option, .row, .house, .theme, .style, .tuto, .tutoSteps li),
+[data-theme="terminal"] .main .miniStats div, [data-theme="terminal"] .main .steps li {
+  background: transparent; border: 1px solid var(--t-line); border-radius: 0;
+}
+[data-theme="terminal"] .main :is(.option, .row, .house, .theme, .style):hover { border-color: var(--t-fg); background: #141414; }
+[data-theme="terminal"] .card { padding: 14px; }
+[data-theme="terminal"] .section { font: 700 12.5px/1.4 var(--mono); letter-spacing: 0; text-transform: none; color: var(--t-yellow); margin: 20px 0 8px; }
+[data-theme="terminal"] .section::before { content: "## "; color: var(--t-dim); }
+[data-theme="terminal"] .welcome h2 { font: 700 18px/1.4 var(--mono); color: var(--t-hi); letter-spacing: 0; }
+[data-theme="terminal"] .welcome h2::before { content: "> "; color: var(--t-green); }
+[data-theme="terminal"] .welcome h2 span { background: none; color: var(--t-green); -webkit-background-clip: border-box; background-clip: border-box; }
+[data-theme="terminal"] .welcome p { font-size: 12.5px; color: var(--t-dim); }
+[data-theme="terminal"] .cardHead b, [data-theme="terminal"] .heroHead b, [data-theme="terminal"] .row b, [data-theme="terminal"] .switchRow b { font-weight: 700; color: var(--t-hi); }
+[data-theme="terminal"] :is(.cardHead, .heroHead, .row, .switchRow, .option) small { color: var(--t-dim); }
+[data-theme="terminal"] .rIco { border-radius: 0; background: none; color: var(--t-cyan); border: 1px solid var(--t-line); }
+[data-theme="terminal"] .rIco svg { color: var(--t-cyan); }
+[data-theme="terminal"] .row > svg:last-child { color: var(--t-dim); }
+[data-theme="terminal"] .row:hover > svg:last-child { color: var(--t-green); }
+[data-theme="terminal"] .bigDot { border-radius: 0; }
+[data-theme="terminal"] .tutoN { border-radius: 0; background: none; color: var(--t-green); border: 1px solid var(--t-green); box-shadow: none; }
+[data-theme="terminal"] .tutoHead svg { stroke: var(--t-dim); }
+
+/* botões entre colchetes */
+[data-theme="terminal"] :is(.primary, .ghost, .secondary, .danger, .gateEnter) {
+  border-radius: 0; box-shadow: none; filter: none; font: 700 12.5px/1.2 var(--mono); letter-spacing: 0; transform: none;
+}
+[data-theme="terminal"] .primary { background: transparent; color: var(--t-green); border: 1px solid var(--t-green); padding: 9px 14px; }
+[data-theme="terminal"] .primary::before { content: "[ "; } [data-theme="terminal"] .primary::after { content: " ]"; }
+[data-theme="terminal"] .primary:hover:not(:disabled) { background: var(--t-green); color: var(--t-bg); filter: none; box-shadow: none; }
+[data-theme="terminal"] .primary:disabled { color: #4a4a4a; border-color: var(--t-line); background: transparent; }
+[data-theme="terminal"] .primary.confirm, [data-theme="terminal"] .primary.off { color: var(--t-red); border-color: var(--t-red); background: transparent; }
+[data-theme="terminal"] .primary.confirm:hover, [data-theme="terminal"] .primary.off:hover { background: var(--t-red) !important; color: var(--t-bg) !important; }
+[data-theme="terminal"] .primary.big { padding: 12px; font-size: 13px; }
+[data-theme="terminal"] .primary.small, [data-theme="terminal"] .ghost.small { padding: 6px 10px; font-size: 12px; border-radius: 0; }
+[data-theme="terminal"] .ghost, [data-theme="terminal"] .secondary { background: transparent; color: var(--t-fg); border: 1px solid #4a4a4a; }
+[data-theme="terminal"] .ghost:hover:not(:disabled), [data-theme="terminal"] .secondary:hover { background: var(--t-fg); color: var(--t-bg); }
+[data-theme="terminal"] .danger { background: transparent; color: var(--t-red); border: 1px solid #5a2228; }
+[data-theme="terminal"] .danger:hover:not(:disabled) { background: var(--t-red); color: var(--t-bg); }
+[data-theme="terminal"] .link { font-family: var(--mono); }
+[data-theme="terminal"] .link:hover { color: var(--t-green); }
+
+[data-theme="terminal"] :is(input[type=text], input:not([type]), input[type=password], input[type=date], textarea, select) {
+  border-radius: 0; background: #000; border: 1px solid var(--t-line); color: var(--t-hi); caret-color: var(--t-green); font-size: 13px; padding: 8px 10px;
+}
+[data-theme="terminal"] :is(input[type=text], input:not([type]), input[type=password], input[type=date], textarea, select):focus { border-color: var(--t-green); box-shadow: none; }
+[data-theme="terminal"] input::placeholder, [data-theme="terminal"] textarea::placeholder { color: #4a4a4a; }
+[data-theme="terminal"] input[type=range] { accent-color: var(--t-green); }
+
+/* interruptores e caixinhas como [x] e [ ] */
+[data-theme="terminal"] .toggle { width: 34px; height: 20px; }
+[data-theme="terminal"] .toggle span { background: none; border-radius: 0; inset: 0; }
+[data-theme="terminal"] .toggle span::after { content: "[ ]"; position: absolute; inset: 0; top: 0; left: 0; width: auto; height: auto; background: none !important; box-shadow: none; transform: none !important; color: var(--t-dim); font: 700 13px/20px var(--mono); text-align: center; border-radius: 0; }
+[data-theme="terminal"] .toggle input:checked + span { background: none; }
+[data-theme="terminal"] .toggle input:checked + span::after { content: "[x]"; color: var(--t-green); }
+[data-theme="terminal"] .box { border-radius: 0; border: 0; background: none; width: auto; height: auto; min-width: 26px; color: var(--t-dim); font: 700 13px/1 var(--mono); }
+[data-theme="terminal"] .box::before { content: "[ ]"; }
+[data-theme="terminal"] .option input.task:checked ~ .box { background: none; color: var(--t-green); }
+[data-theme="terminal"] .option input.task:checked ~ .box::before { content: "[x]"; }
+[data-theme="terminal"] .option input.task:checked ~ .box::after { display: none; }
+[data-theme="terminal"] .gateCheck span { border-radius: 0; border: 0; background: none !important; width: auto; height: auto; }
+[data-theme="terminal"] .gateCheck span::before { content: "[ ]"; color: var(--t-dim); font: 700 13px/1 var(--mono); }
+[data-theme="terminal"] .gateCheck input:checked + span::before { content: "[x]"; color: var(--t-green); }
+[data-theme="terminal"] .gateCheck input:checked + span::after { display: none; }
+
+[data-theme="terminal"] :is(.segmented, .vSeg) { border-radius: 0; background: none; border: 1px solid var(--t-line); padding: 2px; gap: 2px; }
+[data-theme="terminal"] :is(.segmented, .vSeg) button { border-radius: 0; font: 400 12.5px/1.2 var(--mono); color: var(--t-dim); }
+[data-theme="terminal"] :is(.segmented, .vSeg) button.on { background: var(--t-fg); color: var(--t-bg); box-shadow: none; }
+[data-theme="terminal"] .vSeg button.on::after { display: none; }
+[data-theme="terminal"] .chip span { border-radius: 0; font-family: var(--mono); }
+[data-theme="terminal"] .chip input:checked + span { background: var(--t-green); color: var(--t-bg); box-shadow: none; }
+
+[data-theme="terminal"] ::-webkit-scrollbar { width: 10px; }
+[data-theme="terminal"] ::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 0; }
+
+[data-theme="terminal"] .userMenu { border-radius: 0; background: #2b2b2b; border: 1px solid #3c3c3c; }
+[data-theme="terminal"] .userMenu button { border-radius: 0; font-family: var(--mono); }
+
+/* painel Atividade = saída do comando */
+[data-theme="terminal"] .activity { border-radius: 0; background: var(--t-bg); border: 1px solid var(--t-line); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-theme="terminal"] .activity::after { display: none; }
+[data-theme="terminal"] .activity.running::before { border-radius: 0; background: conic-gradient(from var(--ang), transparent 0 60%, var(--t-green) 80%, transparent 100%); }
+[data-theme="terminal"] .actHead { border-bottom: 1px dashed var(--t-line); }
+[data-theme="terminal"] .actHead b::before { content: "> "; color: var(--t-green); }
+[data-theme="terminal"] .actIco { display: none; }
+[data-theme="terminal"] .status { border-radius: 0; font-family: var(--mono); background: none; }
+[data-theme="terminal"] .activity .st { border-radius: 0; background: none; border: 1px solid var(--t-line); }
+[data-theme="terminal"] .activity .st::after { display: none; }
+[data-theme="terminal"] .activity .st b { background: none; color: var(--t-hi); font-family: var(--mono); }
+[data-theme="terminal"] .activity .st.done b { color: var(--t-green); }
+[data-theme="terminal"] .activity .st.skip b { color: var(--t-yellow); }
+[data-theme="terminal"] .activity .now, [data-theme="terminal"] #log { border-radius: 0; background: #000; border: 1px solid var(--t-line); }
+[data-theme="terminal"] #log li { border-radius: 0; font-family: var(--mono); }
+[data-theme="terminal"] #log li::before { display: none; }
+[data-theme="terminal"] #log li i { position: static; width: auto; height: auto; background: none; box-shadow: none !important; margin: 0; }
+[data-theme="terminal"] #log li i::before { content: "$"; color: var(--c); font-style: normal; font-weight: 700; }
+[data-theme="terminal"] #log li { padding-left: 9px; }
+[data-theme="terminal"] #log:empty::before { content: "PS> _"; width: auto; height: auto; background: none; box-shadow: none; -webkit-mask: none; mask: none; color: var(--t-green); font: 700 14px/1 var(--mono); border-radius: 0; animation: tPisca 1s steps(1) infinite; }
+[data-theme="terminal"] #log:empty::after { content: "nada rodando por enquanto"; color: var(--t-dim); font-family: var(--mono); }
+[data-theme="terminal"] .ring { display: none; }
+[data-theme="terminal"] .nowInfo #pct { display: block; color: var(--t-green); }
+[data-theme="terminal"] .bar { border-radius: 0; height: 12px; background: var(--t-raise); box-shadow: none; }
+[data-theme="terminal"] .bar div { border-radius: 0; background: repeating-linear-gradient(90deg, var(--t-green) 0 7px, transparent 7px 9px); box-shadow: none; }
+[data-theme="terminal"] .bar div::after { display: none; }
+[data-theme="terminal"] .activity .danger { border-radius: 0; }
+
+/* linha de status embaixo */
+.wtStatus {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 24px; align-items: stretch;
+  background: var(--t-raise); border-top: 1px solid var(--t-line2); font: 400 12px/24px var(--mono, Consolas, monospace);
+  border-radius: 0 0 var(--win-r, 8px) var(--win-r, 8px); overflow: hidden;
+}
+.wtStatus .seg { border: 0; padding: 0 12px 0 10px; color: var(--t-bg); font: inherit; position: relative; white-space: nowrap; }
+.wtStatus .seg::after { content: ""; position: absolute; right: -8px; top: 0; z-index: 1; border: 12px solid transparent; border-right: 0; border-left: 8px solid var(--sc); }
+.wtStatus .seg + .seg { padding-left: 16px; }
+.wtStatus .s1 { --sc: var(--t-s1, #3b78ff); background: var(--sc); color: #fff; z-index: 6; }
+.wtStatus .s2 { --sc: var(--t-yellow, #f9f1a5); background: var(--sc); z-index: 5; }
+.wtStatus .s3 { --sc: #3a3a3a; background: var(--sc); color: #ccc; z-index: 4; }
+.wtStatus .s4 { --sc: #2a2a2a; background: var(--sc); color: #ccc; z-index: 3; }
+.wtStatus .s3.ok, .wtStatus .s4.ok { color: var(--t-green); }
+.wtStatus .grow { flex: 1; }
+.wtStatus .s5 { --sc: transparent; background: none; color: #767676; }
+.wtStatus .s5.ok { color: var(--t-green); }
+.wtStatus .s5::after, .wtStatus .s6::after { display: none; }
+.wtStatus .s6 { background: #3a3a3a; color: #f2f2f2; }
+.wtStatus .seg:hover { filter: brightness(1.15); }
+[data-theme="terminal"] body.locked .wtStatus { opacity: .5; pointer-events: none; }
+
+/* aviso = linha de saída */
+[data-theme="terminal"] .toast {
+  border-radius: 0; background: #000; border: 1px solid var(--t-green); color: var(--t-hi); font: 400 12.5px/1.4 var(--mono);
+  box-shadow: none; bottom: 36px;
+}
+[data-theme="terminal"] .toast::before { content: "> "; color: var(--t-green); }
+
+/* ---------- entrada = login no terminal ---------- */
+[data-theme="terminal"] .gate { background: var(--t-bg); align-items: flex-start; justify-content: flex-start; padding: calc(var(--tb) + 22px) 28px 40px; }
+[data-theme="terminal"] .gateBox { width: min(620px, 100%); background: none; border: 0; box-shadow: none; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; align-items: stretch; }
+[data-theme="terminal"] .gateHead { justify-content: flex-start; gap: 0; }
+[data-theme="terminal"] .gatePic { display: none; }
+[data-theme="terminal"] .gateLogo { font: 400 13px/1.5 var(--mono); color: var(--t-fg); background: none; -webkit-background-clip: border-box; background-clip: border-box; filter: none; animation: none; clip-path: none; margin: 0; }
+[data-theme="terminal"] .gateLogo::before { content: "PowerShell 7.4.6 · "; }
+[data-theme="terminal"] .gateVer { display: inline; margin-left: 8px; background: none; border: 0; color: var(--t-dim); font: 400 13px/1.5 var(--mono); padding: 0; }
+[data-theme="terminal"] .gateSub { text-align: left; margin: 0 0 18px; font-size: 13px; color: var(--t-green2); }
+[data-theme="terminal"] .gateSub::before { content: "# "; }
+[data-theme="terminal"] .gateLabel { font: 400 13px/1.5 var(--mono); letter-spacing: 0; text-transform: none; color: var(--t-fg); margin: 0 0 6px; }
+[data-theme="terminal"] .gateLabel::before { content: "PS C:\\tomalerda> "; }
+[data-theme="terminal"] .gateLabel::after { content: " :"; color: var(--t-dim); }
+[data-theme="terminal"] .gateField { border-radius: 0; background: none; border: 0; box-shadow: none !important; padding: 0; height: auto; gap: 8px; color: var(--t-green); }
+[data-theme="terminal"] .gateField > svg:first-child { display: none; }
+[data-theme="terminal"] .gateField::before { content: ">"; color: var(--t-green); font-weight: 700; }
+[data-theme="terminal"] .gateField input { font: 400 13px/1.5 var(--mono); color: var(--t-hi); caret-color: var(--t-green); padding: 2px 0; }
+[data-theme="terminal"] .gateEye { border-radius: 0; color: var(--t-dim); }
+[data-theme="terminal"] .gateRow { justify-content: flex-start; margin: 14px 0; }
+[data-theme="terminal"] .gateCheck { font-family: var(--mono); color: var(--t-fg); }
+[data-theme="terminal"] .gateEnter { width: auto; align-self: flex-start; margin: 0; padding: 7px 14px; background: transparent; border: 1px solid var(--t-green); color: var(--t-green); }
+[data-theme="terminal"] .gateEnter::before { content: "[ "; } [data-theme="terminal"] .gateEnter::after { content: " ]"; }
+[data-theme="terminal"] .gateEnter svg { display: none; }
+[data-theme="terminal"] .gateEnter:hover:not(:disabled) { background: var(--t-green); color: var(--t-bg); box-shadow: none; filter: none; }
+[data-theme="terminal"] .gateAccs { gap: 2px; }
+[data-theme="terminal"] .gateAcc { border-radius: 0; background: none; border: 1px solid transparent; padding: 4px 8px; counter-increment: conta; }
+[data-theme="terminal"] .gateAcc::before { content: "[" counter(conta) "]"; color: var(--t-yellow); font: 700 13px/1 var(--mono); }
+[data-theme="terminal"] .gateAccs { counter-reset: conta; }
+[data-theme="terminal"] .gateAcc:hover { background: var(--t-raise); border-color: var(--t-line); }
+[data-theme="terminal"] .gateAcc .avatar { display: none; }
+[data-theme="terminal"] .gateOr { font-family: var(--mono); color: var(--t-dim); }
+[data-theme="terminal"] .gateOr::before, [data-theme="terminal"] .gateOr::after { background: none; border-top: 1px dashed var(--t-line); }
+[data-theme="terminal"] .gateErr { text-align: left; font-family: var(--mono); color: var(--t-red); }
+[data-theme="terminal"] .gateErr:not(:empty)::before { content: "Erro: "; font-weight: 700; }
+[data-theme="terminal"] .gateBack { border-radius: 0; font-family: var(--mono); }
+
+/* ---------- abertura: o terminal digitando ---------- */
+[data-theme="terminal"] .splash { background: var(--t-bg); }
+.boot-terminal { align-items: flex-start; justify-content: flex-start; padding: calc(var(--tb, 40px) + 18px) 26px; }
+.bootTerm { margin: 0; font: 400 13.5px/1.55 var(--mono, Consolas, monospace); color: var(--t-fg); white-space: pre-wrap; }
+.bootTerm::after { content: "█"; color: var(--t-fg); animation: tPisca 1s steps(1) infinite; margin-left: 1px; }
+[data-theme="terminal"] .splash.out { opacity: 0; transform: none; transition: opacity .35s; }
+
+/* ---------- as 3 cores do tema ---------- */
+/* Ã‚mbar: monitor antigo de fÃ³sforo */
+[data-theme="terminal"][data-cor="1"] {
+  --t-bg: #100c06; --t-bar: #1b150c; --t-fg: #e6c48c; --t-hi: #ffe4b0; --t-dim: #8c7653;
+  --t-green: #ffb224; --t-green2: #e09a1a; --t-cyan: #ffcf70; --t-yellow: #ffe39a; --t-red: #ff6b5a; --t-s1: #ff8a1f; --t-a2: #ffd27a;
+  --t-line: #3a2f1c; --t-line2: #251d10; --t-raise: #1c150b;
+  --glow: rgba(255, 178, 36, .25); --soft: rgba(255, 178, 36, .1); --soft-2: rgba(255, 178, 36, .2);
+}
+/* Gelo: azul frio, bem limpo */
+[data-theme="terminal"][data-cor="2"] {
+  --t-bg: #0f151b; --t-bar: #17202a; --t-fg: #d8dee9; --t-hi: #eef1f6; --t-dim: #6c7a8d;
+  --t-green: #88c0d0; --t-green2: #81a1c1; --t-cyan: #8fbcbb; --t-yellow: #ebcb8b; --t-red: #e07a85; --t-s1: #5e81ac; --t-a2: #b4d6e0;
+  --t-line: #2a3542; --t-line2: #1d2630; --t-raise: #16202a;
+  --glow: rgba(136, 192, 208, .25); --soft: rgba(136, 192, 208, .1); --soft-2: rgba(136, 192, 208, .2);
+}
+[data-theme="terminal"] .wtIco { background: var(--t-s1); }

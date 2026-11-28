@@ -6,6 +6,11 @@
   <title>tomalerda</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="vpn.css" />
+  <link rel="stylesheet" href="temas-completos.css" />
+  <link rel="stylesheet" href="tema-mac.css" />
+  <link rel="stylesheet" href="tema-terminal.css" />
+  <link rel="stylesheet" href="tema-linux.css" />
+  <script src="tema-cedo.js"></script>
 </head>
 <body>
   <!-- fundo: luzes na cor do tema + desenho do tema -->
@@ -41,6 +46,18 @@
       <div class="spBar"><div id="spBar"></div></div>
       <div class="spInfo"><span id="spMsg">acordando…</span><b id="spPct">0%</b></div>
     </div>
+    <!-- aberturas dos temas completos (só aparecem no tema delas) -->
+    <div class="boot boot-macos">
+      <svg class="bootLogo" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 18h56c8 0 14 6 14 14v30c0 8-6 14-14 14H48L30 91V76h-8c-8 0-14-6-14-14V32c0-8 6-14 14-14z"/></svg>
+      <div class="bootBar"><i></i></div>
+    </div>
+    <div class="boot boot-terminal"><pre class="bootTerm" id="bootTerm"></pre></div>
+    <div class="boot boot-linux">
+      <svg class="bootPeng" viewBox="0 0 100 120" aria-hidden="true"><ellipse cx="50" cy="72" rx="32" ry="40"/><circle cx="50" cy="30" r="22"/><ellipse class="b" cx="50" cy="78" rx="21" ry="30"/><ellipse class="e" cx="42" cy="27" rx="4.5" ry="6"/><ellipse class="e" cx="58" cy="27" rx="4.5" ry="6"/><path class="k" d="M40 38 50 33 60 38 50 46z"/><path class="k" d="M24 110q10-10 22-2l-4 6H22zM76 110q-10-10-22-2l4 6h20z"/></svg>
+      <div class="bootDots"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="bootName">tomalerda</p>
+    </div>
+    <div class="boot boot-arch"><pre class="bootSysd" id="bootArch"></pre></div>
   </div>
 
   <!-- entrada obrigatória: o app só libera depois de conectar um token válido -->
@@ -150,6 +167,20 @@
             <div class="welcome">
               <h2>Oi, <span id="helloName">visitante</span></h2>
               <p id="helloSub">Conecte seu token em Conta e token pra começar.</p>
+            </div>
+
+            <div class="tuto" id="tuto">
+              <button class="tutoHead" id="tutoHead" type="button" aria-expanded="true">
+                <span class="tutoT"><b>Como usar</b><small>4 passos, menos de um minuto</small></span>
+                <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <ol class="tutoSteps">
+                <li><span class="tutoN">1</span><div><b>Conecte a conta</b><small>Cole o token na tela de entrada. Ele fica guardado no Cofre do Windows, só neste PC.</small></div></li>
+                <li><span class="tutoN">2</span><div><b>Escolha o que fazer</b><small>Use o menu da esquerda ou os atalhos abaixo: PVs, servidores, palavra-chave, mídias.</small></div></li>
+                <li><span class="tutoN">3</span><div><b>Proteja quem importa</b><small>Em Whitelist, marque pessoas e servidores que nunca devem ser tocados.</small></div></li>
+                <li><span class="tutoN">4</span><div><b>Confirme e acompanhe</b><small>Segure o botão para confirmar. O painel Atividade mostra o progresso, e dá para parar a qualquer hora.</small></div></li>
+              </ol>
+              <p class="tutoDica">Dica: faça um Backup antes de limpar. A VPN é opcional e fica em Rede.</p>
             </div>
 
             <p class="section">Apagar mensagens</p>
@@ -778,6 +809,18 @@
               <button class="theme" data-t="tokyoghoul" style="--c1:#e3192b;--c2:#f4f4f4;--c0:#070606"><span class="tPrev"><em>🥀</em><i></i><i></i><i></i></span><b>Tokyo Ghoul</b></button>
             </div>
 
+            <p class="section">Temas completos</p>
+            <p class="hint fullHint">Mudam o app inteiro: abertura, entrada, menus, janela e controles.</p>
+            <div class="themes">
+              <button class="theme full" data-t="macos" style="--c1:#c7c7cc;--c2:#8e8e93;--c0:#1c1c1e"><span class="tPrev pv pv-mac"><s class="mb"></s><s class="win"><u></u><u></u><u></u></s><s class="dk"></s></span><b>macOS</b></button>
+              <button class="theme full" data-t="terminal" style="--c1:#16c60c;--c2:#cccccc;--c0:#0c0c0c"><span class="tPrev pv pv-term"><s class="tab"></s><code>PS C:\&gt; tomalerda<span>_</span></code></span><b>Terminal</b></button>
+              <button class="theme full" data-t="linux" style="--c1:#e95420;--c2:#f6a37d;--c0:#2c001e"><span class="tPrev pv pv-linux"><s class="tb"></s><s class="win"><u></u></s></span><b>Linux</b></button>
+            </div>
+            <div class="fxOpts" id="fxOpts" hidden>
+              <div class="fxOptRow"><span class="fxOptLbl">Cores</span><div class="fxCores" id="fxCores"></div></div>
+              <div class="fxOptRow" id="fxDeRow"><span class="fxOptLbl">Ambiente</span><div class="segmented" id="fxDe"><button type="button" data-de="hypr">Arch · Hyprland</button><button type="button" data-de="gnome">Ubuntu · GNOME</button></div></div>
+            </div>
+
             <p class="section">Estilo dos painéis</p>
             <div class="styles">
               <button class="style" data-s="solido"><span class="sPrev"></span><b>Sólido</b><small>Sem transparência</small></button>
@@ -869,6 +912,7 @@
   <script src="anim.js"></script>
   <script src="momentos.js"></script>
   <script src="anim-vpn.js"></script>
+  <script src="atividade-fx.js"></script>
   <!-- app, na ordem em que roda (era um main.js só) -->
   <script src="js/01-base.js"></script>
   <script src="js/02-icones.js"></script>
@@ -888,5 +932,6 @@
   <script src="js/vpn/estado.js"></script>
   <script src="js/vpn/ui.js"></script>
   <script src="js/13-eventos.js"></script>
+  <script src="temas-completos.js"></script>
 </body>
 </html>

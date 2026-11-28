@@ -1436,3 +1436,110 @@ label.mini input:checked + span::after { content: ""; width: 4px; height: 8px; b
 .langSel { padding: 8px 12px; border: 0; border-radius: 10px; color: var(--txt, #fff); background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); font: inherit; cursor: pointer; }
 .langSel option { color: #111; }
 
+
+/* =====================================================================
+   ATIVIDADE: acabamento novo (vidro, borda viva, linha do tempo)
+   ===================================================================== */
+@property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.activity { padding: 18px; -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25); isolation: isolate; }
+.activity::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--ang), transparent 0 55%, var(--a) 72%, var(--a2) 86%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity .5s;
+}
+.activity.running::before { opacity: 1; animation: actGira 3.4s linear infinite; }
+@keyframes actGira { to { --ang: 360deg; } }
+.activity::after {
+  content: ""; position: absolute; left: 50%; top: -40px; width: 70%; height: 90px; transform: translateX(-50%); z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, var(--glow), transparent); opacity: .18; filter: blur(14px); transition: opacity .5s;
+}
+.activity.running::after { opacity: .5; }
+
+.actHead { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.actIco { width: 34px; height: 34px; border-radius: 12px; }
+.activity.running .actIco { animation: actPulso 1.8s ease-in-out infinite; }
+@keyframes actPulso { 50% { transform: scale(1.08); box-shadow: 0 0 0 7px var(--soft), 0 8px 22px -6px var(--glow); } }
+.status { padding: 5px 12px 5px 10px; }
+
+.stats { gap: 8px; }
+.st { padding: 13px 4px 11px; border-radius: 16px; transition: transform .25s cubic-bezier(.2, .8, .2, 1), border-color .25s, box-shadow .25s; }
+.st::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 70% at 50% 0, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%); pointer-events: none; }
+.st:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--c) 50%, transparent); box-shadow: 0 12px 24px -16px var(--c); }
+.st b { font-size: 24px; letter-spacing: -.5px; }
+.st svg { width: 16px; height: 16px; }
+
+.now { margin-top: 14px; padding: 12px 14px 14px; border-radius: 16px; }
+.nowTop span { font-size: 13px; }
+.nowTop b { font-size: 18px; }
+.bar { height: 11px; position: relative; }
+.bar div { position: relative; overflow: hidden; transition: width .45s cubic-bezier(.2, .8, .2, 1); }
+.activity.running .bar div::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .45) 50%, transparent 80%); transform: translateX(-100%); animation: actBrilho 1.6s ease-in-out infinite;
+}
+@keyframes actBrilho { to { transform: translateX(100%); } }
+
+.logHead { margin: 16px 2px 8px; }
+.logHead .link { padding: 2px 8px; border-radius: 8px; transition: background .2s, color .2s; }
+.logHead .link:hover { background: var(--glass); color: var(--text); }
+#log { height: 250px; padding: 10px 8px; border-radius: 16px; position: relative; scrollbar-width: thin; scrollbar-color: var(--soft-2) transparent; }
+#log::-webkit-scrollbar { width: 6px; }
+#log::-webkit-scrollbar-thumb { background: var(--soft-2); border-radius: 9px; }
+#log li { position: relative; padding: 7px 9px 7px 26px; }
+#log li::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 1px; background: var(--line); }
+#log li:first-child::before { top: 14px; }
+#log li:last-child::before { bottom: calc(100% - 14px); }
+#log li i { position: absolute; left: 9px; top: 12px; margin: 0; z-index: 1; box-shadow: 0 0 0 3px var(--field), 0 0 10px var(--c); }
+#log li { animation: actEntra .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes actEntra { from { opacity: 0; transform: translateX(10px); } }
+#log:empty { flex-direction: column; gap: 4px; text-align: center; padding: 20px; }
+#log:empty::before { content: "Tudo calmo por aqui"; color: var(--muted); font-weight: 600; font-size: 13px; }
+#log:empty::after { content: "O registro aparece quando você começar."; color: var(--dim); font-size: 11.5px; }
+
+.activity .danger { margin-top: 14px; padding: 11px; border-radius: 14px; font-weight: 700; transition: transform .2s, filter .2s, box-shadow .2s, opacity .3s; }
+.activity.running .danger:hover { transform: translateY(-1px); }
+.activity.running .danger:active { transform: scale(.98); }
+.still .activity.running::before, .still .activity.running .actIco, .still .activity.running .bar div::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .activity.running::before, .activity.running .actIco, .activity.running .bar div::after { animation: none; } }
+/* ---- Atividade, rodada 2: coluna inteira, anel de progresso, vazio animado ---- */
+.activity { height: var(--actH, auto); max-height: var(--actH, none); }
+#log { flex: 1 1 auto; height: auto; min-height: 140px; }
+
+.nowBody { display: flex; align-items: center; gap: 14px; }
+.nowInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.nowInfo .nowTop { margin-bottom: 0; }
+.nowInfo #pct { display: none; }
+.nowInfo .nowCount { font-size: 11.5px; color: var(--dim); }
+.nowInfo .nowCount:empty { display: none; }
+.nowInfo .nowFoot { margin-top: 2px !important; }
+.now .bar { height: 5px; margin-top: 12px; }
+
+.ring { position: relative; flex: none; width: 58px; height: 58px; display: grid; place-items: center; }
+.ring > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ring circle { fill: none; stroke-width: 5; stroke-linecap: round; }
+.ringBg { stroke: rgba(255, 255, 255, .07); }
+.ringFg { stroke: url(#ringGrad); transition: stroke-dashoffset .6s cubic-bezier(.2, .8, .2, 1); filter: drop-shadow(0 0 5px var(--glow)); }
+.ringTxt { position: relative; font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
+.ringIdle { position: relative; width: 20px; height: 20px; fill: none; stroke: var(--dim); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nowBody.has .ringIdle, .nowBody.spin .ringIdle { display: none; }
+.activity.running .ringIdle { stroke: var(--a2); stroke-dasharray: 40; animation: ringLinha 1.4s linear infinite; }
+@keyframes ringLinha { to { stroke-dashoffset: -80; } }
+.nowBody.spin .ring > svg:first-child { animation: ringGira 1s linear infinite; }
+@keyframes ringGira { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+
+.actClock { font-variant-numeric: tabular-nums; opacity: .8; }
+.actClock:not(:empty)::before { content: "·"; margin: 0 5px 0 1px; opacity: .6; }
+
+#log:empty { gap: 6px; }
+#log:empty::before {
+  content: ""; width: 46px; height: 46px; margin-bottom: 6px; border-radius: 15px;
+  background: var(--grad); opacity: .9; box-shadow: 0 10px 26px -10px var(--glow), 0 0 0 6px var(--soft);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h4l3-8 4 16 3-8h4'/%3E%3C/svg%3E") center / 24px no-repeat, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: logFlutua 3.2s ease-in-out infinite;
+}
+#log:empty::after { content: "Tudo calmo por aqui\A O registro aparece quando você começar."; white-space: pre-line; line-height: 1.6; color: var(--dim); font-size: 12px; }
+@keyframes logFlutua { 50% { transform: translateY(-5px); } }
+.still #log:empty::before, .still .activity.running .ringIdle, .still .nowBody.spin .ring > svg:first-child { animation: none; }
+@media (prefers-reduced-motion: reduce) { #log:empty::before, .activity.running .ringIdle, .nowBody.spin .ring > svg:first-child { animation: none; } }

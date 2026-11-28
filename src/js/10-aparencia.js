@@ -277,13 +277,23 @@ const PATTERNS = {
   tokyoghoul: { img: svgUrl(380, 360, redEye(90, 80, 1.3, 0.1) + lily(275, 90, 1.25, 0.18, 15, "#ffffff", "#ffffff") + tendril(10, 235, 1.3, 0.084, -12) + centipede(205, 265, 1, 0.132, -20) + coffee(320, 315, 1, 0.132) + drop(165, 175, 0.6, 0.08) + lily(95, 320, 0.7, 0.156, -20, "#ffffff", "#ffffff") + lily(190, 40, 0.55, 0.18, 40) + sparkle(320, 20, 0.6, 0.18) + sparkle(250, 190, 0.6, 0.18) + sparkle(40, 150, 0.45, 0.156)), size: "380px", pos: "0 0", rep: "repeat" },
 };
 
-const THEMES = ["preto", "rosa", "azul", "roxo", "vermelho", "cinza", "menta", "dourado", "oceano", "kitty", "aranha", "zerotwo", "naruto", "onepiece", "dexter", "rick", "aventura", "tokyoghoul"];
+const THEMES = ["preto", "rosa", "azul", "roxo", "vermelho", "cinza", "menta", "dourado", "oceano", "kitty", "aranha", "zerotwo", "naruto", "onepiece", "dexter", "rick", "aventura", "tokyoghoul", "macos", "terminal", "linux"];
+// temas completos: mudam o app inteiro (temas-completos.js + tema-*.css)
+const FULL_THEMES = ["macos", "terminal", "linux"];
 const STYLES = ["solido", "translucido", "vidro", "glass", "acrilico", "neon"];
-const LOOK_DEF = { theme: "rosa", style: "vidro", motion: true, splash: true, blur: 6, dim: 45, pk: 100, pb: 100 };
+const LOOK_DEF = { theme: "rosa", style: "vidro", motion: true, splash: true, blur: 6, dim: 45, pk: 100, pb: 100, fxCor: {}, de: "hypr" };
+// as 3 cores de cada tema completo: [nome, cor de destaque, fundo]
+const FX_CORES = {
+  macos: [["Grafite", "#a1a1a6", "#2a2a2d"], ["Meia-noite", "#8fa4c4", "#1a2233"], ["Areia", "#c8b59b", "#2b2622"]],
+  terminal: [["Clássico", "#16c60c", "#0c0c0c"], ["Âmbar", "#ffb224", "#100c06"], ["Gelo", "#88c0d0", "#0f151b"]],
+  linux: [["Arch", "#1793d1", "#0e1521"], ["Ubuntu", "#e95420", "#2c001e"], ["Rosé", "#c4a7e7", "#191724"]],
+};
 let look = { ...LOOK_DEF };
 try { look = { ...LOOK_DEF, ...JSON.parse(localStorage.getItem("look") || "{}") }; } catch {}
 if (!THEMES.includes(look.theme)) look.theme = LOOK_DEF.theme;
 if (!STYLES.includes(look.style)) look.style = LOOK_DEF.style;
+if (!look.fxCor || typeof look.fxCor !== "object") look.fxCor = {};
+if (look.de !== "gnome") look.de = "hypr";
 
 // ícone de cada tema (aparece na abertura, na entrada, na barra do topo e no cartão
 // do tema). Arquivo faltando = volta pra gatinha.
@@ -294,7 +304,22 @@ const THEME_PIC = {
   rick: "temas/rick.png", aventura: "temas/aventura.png", tokyoghoul: "temas/tokyoghoul.png",
   vermelho: "temas/vermelho.png", onepiece: "temas/onepiece.png", dexter: "temas/dexter.png",
   preto: "temas/preto.png", cinza: "temas/cinza.png", menta: "temas/menta.png", oceano: "temas/oceano.png",
+  macos: "temas/macos.png", terminal: "temas/terminal.png", linux: "temas/linux.png",
 };
+// temas completos: um ícone por cor (e, no Linux, por ambiente). Só letras minúsculas: o Rust só aceita isso.
+const FX_ICONES = {
+  macos: ["macos", "macosnoite", "macosareia"],
+  terminal: ["terminal", "terminalambar", "terminalgelo"],
+  linuxhypr: ["archazul", "archlaranja", "archrose"],
+  linuxgnome: ["pinguimarch", "pinguimubuntu", "pinguimrose"],
+};
+Object.values(FX_ICONES).flat().forEach((k) => { THEME_PIC[k] = `temas/${k}.png`; });
+function iconKey() {
+  const t = look.theme;
+  if (!FULL_THEMES.includes(t)) return t;
+  const lista = FX_ICONES[t === "linux" ? `linux${look.de}` : t];
+  return lista?.[Math.min(2, Math.max(0, look.fxCor?.[t] | 0))] || t;
+}
 const picFor = (t) => THEME_PIC[t] || "kitty.png";
 function setPic(img, src) {
   if (!img || img.getAttribute("src") === src) return;
@@ -315,19 +340,45 @@ $$(".theme").forEach((t) => {
 
 function applyLook() {
   const root = document.documentElement;
-  const pic = picFor(look.theme);
+  const ik = iconKey();
+  const pic = picFor(ik);
   setPic(document.querySelector(".spPic img"), pic);
   setPic($$(".gatePic")[0], pic);
   setPic($$(".brandPic")[0], pic);
-  setPic($$(".tbIcon")[0], THEME_PIC[look.theme] ? pic : "icon64.png");
+  setPic($$(".tbIcon")[0], THEME_PIC[ik] ? pic : "icon64.png");
   // ícone da barra de tarefas do Windows e do relógio
-  if (look.theme !== state.iconTheme) {
-    state.iconTheme = look.theme;
-    invoke("set_theme_icon", { theme: look.theme }).catch((e) => console.warn("ícone:", e));
+  if (ik !== state.iconTheme) {
+    state.iconTheme = ik;
+    invoke("set_theme_icon", { theme: ik }).catch((e) => console.warn("ícone:", e));
   }
   // troca tudo no mesmo quadro, sem transições pela metade
   root.classList.add("switching");
   root.dataset.theme = look.theme;
+  root.classList.toggle("fullTheme", FULL_THEMES.includes(look.theme));
+  const cor = Math.min(2, Math.max(0, look.fxCor[look.theme] | 0));
+  root.dataset.cor = cor;
+  root.dataset.de = look.de;
+  // opções do tema completo (cores e, no Linux, o ambiente)
+  const opts = $("fxOpts");
+  if (opts) {
+    opts.hidden = !FULL_THEMES.includes(look.theme);
+    const lista = FX_CORES[look.theme];
+    if (lista && opts.dataset.t !== look.theme) {
+      opts.dataset.t = look.theme;
+      $("fxCores").replaceChildren(...lista.map(([nome, a, b], i) => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "fxCor"; btn.dataset.i = i;
+        btn.style.setProperty("--ca", a); btn.style.setProperty("--cb", b);
+        btn.innerHTML = "<i></i><b></b>";
+        btn.querySelector("b").textContent = nome;
+        btn.addEventListener("click", () => { look.fxCor = { ...look.fxCor, [look.theme]: i }; applyLook(); });
+        return btn;
+      }));
+    }
+    $$("#fxCores .fxCor").forEach((b) => b.classList.toggle("on", +b.dataset.i === cor));
+    $("fxDeRow").hidden = look.theme !== "linux";
+    $$("#fxDe button").forEach((b) => b.classList.toggle("on", b.dataset.de === look.de));
+  }
   root.dataset.style = look.style;
   root.classList.toggle("still", !look.motion);
   const pat = PATTERNS[look.theme], el = $("pattern");
@@ -349,6 +400,7 @@ function applyLook() {
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("switching")));
 }
 $$(".theme").forEach((t) => t.addEventListener("click", () => { if (look.theme !== t.dataset.t) { look.theme = t.dataset.t; applyLook(); } }));
+$$("#fxDe button").forEach((b) => b.addEventListener("click", () => { if (look.de !== b.dataset.de) { look.de = b.dataset.de; applyLook(); } }));
 $$(".style").forEach((t) => t.addEventListener("click", () => { if (look.style !== t.dataset.s) { look.style = t.dataset.s; applyLook(); } }));
 $("lookMotion").addEventListener("change", () => { look.motion = $("lookMotion").checked; applyLook(); });
 $("lookSplash").addEventListener("change", () => { look.splash = $("lookSplash").checked; applyLook(); });

@@ -83,6 +83,19 @@
     }).observe(g, { attributes: true, attributeFilter: ["class"], attributeOldValue: true });
   });
 
+  // ---- painel Atividade: entrada em cascata ao abrir o app e número que dá pulinho
+  addEventListener("DOMContentLoaded", () => {
+    A(".activity .actHead, .activity .st, .activity .now, .activity .logHead, .activity #log, .activity .danger", {
+      opacity: [0, 1], translateY: [14, 0], duration: 560, delay: stagger(60, { start: 900 }), ease: "outExpo",
+    });
+  });
+  const act = document.querySelector(".activity");
+  if (act)
+    new MutationObserver((ms) => {
+      if (ms.some((m) => m.oldValue?.includes("running") !== act.classList.contains("running")))
+        A(act, { scale: act.classList.contains("running") ? [1, 1.015, 1] : [1, 0.99, 1], duration: 520, ease: "outBack" });
+    }).observe(act, { attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+
   // ---- estrela de favorito
   document.addEventListener("click", (e) => {
     const s = e.target.closest(".vStar");

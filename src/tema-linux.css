@@ -1,0 +1,383 @@
+/* =====================================================================
+   tema completo: Linux (GNOME / libadwaita escuro, destaque laranja)
+   Barra do topo do GNOME (Atividades, relógio no meio, menu do sistema),
+   janela com barra de título do libadwaita, visão geral com busca,
+   tela de login no estilo GDM e abertura com os pontinhos.
+   ===================================================================== */
+[data-theme="linux"] {
+  --a: var(--l1); --a2: var(--l2); --on-a: #fff;
+  --grad: linear-gradient(180deg, var(--l1h), var(--l1));
+  --logo: linear-gradient(180deg, #ffffff, #ececec);
+  --bg: var(--lbg); --b1: rgb(var(--l1rgb) / .4); --b2: var(--lw2); --b3: var(--lw3);
+  --glow: rgb(var(--l1rgb) / .4); --soft: rgb(var(--l1rgb) / .15); --soft-2: rgb(var(--l1rgb) / .28);
+  --glass: rgba(255, 255, 255, .07); --glass-2: rgba(255, 255, 255, .11);
+  --field: rgba(255, 255, 255, .08);
+  --line: rgba(255, 255, 255, .09); --line-2: rgba(255, 255, 255, .15);
+  --text: #ffffff; --muted: rgba(255, 255, 255, .72); --dim: rgba(255, 255, 255, .5);
+  --red: #ff7b63; --green: #8ff0a4; --amber: #f8e45c;
+  --r: 12px; --tb: 32px; --er: var(--l1);
+  --gn-font: "Cantarell", "Ubuntu", "Noto Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --gn-win: #242424; --gn-head: #303030; --gn-side: #2e2e32; --gn-card: rgba(255, 255, 255, .08);
+  font-family: var(--gn-font);
+  font-size: 13.5px;
+}
+[data-theme="linux"] body { --win-r: 12px; }
+[data-theme="linux"] body::before {
+  background:
+    radial-gradient(80% 70% at 100% 110%, var(--lw1), transparent 60%),
+    radial-gradient(70% 60% at 0% 0%, var(--lw2), transparent 62%),
+    radial-gradient(60% 50% at 30% 100%, var(--lw3), transparent 65%),
+    linear-gradient(150deg, var(--lw4) 0%, var(--lbg) 55%, var(--lw5) 100%);
+}
+[data-theme="linux"] .blob { opacity: .5; }
+
+/* ---------- barra do topo do GNOME ---------- */
+[data-theme="linux"] .titlebar { height: var(--tb); padding: 0 6px; background: #000; border-radius: var(--win-r) var(--win-r) 0 0; }
+.gnLeft, .gnRight { align-items: center; height: 100%; position: relative; z-index: 2; }
+.gnRight { margin-left: auto; }
+.gnCenter { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); align-items: center; z-index: 2; }
+.gnAct, .gnClock, .gnSys {
+  height: 24px; padding: 0 12px; border: 0; border-radius: 99px; background: none; color: #fff;
+  font: 700 13px/24px var(--gn-font, system-ui); display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  transition: background .15s;
+}
+.gnAct:hover, .gnClock:hover, .gnSys:hover, .gnAct.open, .gnClock.open, .gnSys.open { background: rgba(255, 255, 255, .17); }
+.gnAct .pill { display: flex; gap: 4px; align-items: center; }
+.gnAct .pill i { width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .55; }
+.gnAct .pill i:first-child { width: 18px; border-radius: 99px; opacity: 1; }
+.gnAct span:last-child { display: none; }
+.gnTray { display: flex; align-items: center; gap: 8px; }
+.gnTray i { display: grid; place-items: center; }
+.gnTray i[hidden] { display: none; }
+.gnTray svg { width: 15px; height: 15px; stroke-width: 2; color: #fff; }
+.gnTray .gnVpn.on svg { fill: currentColor; }
+.gnTray .fxBat { color: #fff; font-weight: 700; }
+.gnTray .fxBat span { display: none; }
+
+[data-theme="linux"] .fxDrop {
+  min-width: 260px; border-radius: 16px; padding: 8px; background: #353535; color: #fff; border: 1px solid rgba(255, 255, 255, .06);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .55); font: 400 13.5px/1 var(--gn-font);
+}
+[data-theme="linux"] .fxDrop button { height: 36px; padding: 0 14px; border-radius: 10px; }
+[data-theme="linux"] .fxDrop button:not(.dis):hover { background: rgba(255, 255, 255, .1); }
+[data-theme="linux"] .fxDrop button .chk { color: var(--a2); }
+[data-theme="linux"] .fxDrop hr { margin: 6px 8px; border-top: 1px solid rgba(255, 255, 255, .1); }
+[data-theme="linux"] .fxHead { padding: 10px 14px 8px; font-size: 15px; font-weight: 700; }
+
+/* ---------- janela libadwaita ---------- */
+[data-theme="linux"] .app { padding: calc(var(--tb) + 18px) 26px 26px; gap: 0; }
+[data-theme="linux"] :is(.sidebar, .main, .card, .option, .row, .house, .theme, .style, .tuto, .tutoSteps li, .miniStats div, .steps li) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+[data-theme="linux"] .sidebar, [data-theme="linux"] .main { box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 22px 60px -14px rgba(0, 0, 0, .7); }
+[data-theme="linux"] .sidebar { width: 226px; border-radius: 12px 0 0 12px; padding: 12px 8px 8px; background: var(--gn-side); border: 0; border-right: 1px solid rgba(0, 0, 0, .4); }
+[data-theme="linux"] .sidebar.mini { width: 66px; }
+[data-theme="linux"] .main { border-radius: 0 12px 12px 0; padding: 0; background: var(--gn-win); border: 0; }
+[data-theme="linux"] .topbar {
+  height: 47px; flex: none; padding: 0 6px 0 14px; margin: 0; gap: 10px;
+  background: var(--gn-head); border-bottom: 1px solid rgba(0, 0, 0, .45); border-radius: 0 12px 0 0;
+}
+[data-theme="linux"] .topbar .titles { flex: 1; text-align: center; align-items: center; }
+[data-theme="linux"] .topbar h1 { font: 700 14px/1.2 var(--gn-font); letter-spacing: 0; }
+[data-theme="linux"] .topbar p { font-size: 11.5px; color: var(--dim); margin: 1px 0 0; }
+[data-theme="linux"] .pageIcon { width: 34px; height: 34px; border-radius: 8px; background: rgba(255, 255, 255, .08); box-shadow: none; color: #fff; }
+[data-theme="linux"] .pageIcon svg { width: 16px; height: 16px; color: #fff; }
+[data-theme="linux"] .content { padding: 18px 22px 22px; }
+
+/* botões da janela do GNOME (redondos, à direita da barra de título) */
+[data-theme="linux"] .lights { position: static; margin: 0 0 0 auto; gap: 10px; padding-right: 8px; }
+[data-theme="linux"] .light {
+  width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, .1) !important; color: #fff;
+  box-shadow: none !important; transform: none !important; filter: none !important;
+}
+[data-theme="linux"] .light svg { width: 10px; height: 10px; opacity: 1 !important; stroke: currentColor; stroke-width: 2; }
+[data-theme="linux"] .light:hover { background: rgba(255, 255, 255, .17) !important; }
+[data-theme="linux"] .light:active { background: rgba(255, 255, 255, .28) !important; }
+[data-theme="linux"] .light.green { order: 1; } [data-theme="linux"] .light.blue { order: 2; } [data-theme="linux"] .light.red { order: 3; }
+[data-theme="linux"] body.blurred .light { opacity: .55; }
+
+/* barra lateral */
+[data-theme="linux"] .sideToggle { top: 12px; right: 8px; width: 28px; height: 28px; border-radius: 8px; border: 0; background: none; box-shadow: none; color: #fff; }
+[data-theme="linux"] .sideToggle:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+[data-theme="linux"] .brand { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 2px 8px 12px; margin: 0 0 4px; border-bottom: 0; }
+[data-theme="linux"] .brandPic { display: block; width: 30px; height: 30px; border-radius: 8px; }
+[data-theme="linux"] .logo { font: 700 15px/1.2 var(--gn-font); background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; filter: none; animation: none; padding: 0; }
+[data-theme="linux"] .by { display: none; }
+[data-theme="linux"] .navTitle, [data-theme="linux"] button.navTitle { font: 700 12px/1.3 var(--gn-font); letter-spacing: 0; text-transform: none; color: var(--dim); margin: 12px 4px 4px; padding: 2px 8px; border-radius: 6px; }
+[data-theme="linux"] .navItem { gap: 12px; padding: 0 12px; border-radius: 6px; font-size: 13.5px; color: #fff; max-height: 34px; min-height: 28px; }
+[data-theme="linux"] .navItem svg { width: 16px; height: 16px; color: #fff; stroke-width: 2; }
+[data-theme="linux"] .navItem:hover { background: rgba(255, 255, 255, .07); }
+[data-theme="linux"] .navItem.active { background: rgba(255, 255, 255, .1); box-shadow: none; color: #fff; }
+[data-theme="linux"] .navItem.active svg { color: #fff; }
+[data-theme="linux"] .sidebar.mini .navItem.active { background: rgba(255, 255, 255, .12); }
+[data-theme="linux"] .sidebar.mini .navItem.active svg { color: #fff; }
+[data-theme="linux"] .sidebar.mini .navItem.active::before { display: none; }
+[data-theme="linux"] .live.on { background: var(--green); }
+[data-theme="linux"] .me, [data-theme="linux"] .swapBtn { border-radius: 8px; border: 0; background: rgba(255, 255, 255, .06); }
+[data-theme="linux"] .avatar { box-shadow: none; }
+[data-theme="linux"] .navTip { border-radius: 8px; background: rgba(20, 20, 20, .95); border: 0; }
+
+/* cartões (listas em caixa do libadwaita) */
+[data-theme="linux"] .main :is(.card, .option, .row, .house, .theme, .style, .tuto, .tutoSteps li),
+[data-theme="linux"] .main .miniStats div, [data-theme="linux"] .main .steps li {
+  background: var(--gn-card); border: 0; border-radius: 12px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 1px 3px rgba(0, 0, 0, .3);
+}
+[data-theme="linux"] .main :is(.option, .row, .house, .theme, .style):hover { background: rgba(255, 255, 255, .11); }
+[data-theme="linux"] .section { font: 700 14px/1.3 var(--gn-font); letter-spacing: 0; text-transform: none; color: #fff; margin: 22px 4px 10px; }
+[data-theme="linux"] .welcome h2 { font: 800 24px/1.2 var(--gn-font); letter-spacing: -.3px; }
+[data-theme="linux"] .welcome h2 span { background: none; color: var(--a2); -webkit-background-clip: border-box; background-clip: border-box; }
+[data-theme="linux"] .rIco { border-radius: 50%; background: rgba(255, 255, 255, .1); color: var(--l1fg); box-shadow: none; }
+[data-theme="linux"] .rIco svg { color: #fff; }
+[data-theme="linux"] .tutoN { border-radius: 50%; }
+
+/* botões e campos do libadwaita */
+[data-theme="linux"] .primary { border-radius: 8px; padding: 9px 16px; font: 700 13.5px/1.2 var(--gn-font); background: var(--a); color: var(--l1fg); box-shadow: none; }
+[data-theme="linux"] .primary:hover:not(:disabled) { background: var(--l1h); filter: none; box-shadow: none; }
+[data-theme="linux"] .primary:active:not(:disabled) { background: var(--l1d); transform: none; }
+[data-theme="linux"] .primary:disabled { background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .4); }
+[data-theme="linux"] .primary.big { border-radius: 10px; padding: 12px; }
+[data-theme="linux"] .primary.small, [data-theme="linux"] .ghost.small { padding: 6px 14px; border-radius: 8px; }
+[data-theme="linux"] .primary.confirm { background: #c01c28; }
+[data-theme="linux"] .ghost, [data-theme="linux"] .secondary { border: 0; border-radius: 8px; background: rgba(255, 255, 255, .1); color: #fff; font-weight: 700; box-shadow: none; }
+[data-theme="linux"] .ghost:hover:not(:disabled), [data-theme="linux"] .secondary:hover { background: rgba(255, 255, 255, .15); }
+[data-theme="linux"] .danger { border: 0; border-radius: 8px; background: rgba(224, 27, 36, .2); color: #ff7b63; }
+[data-theme="linux"] .link:hover { color: var(--a2); }
+
+[data-theme="linux"] :is(input[type=text], input:not([type]), input[type=password], input[type=date], textarea, select) {
+  border-radius: 8px; border: 0; background: rgba(255, 255, 255, .08); color: #fff; padding: 8px 12px; box-shadow: none; font-size: 13.5px;
+}
+[data-theme="linux"] :is(input[type=text], input:not([type]), input[type=password], input[type=date], textarea, select):focus { box-shadow: 0 0 0 2px rgb(var(--l1rgb) / .6); outline: none; }
+[data-theme="linux"] .gateField input, [data-theme="linux"] .gateField input:focus { box-shadow: none; background: none; padding: 0; }
+[data-theme="linux"] input[type=range] { accent-color: var(--a); }
+
+[data-theme="linux"] .toggle { width: 48px; height: 26px; }
+[data-theme="linux"] .toggle span { background: rgba(255, 255, 255, .15); }
+[data-theme="linux"] .toggle span::after { top: 3px; left: 3px; width: 20px; height: 20px; box-shadow: 0 2px 4px rgba(0, 0, 0, .3); }
+[data-theme="linux"] .toggle input:checked + span { background: var(--a); }
+[data-theme="linux"] .toggle input:checked + span::after { transform: translateX(22px); background: #fff; }
+[data-theme="linux"] .box { width: 18px; height: 18px; border-radius: 6px; border: 2px solid rgba(255, 255, 255, .25); background: none; }
+[data-theme="linux"] .option input.task:checked ~ .box { background: var(--a); border-color: var(--a); }
+[data-theme="linux"] .gateCheck span { border-radius: 6px; }
+[data-theme="linux"] .gateCheck input:checked + span { background: var(--a); }
+[data-theme="linux"] :is(.segmented, .vSeg) { border-radius: 10px; background: rgba(255, 255, 255, .06); border: 0; padding: 3px; }
+[data-theme="linux"] :is(.segmented, .vSeg) button { border-radius: 8px; font-weight: 700; }
+[data-theme="linux"] :is(.segmented, .vSeg) button.on { background: rgba(255, 255, 255, .15); color: var(--l1fg); box-shadow: none; }
+[data-theme="linux"] .vSeg button.on::after { display: none; }
+[data-theme="linux"] .chip span { border-radius: 99px; }
+[data-theme="linux"] .chip input:checked + span { background: var(--a); color: var(--l1fg); box-shadow: none; }
+[data-theme="linux"] ::-webkit-scrollbar { width: 8px; }
+[data-theme="linux"] ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .25); border-radius: 99px; }
+[data-theme="linux"] .userMenu { border-radius: 14px; padding: 6px; background: #353535; border: 1px solid rgba(255, 255, 255, .06); }
+[data-theme="linux"] .userMenu button { border-radius: 8px; }
+[data-theme="linux"] .userMenu button:hover { background: rgba(255, 255, 255, .1); }
+
+/* painel Atividade = cartão */
+[data-theme="linux"] .activity { border-radius: 12px; background: var(--gn-card); border: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 1px 3px rgba(0, 0, 0, .3); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-theme="linux"] .activity::after { display: none; }
+[data-theme="linux"] .activity .st { border-radius: 10px; background: rgba(255, 255, 255, .06); border: 0; }
+[data-theme="linux"] .activity .st::after { display: none; }
+[data-theme="linux"] .activity .now, [data-theme="linux"] #log { border-radius: 10px; background: rgba(0, 0, 0, .2); border: 0; }
+[data-theme="linux"] .actIco { border-radius: 50%; }
+
+/* aviso = toast do libadwaita */
+[data-theme="linux"] .toast { border-radius: 99px; background: #474747; border: 0; color: #fff; font-weight: 700; padding: 12px 22px; box-shadow: 0 6px 20px rgba(0, 0, 0, .45); }
+
+/* ---------- visão geral (Atividades) ---------- */
+.gnOverview {
+  position: fixed; inset: var(--tb, 32px) 0 0; z-index: 90; flex-direction: column; align-items: center; gap: 34px; padding: 26px 40px;
+  background: rgba(20, 20, 20, .6); -webkit-backdrop-filter: blur(24px) saturate(130%); backdrop-filter: blur(24px) saturate(130%);
+  border-radius: 0 0 var(--win-r, 12px) var(--win-r, 12px); opacity: 0; pointer-events: none; transition: opacity .2s;
+  overflow-y: auto;
+}
+[data-theme="linux"] .gnOverview.show { opacity: 1; pointer-events: auto; }
+.gnSearch { display: flex; align-items: center; gap: 10px; width: 340px; max-width: 100%; height: 38px; padding: 0 16px; border-radius: 99px; background: rgba(255, 255, 255, .14); color: rgba(255, 255, 255, .7); flex: none; }
+.gnSearch:focus-within { box-shadow: 0 0 0 2px rgb(var(--l1rgb) / .7); }
+.gnSearch svg { width: 16px; height: 16px; }
+.gnSearch input { flex: 1; border: 0 !important; background: none !important; padding: 0 !important; box-shadow: none !important; color: #fff; font: 400 14px var(--gn-font, system-ui); outline: none; }
+.gnSearch input::placeholder { color: rgba(255, 255, 255, .55); }
+.gnGrid { display: grid; grid-template-columns: repeat(auto-fill, 118px); gap: 14px 10px; justify-content: center; width: min(900px, 100%); }
+.gnApp { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 6px 12px; border: 0; border-radius: 18px; background: none; color: #fff; font: 400 13px/1.25 var(--gn-font, system-ui); text-align: center; transition: background .15s; }
+.gnApp[hidden] { display: none; }
+.gnApp:hover, .gnApp:focus-visible { background: rgba(255, 255, 255, .12); outline: none; }
+.gnApp .ic { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 4px 12px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.gnApp .ic svg { width: 32px; height: 32px; color: #fff; stroke-width: 1.8; }
+.gnApp .ic img { width: 100%; height: 100%; border-radius: 16px; object-fit: cover; }
+
+/* ---------- login no estilo GDM ---------- */
+[data-theme="linux"] .gate { background: #1d1d1d; -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-theme="linux"] .gateBox { width: 330px; background: none; border: 0; box-shadow: none; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-theme="linux"] .gateHead { flex-direction: column; gap: 12px; }
+[data-theme="linux"] .gatePic { width: 96px; height: 96px; border-radius: 50%; border: 0; box-shadow: none; }
+[data-theme="linux"] .gateLogo { font: 700 20px/1.2 var(--gn-font); color: #fff; background: none; -webkit-background-clip: border-box; background-clip: border-box; filter: none; animation: none; clip-path: none; }
+[data-theme="linux"] .gateVer { display: none; }
+[data-theme="linux"] .gateSub { margin: 6px 0 18px; color: rgba(255, 255, 255, .6); }
+[data-theme="linux"] .gateLabel { display: none; }
+[data-theme="linux"] .gateField { height: 40px; border-radius: 99px; padding: 0 6px 0 16px; background: rgba(255, 255, 255, .1); border: 0; box-shadow: none; color: rgba(255, 255, 255, .6); }
+[data-theme="linux"] .gateField:focus-within { box-shadow: 0 0 0 2px rgb(var(--l1rgb) / .7); color: #fff; }
+[data-theme="linux"] .gateField > svg:first-child { display: none; }
+[data-theme="linux"] .gateField input { color: #fff; font-size: 14px; }
+[data-theme="linux"] .gateEye { width: 30px; height: 30px; border-radius: 50%; }
+[data-theme="linux"] .gateRow { justify-content: center; }
+[data-theme="linux"] .gateCheck { color: rgba(255, 255, 255, .7); }
+[data-theme="linux"] .gateEnter { border-radius: 99px; padding: 10px; background: var(--a); color: #fff; box-shadow: none; font-weight: 700; }
+[data-theme="linux"] .gateEnter:hover:not(:disabled) { background: var(--l1h); box-shadow: none; filter: none; }
+[data-theme="linux"] .gateAcc { border-radius: 12px; background: rgba(255, 255, 255, .07); border: 0; }
+[data-theme="linux"] .gateAcc:hover { background: rgba(255, 255, 255, .12); }
+[data-theme="linux"] .gateAcc .avatar { box-shadow: none; }
+[data-theme="linux"] .gateOr { color: rgba(255, 255, 255, .5); }
+
+/* ---------- abertura: pinguim, pontinhos e o nome embaixo ---------- */
+[data-theme="linux"] .splash { background: var(--lbg); }
+.boot-linux { gap: 30px; }
+.bootPeng { width: 96px; height: 116px; fill: #fff; stroke: none; }
+.bootPeng .b { fill: var(--lbg); } .bootPeng .e { fill: var(--lbg); } .bootPeng .k { fill: #f8a13a; }
+.bootDots { display: flex; gap: 10px; }
+.bootDots i { width: 9px; height: 9px; border-radius: 50%; background: #fff; opacity: .25; animation: bootDot 1.4s ease-in-out infinite; }
+.bootDots i:nth-child(2) { animation-delay: .14s; } .bootDots i:nth-child(3) { animation-delay: .28s; }
+.bootDots i:nth-child(4) { animation-delay: .42s; } .bootDots i:nth-child(5) { animation-delay: .56s; }
+@keyframes bootDot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+.bootName { position: absolute; bottom: 9vh; margin: 0; font: 300 26px/1 var(--gn-font, system-ui); color: #fff; letter-spacing: .5px; }
+[data-theme="linux"] .splash.out { opacity: 0; transform: none; transition: opacity .5s; }
+
+/* ---------- as 3 cores do tema ---------- */
+/* Arch: azul do Arch, papel de parede azul-noite */
+[data-theme="linux"] {
+  --l1: #1793d1; --l1h: #2ba5e2; --l1d: #1179ae; --l2: #7cc8f0; --l1rgb: 23 147 209; --l1fg: #fff;
+  --lbg: #0e1521; --lw1: rgba(23, 147, 209, .6); --lw2: rgba(40, 70, 140, .7); --lw3: rgba(20, 120, 170, .35); --lw4: #182540; --lw5: #080c14;
+  --h1: #33ccff; --h2: #00e5a0; --on-a: #fff;
+}
+/* Ubuntu: laranja e berinjela */
+[data-theme="linux"][data-cor="1"] {
+  --l1: #e95420; --l1h: #ef6a3a; --l1d: #c7461a; --l2: #f6a37d; --l1rgb: 233 84 32; --l1fg: #fff;
+  --lbg: #2c001e; --lw1: rgba(233, 84, 32, .85); --lw2: rgba(119, 33, 111, .9); --lw3: rgba(165, 40, 90, .55); --lw4: #4b0f3f; --lw5: #1d0014;
+  --h1: #e95420; --h2: #f6a37d;
+}
+/* RosÃ©: lilÃ¡s e rosa queimado, bem suave */
+[data-theme="linux"][data-cor="2"] {
+  --l1: #c4a7e7; --l1h: #d2bbee; --l1d: #a98bd0; --l2: #ebbcba; --l1rgb: 196 167 231; --l1fg: #1f1d2e;
+  --lbg: #191724; --lw1: rgba(235, 188, 186, .38); --lw2: rgba(196, 167, 231, .45); --lw3: rgba(49, 116, 143, .35); --lw4: #26233a; --lw5: #110f18;
+  --h1: #c4a7e7; --h2: #ebbcba; --on-a: #1f1d2e;
+}
+[data-theme="linux"] .primary, [data-theme="linux"] .gateEnter, [data-theme="linux"] .chip input:checked + span { color: var(--l1fg); }
+/* =====================================================================
+   Arch + Hyprland: janelas lado a lado com espaço entre elas, borda em
+   degradê na janela em foco, Waybar flutuando em cima, rofi e hyprlock.
+   ===================================================================== */
+[data-theme="linux"][data-de="hypr"] {
+  --tb: 46px; --r: 10px;
+  --hy-font: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  --hy-win: color-mix(in srgb, var(--lbg) 86%, transparent);
+  --hy-mod: color-mix(in srgb, var(--lbg) 80%, transparent);
+  --gn-card: rgba(255, 255, 255, .045);
+  font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+[data-theme="linux"][data-de="hypr"] body::before {
+  background:
+    radial-gradient(60% 60% at 85% 105%, var(--lw1), transparent 60%),
+    radial-gradient(55% 55% at 5% 0%, var(--lw2), transparent 62%),
+    linear-gradient(160deg, var(--lw4), var(--lbg) 55%, var(--lw5));
+}
+/* Waybar */
+[data-theme="linux"][data-de="hypr"] .titlebar { height: var(--tb); padding: 8px 10px 0; background: transparent; }
+.hyBar { flex: 1; align-items: center; justify-content: space-between; height: 32px; position: relative; z-index: 2; font: 600 12.5px/1 var(--hy-font, monospace); color: #fff; }
+.hyMods { display: flex; align-items: center; gap: 6px; height: 100%; }
+.hyMid { position: absolute; left: 50%; transform: translateX(-50%); }
+.hyMod {
+  height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .07);
+  background: var(--hy-mod); color: #e8e8ef; font: inherit; white-space: nowrap;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+button.hyMod { cursor: pointer; transition: background .15s, color .15s; }
+button.hyMod:hover, .hyMod.open { color: #fff; background: color-mix(in srgb, var(--l1) 30%, var(--lbg)); }
+.hyMod svg { width: 14px; height: 14px; stroke-width: 2; color: var(--l2); }
+.hyLogo { padding: 0 11px; }
+.hyLogo svg { width: 17px; height: 17px; color: var(--l1); }
+.hyWs { padding: 0 4px; gap: 2px; }
+.hyWs button { min-width: 24px; height: 22px; padding: 0 6px; border: 0; border-radius: 6px; background: none; color: rgba(255, 255, 255, .45); font: inherit; cursor: pointer; transition: all .2s cubic-bezier(.3, .7, .3, 1); }
+.hyWs button:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.hyWs button.on { min-width: 38px; color: var(--l1fg, #fff); background: linear-gradient(90deg, var(--h1), var(--h2)); }
+.hyTitle { color: rgba(255, 255, 255, .8); font-weight: 500; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; }
+.hyVpn { color: rgba(255, 255, 255, .45); }
+.hyVpn svg { color: currentColor; }
+.hyVpn.on { color: var(--h2); }
+.hyVpn.on svg { fill: currentColor; fill-opacity: .3; }
+.hyMod.fxBat { font-size: 12.5px; }
+.hyClock span { font-variant-numeric: tabular-nums; }
+[data-theme="linux"][data-de="hypr"] .fxDrop { border-radius: 10px; padding: 6px; background: color-mix(in srgb, var(--lbg) 94%, transparent); border: 2px solid var(--l1); font: 500 12.5px/1 var(--hy-font); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+[data-theme="linux"][data-de="hypr"] .fxDrop button { height: 32px; border-radius: 6px; }
+[data-theme="linux"][data-de="hypr"] .fxDrop button:not(.dis):hover { background: color-mix(in srgb, var(--l1) 28%, transparent); }
+
+/* janelas lado a lado */
+[data-theme="linux"][data-de="hypr"] .app { padding: calc(var(--tb) + 8px) 10px 10px; gap: 10px; }
+[data-theme="linux"][data-de="hypr"] .sidebar, [data-theme="linux"][data-de="hypr"] .main {
+  border-radius: 10px; border: 2px solid transparent; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6);
+  background: linear-gradient(var(--hy-win), var(--hy-win)) padding-box, linear-gradient(#4a4a55, #4a4a55) border-box;
+  -webkit-backdrop-filter: blur(18px) !important; backdrop-filter: blur(18px) !important;
+  transition: background .25s;
+}
+/* foco segue o mouse: a janela debaixo do mouse ganha a borda em degradê */
+[data-theme="linux"][data-de="hypr"] .main,
+[data-theme="linux"][data-de="hypr"] .app:has(.sidebar:hover) .sidebar { background: linear-gradient(var(--hy-win), var(--hy-win)) padding-box, linear-gradient(45deg, var(--h1), var(--h2)) border-box; }
+[data-theme="linux"][data-de="hypr"] .app:has(.sidebar:hover) .main { background: linear-gradient(var(--hy-win), var(--hy-win)) padding-box, linear-gradient(#4a4a55, #4a4a55) border-box; }
+[data-theme="linux"][data-de="hypr"] .topbar { background: transparent; border-bottom: 1px solid rgba(255, 255, 255, .06); border-radius: 8px 8px 0 0; height: 46px; }
+[data-theme="linux"][data-de="hypr"] .topbar .titles { text-align: left; align-items: flex-start; }
+[data-theme="linux"][data-de="hypr"] .topbar h1 { font: 700 13.5px/1.2 var(--hy-font); }
+[data-theme="linux"][data-de="hypr"] .topbar p { font-family: var(--hy-font); font-size: 11px; }
+[data-theme="linux"][data-de="hypr"] .pageIcon { background: color-mix(in srgb, var(--l1) 22%, transparent); border-radius: 8px; }
+[data-theme="linux"][data-de="hypr"] .pageIcon svg { color: var(--l2); }
+[data-theme="linux"][data-de="hypr"] .light { width: 14px; height: 14px; background: rgba(255, 255, 255, .14) !important; }
+[data-theme="linux"][data-de="hypr"] .light svg { width: 8px; height: 8px; opacity: 0 !important; }
+[data-theme="linux"][data-de="hypr"] .light:hover svg { opacity: 1 !important; }
+[data-theme="linux"][data-de="hypr"] .light.red:hover { background: #e06c75 !important; }
+[data-theme="linux"][data-de="hypr"] .light.blue:hover { background: #e5c07b !important; }
+[data-theme="linux"][data-de="hypr"] .light.green:hover { background: #98c379 !important; }
+[data-theme="linux"][data-de="hypr"] .lights { gap: 8px; }
+[data-theme="linux"][data-de="hypr"] .navItem { border-radius: 7px; font-size: 13px; }
+[data-theme="linux"][data-de="hypr"] .navItem.active { background: color-mix(in srgb, var(--l1) 24%, transparent); color: #fff; box-shadow: inset 2px 0 0 var(--l1); }
+[data-theme="linux"][data-de="hypr"] .navItem.active svg { color: var(--l2); }
+[data-theme="linux"][data-de="hypr"] .navTitle, [data-theme="linux"][data-de="hypr"] button.navTitle { font-family: var(--hy-font); font-size: 11px; color: var(--l2); opacity: .8; }
+[data-theme="linux"][data-de="hypr"] .logo { font-family: var(--hy-font); font-size: 14px; }
+[data-theme="linux"][data-de="hypr"] .main :is(.card, .option, .row, .house, .theme, .style, .tuto, .tutoSteps li),
+[data-theme="linux"][data-de="hypr"] .main .miniStats div, [data-theme="linux"][data-de="hypr"] .main .steps li,
+[data-theme="linux"][data-de="hypr"] .activity {
+  background: var(--gn-card); border-radius: 8px; box-shadow: none; border: 1px solid rgba(255, 255, 255, .06);
+}
+[data-theme="linux"][data-de="hypr"] .main :is(.option, .row, .house, .theme, .style):hover { border-color: color-mix(in srgb, var(--l1) 60%, transparent); background: rgba(255, 255, 255, .06); }
+[data-theme="linux"][data-de="hypr"] .section { font-family: var(--hy-font); font-size: 12.5px; color: var(--l2); }
+[data-theme="linux"][data-de="hypr"] .rIco { border-radius: 8px; background: color-mix(in srgb, var(--l1) 18%, transparent); }
+[data-theme="linux"][data-de="hypr"] .rIco svg { color: var(--l2); }
+[data-theme="linux"][data-de="hypr"] .primary { border-radius: 8px; background: linear-gradient(90deg, var(--h1), var(--h2)); color: #0b0f17; }
+[data-theme="linux"][data-de="hypr"] .primary:hover:not(:disabled) { background: linear-gradient(90deg, var(--h1), var(--h2)); filter: brightness(1.1); }
+[data-theme="linux"][data-de="hypr"] .toast { border-radius: 10px; background: color-mix(in srgb, var(--lbg) 92%, transparent); border: 2px solid var(--l1); font-family: var(--hy-font); font-weight: 500; }
+
+/* rofi (o launcher) */
+[data-theme="linux"][data-de="hypr"] .gnOverview { inset: 0; justify-content: center; background: rgba(0, 0, 0, .35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-radius: var(--win-r); padding: 40px; }
+[data-theme="linux"][data-de="hypr"] .gnOverview::before { content: ""; position: absolute; width: min(520px, 90vw); height: min(470px, 80vh); left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 12px; background: linear-gradient(color-mix(in srgb, var(--lbg) 96%, transparent), color-mix(in srgb, var(--lbg) 96%, transparent)) padding-box, linear-gradient(45deg, var(--h1), var(--h2)) border-box; border: 2px solid transparent; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+[data-theme="linux"][data-de="hypr"] .gnSearch, [data-theme="linux"][data-de="hypr"] .gnGrid { position: relative; z-index: 1; width: min(480px, calc(90vw - 40px)); }
+[data-theme="linux"][data-de="hypr"] .gnSearch { border-radius: 8px; background: rgba(255, 255, 255, .06); font-family: var(--hy-font); }
+[data-theme="linux"][data-de="hypr"] .gnSearch input { font-family: var(--hy-font); font-size: 13px; }
+[data-theme="linux"][data-de="hypr"] .gnSearch::before { content: "drun"; color: var(--l1); font: 700 12.5px var(--hy-font); }
+[data-theme="linux"][data-de="hypr"] .gnSearch svg { display: none; }
+[data-theme="linux"][data-de="hypr"] .gnOverview { gap: 12px; }
+[data-theme="linux"][data-de="hypr"] .gnGrid { display: flex; flex-direction: column; gap: 2px; max-height: min(380px, calc(80vh - 90px)); overflow-y: auto; }
+[data-theme="linux"][data-de="hypr"] .gnApp { flex-direction: row; gap: 12px; padding: 7px 10px; border-radius: 7px; font: 500 13px/1 var(--hy-font); text-align: left; flex: none; }
+[data-theme="linux"][data-de="hypr"] .gnApp .ic { width: 26px; height: 26px; border-radius: 7px; box-shadow: none; }
+[data-theme="linux"][data-de="hypr"] .gnApp .ic svg { width: 15px; height: 15px; }
+[data-theme="linux"][data-de="hypr"] .gnApp:hover, [data-theme="linux"][data-de="hypr"] .gnApp:focus-visible { background: color-mix(in srgb, var(--l1) 28%, transparent); }
+
+/* hyprlock */
+[data-theme="linux"][data-de="hypr"] .gate { background: color-mix(in srgb, var(--lbg) 35%, transparent); -webkit-backdrop-filter: blur(22px) brightness(.8); backdrop-filter: blur(22px) brightness(.8); align-items: flex-end; padding-bottom: 12vh; }
+[data-theme="linux"][data-de="hypr"] .hyLock { display: block; position: absolute; top: 14vh; left: 0; right: 0; text-align: center; pointer-events: none; color: #fff; }
+.hyLock .t { font: 800 112px/1 "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -3px; font-variant-numeric: tabular-nums; text-shadow: 0 4px 40px rgba(0, 0, 0, .3); }
+.hyLock .d { margin-top: 10px; font: 500 17px/1 var(--hy-font, monospace); color: var(--l2); }
+[data-theme="linux"][data-de="hypr"] .gatePic { width: 72px; height: 72px; border: 2px solid var(--l1); }
+[data-theme="linux"][data-de="hypr"] .gateLogo { font-family: var(--hy-font); font-size: 16px; }
+[data-theme="linux"][data-de="hypr"] .gateField { border-radius: 12px; border: 2px solid transparent; background: linear-gradient(color-mix(in srgb, var(--lbg) 85%, transparent), color-mix(in srgb, var(--lbg) 85%, transparent)) padding-box, linear-gradient(45deg, var(--h1), var(--h2)) border-box; }
+[data-theme="linux"][data-de="hypr"] .gateField input { font-family: var(--hy-font); text-align: center; }
+[data-theme="linux"][data-de="hypr"] .gateEnter { border-radius: 12px; background: linear-gradient(90deg, var(--h1), var(--h2)); color: #0b0f17; font-family: var(--hy-font); }
+[data-theme="linux"][data-de="hypr"] .gateEnter:hover:not(:disabled) { background: linear-gradient(90deg, var(--h1), var(--h2)); filter: brightness(1.1); }
+
+/* abertura: mensagens do systemd */
+[data-theme="linux"][data-de="hypr"] .splash { background: #000; }
+.boot-arch { align-items: flex-start; justify-content: flex-start; padding: 22px 26px; }
+.bootSysd { margin: 0; font: 400 13.5px/1.5 "Cascadia Mono", Consolas, monospace; color: #d0d0d0; white-space: pre-wrap; }
+.bootSysd i { font-style: normal; color: #2ecc40; font-weight: 700; }
+.bootSysd b { color: #fff; font-weight: 700; }

@@ -1,0 +1,83 @@
+/* =====================================================================
+   temas completos: o que é comum aos três (macOS, Terminal, Linux)
+   ===================================================================== */
+.fx, .boot { display: none; }
+[data-theme="macos"] .fx-macos,
+[data-theme="terminal"] .fx-terminal,
+[data-theme="linux"] .fx-linux { display: flex; }
+[data-theme="macos"] .boot-macos,
+[data-theme="terminal"] .boot-terminal,
+[data-theme="linux"] .boot-linux { display: flex; }
+
+/* nos temas completos a barra do topo, a abertura e a entrada são do tema */
+.fullTheme .tbTitle, .fullTheme .titlebar::after { display: none; }
+.fullTheme .pattern { display: none; }
+.fullTheme .splash .spCard, .fullTheme .splash .spHearts { display: none !important; }
+.fullTheme .splash { background: #000; }
+.boot { position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; }
+/* o estilo dos painéis não vale nos temas completos (eles têm o próprio) */
+.fullTheme .styles { opacity: .35; pointer-events: none; filter: grayscale(1); }
+.fullHint { margin: -4px 4px 12px; }
+
+/* menus que abrem: posição e base (cada tema pinta o seu) */
+.fxDrop { position: fixed; z-index: 120; min-width: 220px; padding: 5px; animation: fxDropIn .14s ease-out; }
+@keyframes fxDropIn { from { opacity: 0; transform: translateY(-3px); } }
+.fxDrop button { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.fxDrop button.dis { opacity: .5; cursor: default; }
+.fxDrop button kbd { margin-left: auto; font: inherit; }
+.fxDrop button .chk { width: 12px; flex: none; }
+.fxDrop hr { border: 0; }
+.fxHead { white-space: nowrap; }
+
+/* bateria (macOS e Linux) */
+.fxBat { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+.fxBat[hidden] { display: none !important; }
+.fxBat i { position: relative; width: 22px; height: 11px; border-radius: 3px; border: 1px solid currentColor; display: block; opacity: .85; }
+.fxBat i::after { content: ""; position: absolute; right: -3.5px; top: 3px; width: 2px; height: 3.5px; border-radius: 0 1px 1px 0; background: currentColor; }
+.fxBat i b { position: absolute; left: 1px; top: 1px; bottom: 1px; border-radius: 1.5px; background: currentColor; width: var(--bat, 80%); }
+.fxBat.low i b { background: #ff453a; }
+.fxBat.charging i b { background: #30d158; }
+
+/* ---------- cartões dos temas completos na Aparência (miniaturas) ---------- */
+.theme.full .tPic { display: none; }
+.tPrev.pv { padding: 0; overflow: hidden; gap: 0; }
+.tPrev.pv s, .tPrev.pv u { text-decoration: none; display: block; }
+.pv-mac { background: radial-gradient(120% 90% at 80% 110%, #6b6b70, transparent 60%), linear-gradient(160deg, #3a3a3e, #1c1c1e) !important; }
+.pv-mac .mb { height: 7px; background: rgba(0, 0, 0, .35); }
+.pv-mac .win { position: absolute; left: 12%; right: 12%; top: 13px; bottom: 15px; border-radius: 4px; background: rgba(30, 30, 32, .92); box-shadow: 0 4px 10px rgba(0, 0, 0, .5); display: flex; gap: 3px; padding: 4px; }
+.pv-mac .win u { width: 5px; height: 5px; border-radius: 50%; background: #ff5f57; }
+.pv-mac .win u:nth-child(2) { background: #febc2e; }
+.pv-mac .win u:nth-child(3) { background: #28c840; }
+.pv-mac .dk { position: absolute; left: 30%; right: 30%; bottom: 3px; height: 9px; border-radius: 3px; background: rgba(255, 255, 255, .25); }
+.pv-term { background: #0c0c0c !important; font: 600 10.5px/1.2 "Cascadia Mono", Consolas, monospace; color: #cccccc; }
+.pv-term .tab { height: 12px; background: #1f1f1f; box-shadow: inset 34px 0 0 #0c0c0c, inset 35px 0 0 #333; }
+.pv-term code { display: block; padding: 8px 8px 0; font: inherit; white-space: nowrap; }
+.pv-term code span { color: #16c60c; animation: fxPisca 1s steps(1) infinite; }
+@keyframes fxPisca { 50% { opacity: 0; } }
+.pv-linux { background: radial-gradient(120% 120% at 90% 110%, #e95420, transparent 55%), linear-gradient(160deg, #77216f, #2c001e) !important; }
+.pv-linux .tb { height: 7px; background: #000; }
+.pv-linux .win { position: absolute; left: 14%; right: 14%; top: 14px; bottom: 9px; border-radius: 5px; background: #242424; box-shadow: 0 4px 10px rgba(0, 0, 0, .5); overflow: hidden; }
+.pv-linux .win u { height: 9px; background: #303030; }
+
+/* no boot de verdade não tem barra de menus: ela só aparece quando a abertura some */
+[data-theme="macos"] body:has(> #splash:not(.out)) .titlebar,
+[data-theme="linux"] body:has(> #splash:not(.out)) .titlebar { visibility: hidden; }
+/* ---------- Aparência: as 3 cores do tema completo e o ambiente do Linux ---------- */
+.fxOpts { display: grid; gap: 12px; margin: 4px 0 6px; padding: 14px 16px; border-radius: var(--r, 12px); background: var(--glass); border: 1px solid var(--line); }
+.fxOpts[hidden], .fxOptRow[hidden] { display: none; }
+.fxOptRow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.fxOptLbl { width: 70px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.fxCores { display: flex; gap: 8px; flex-wrap: wrap; }
+.fxCor { display: flex; align-items: center; gap: 9px; padding: 6px 14px 6px 6px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; transition: border-color .15s, background .15s; }
+.fxCor:hover { background: var(--glass-2); }
+.fxCor i { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--ca) 0 50%, var(--cb) 50% 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+.fxCor b { font-weight: 600; }
+.fxCor.on { border-color: var(--a); background: var(--soft); }
+.fxCor.on i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--a); }
+
+/* Linux: cada ambiente mostra só as suas peças */
+html:not([data-de="hypr"]) .hyOnly, [data-de="hypr"] .gnOnly { display: none !important; }
+[data-theme="linux"][data-de="hypr"] .boot-linux { display: none; }
+[data-theme="linux"][data-de="hypr"] .boot-arch { display: flex; }
+.fxOpts .segmented button { white-space: nowrap; padding-left: 14px; padding-right: 14px; }
+.fxOpts .segmented button.on { color: var(--text); }
