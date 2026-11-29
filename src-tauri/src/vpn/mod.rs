@@ -14,6 +14,7 @@ pub mod proton;
 pub mod split;
 pub mod store;
 pub mod types;
+pub mod warp;
 pub mod wiresock;
 
 use std::collections::BTreeMap;
@@ -227,6 +228,38 @@ pub fn vpn_import_text(app: AppHandle, text: String, name: String) -> Result<Imp
         Ok(())
     })?;
     Ok(ImportReport { imported: 1, skipped: vec![] })
+}
+
+/// Cloudflare WARP grátis, sem conta: registra este PC e entra na lista como "Cloudflare WARP".
+/// Chamar de novo troca o registro antigo por um novo.
+#[tauri::command]
+pub async fn vpn_warp_setup(app: AppHandle) -> Result<String, String> {
+    let conf = warp::register().await?;
+    let parsed = proton::parse_conf(&conf)?;
+    let (mut server, profile) = proton::build(&parsed, "Cloudflare WARP");
+    server.name = "Cloudflare WARP".into();
+    server.free = true;
+    store::save_key(&profile.id, &parsed.private_key)?;
+    let id = server.id.clone();
+    store::update(&app, |st| {
+        // um WARP só: o registro anterior (e a chave dele) sai
+        let old: Vec<String> = st.servers.iter().filter(|s| s.name == "Cloudflare WARP" && s.id != id).map(|s| s.profile_id.clone()).collect();
+        st.servers.retain(|s| !(s.name == "Cloudflare WARP" && s.id != id));
+        for pid in old.iter().filter(|p| **p != profile.id) {
+            if !st.servers.iter().any(|s| &s.profile_id == pid) {
+                st.profiles.retain(|p| &p.id != pid);
+                store::delete_key(pid);
+            }
+        }
+        if !st.profiles.iter().any(|p| p.id == profile.id) {
+            st.profiles.push(profile);
+        }
+        st.servers.retain(|s| s.id != id);
+        st.servers.insert(0, server);
+        st.selected = Some(id.clone());
+        Ok(())
+    })?;
+    Ok(id)
 }
 
 fn is_busy(rt: &VpnRuntime) -> bool {

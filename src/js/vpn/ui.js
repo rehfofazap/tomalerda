@@ -64,8 +64,8 @@
         <button class="primary small" data-n="admin">Reabrir como administrador</button></div>`);
     }
     if (settings && settings.server_count === 0) {
-      rows.push(`<div class="vNote"><div><b>Nenhum servidor ainda</b><small>Importe os arquivos .conf do WireGuard que você baixa na sua conta Proton.</small></div>
-        <button class="primary small" data-n="import">Importar servidores</button></div>`);
+      rows.push(`<div class="vNote"><div><b>Nenhum servidor ainda</b><small>Use a Cloudflare WARP, grátis e sem conta (1 clique), ou importe os .conf da sua conta Proton.</small></div>
+        <button class="primary small" data-n="warp">Usar Cloudflare WARP</button><button class="ghost small" data-n="import">Importar da Proton</button></div>`);
     }
     const box = $v("vNotice");
     box.hidden = rows.length === 0;
@@ -135,7 +135,7 @@
     const { servers, settings, snap, busy } = S.get();
     const box = $v("vList");
     if (!servers.length) {
-      box.innerHTML = `<p class="vEmpty">${settings?.server_count ? "Nenhum servidor com esses filtros." : "Importe os .conf da Proton para ver os servidores."}</p>`;
+      box.innerHTML = `<p class="vEmpty">${settings?.server_count ? "Nenhum servidor com esses filtros." : "Use a Cloudflare WARP (grátis) ou importe os .conf da Proton para ver os servidores."}</p>`;
       return;
     }
     const connectedId = snap?.status === "connected" || snap?.status === "connecting" ? snap.server?.id : null;
@@ -242,6 +242,15 @@
     await loadAll();
   }
 
+  async function setupWarp() {
+    await guard("import", async () => {
+      toast("Registrando na Cloudflare WARP…");
+      await VpnService.warpSetup();
+      toast("Cloudflare WARP pronta. É só conectar.");
+    });
+    await loadAll();
+  }
+
   function showImport(r) {
     const skipped = r.skipped.length ? ` ${r.skipped.length} ignorado(s): ${r.skipped.slice(0, 3).join("; ")}${r.skipped.length > 3 ? "…" : ""}` : "";
     $v("vImportMsg").textContent = `${r.imported} servidor(es) importado(s).${skipped}`;
@@ -306,6 +315,7 @@
     else if (n === "recheck") { await loadInfo(); renderAll(); }
     else if (n === "admin") guard("admin", () => VpnService.restartElevated());
     else if (n === "import") importFiles();
+    else if (n === "warp") setupWarp();
   });
 
   $v("vTabs").addEventListener("click", (e) => { const t = e.target.closest("button")?.dataset.t; if (t) setTab(t); });
@@ -336,6 +346,7 @@
     await connect(id);
   }));
   $v("vImport").addEventListener("click", importFiles);
+  $v("vWarp").addEventListener("click", setupWarp);
   $v("vImport2").addEventListener("click", importFiles);
   $v("vPasteBtn").addEventListener("click", () => $v("vPasteBox").classList.toggle("show"));
   $v("vPasteGo").addEventListener("click", () => guard("import", async () => {

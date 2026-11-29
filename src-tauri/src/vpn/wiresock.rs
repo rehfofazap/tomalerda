@@ -130,8 +130,16 @@ pub enum Polled {
 
 fn pump<R: Read + Send + 'static>(src: R, log: Arc<Mutex<VecDeque<String>>>, hs: Arc<AtomicBool>) {
     std::thread::spawn(move || {
-        for line in BufReader::new(src).lines().map_while(Result::ok) {
-            let mut l = line.trim().to_string();
+        // lê bytes, não `lines()`: uma linha com acento fora do UTF-8 pararia a leitura (e o handshake)
+        let mut rd = BufReader::new(src);
+        let mut buf = Vec::new();
+        loop {
+            buf.clear();
+            match rd.read_until(b'\n', &mut buf) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {}
+            }
+            let mut l = decode(&buf).trim().to_string();
             if l.is_empty() {
                 continue;
             }
@@ -179,10 +187,25 @@ fn handshake_done(low: &str) -> bool {
     ["response received", "complet", "establish"].iter().any(|k| low.contains(k))
 }
 
+/// Metade de cima da página de código OEM 850 (a do console em português).
+const CP850: &str = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤ÁÂÀ©╣║╗╝¢¥┐└┴┬├─┼ãÃ╚╔╩╦╠═╬¤ðÐÊËÈıÍÎÏ┘┌█▄¦Ì▀ÓßÔÒõÕµþÞÚÛÙýÝ¯´\u{ad}±‗¾¶§÷¸°¨·¹³²■\u{a0}";
+
+/// Texto que o WireSock escreve: UTF-8 quando tem console; sem console (o app chama
+/// em segundo plano) vem na página OEM do Windows (850 no português: "Não" chega como N\xC6o).
+fn decode(bytes: &[u8]) -> String {
+    match std::str::from_utf8(bytes) {
+        Ok(s) => s.to_string(),
+        Err(_) => {
+            let hi: Vec<char> = CP850.chars().collect();
+            bytes.iter().map(|&b| if b < 0x80 { b as char } else { hi.get(usize::from(b - 0x80)).copied().unwrap_or('?') }).collect()
+        }
+    }
+}
+
 /// Roda um comando curto do `wiresock-connect-cli` e devolve (código, saída).
 fn cli(exe: &Path, args: &[&std::ffi::OsStr]) -> (Option<i32>, String) {
     match quiet(Command::new(exe).args(args)).output() {
-        Ok(o) => (o.status.code(), format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)).trim().to_string()),
+        Ok(o) => (o.status.code(), format!("{}{}", decode(&o.stdout), decode(&o.stderr)).trim().to_string()),
         Err(e) => (None, e.to_string()),
     }
 }
@@ -328,6 +351,53 @@ mod tests {
         assert!(!handshake_done(&"[TUN]: keep_alive_thread: Handshake initiation sent to WireGuard server".to_ascii_lowercase()));
         assert!(!handshake_done(&"[TUN]: authenticated handshake response did not complete: result = 1".to_ascii_lowercase()));
         assert!(handshake_done(&"[TUN]: Handshake response received from 185.1.1.1:51820".to_ascii_lowercase()));
+    }
+
+    /// Ponta a ponta com o WireSock instalado e a WARP (rede). Só 1.1.1.1 passa pelo túnel.
+    /// Rodar com: cargo test warp_ponta_a_ponta -- --ignored --nocapture
+    #[tokio::test]
+    #[ignore]
+    async fn warp_ponta_a_ponta() {
+        let eng = locate().expect("WireSock não instalado");
+        println!("motor: {:?} admin: {}", eng.kind, eng.needs_admin());
+        let conf = crate::vpn::warp::register().await.unwrap();
+        let p = crate::vpn::proton::parse_conf(&conf).unwrap();
+        let (server, profile) = crate::vpn::proton::build(&p, "Cloudflare WARP");
+        let r = Rendered { allowed_ips: vec!["1.1.1.1/32".into()], ..Default::default() };
+        let final_conf = render_config(&p.private_key, &profile, &server, &r, false);
+        println!("{}", render_config("", &profile, &server, &r, true));
+        let espera: u64 = std::env::var("WARP_ESPERA").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+        std::thread::sleep(std::time::Duration::from_secs(espera));
+        let dir = std::env::temp_dir();
+        let mut run = start(&eng, &dir, &final_conf).unwrap();
+        assert!(!dir.join(format!("{PROFILE}.conf")).exists(), "o .conf com a chave ficou na pasta");
+        let mut ok = false;
+        for _ in 0..30 {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            match run.poll() {
+                Polled::Running { confirmed: true } => { ok = true; break; }
+                Polled::Exited { code } => panic!("saiu: {code:?} {:?}", run.tail(10)),
+                _ => {}
+            }
+        }
+        println!("log: {:#?}", run.tail(6));
+        assert!(ok, "sem handshake em 15 s");
+        let trace = reqwest::get("https://1.1.1.1/cdn-cgi/trace").await.unwrap().text().await.unwrap();
+        println!("{}", trace.lines().filter(|l| l.starts_with("ip=") || l.starts_with("warp=")).collect::<Vec<_>>().join(" "));
+        assert!(trace.contains("warp=on"));
+        drop(run);
+        let (_, list) = cli(&eng.path, &[os("list")]);
+        assert!(!list.contains(PROFILE), "o perfil com a chave ficou no WireSock: {list}");
+        let (_, st) = cli(&eng.path, &[os("status")]);
+        println!("depois de desligar: {st}");
+    }
+
+    #[test]
+    fn decodes_both_encodings() {
+        assert_eq!(decode("Não conectado".as_bytes()), "Não conectado");
+        assert_eq!(CP850.chars().count(), 128);
+        assert_eq!(decode(b"N\xc6o conectado"), "Não conectado"); // OEM 850, visto no WireSock
+        assert_eq!(decode(b"conex\xc6o exclu\xa1do"), "conexão excluído");
     }
 
     #[test]

@@ -189,6 +189,7 @@ pub fn run() {
             vpn::vpn_servers,
             vpn::vpn_import_files,
             vpn::vpn_import_text,
+            vpn::vpn_warp_setup,
             vpn::vpn_remove_server,
             vpn::vpn_remove_profile,
             vpn::vpn_set_favorite,

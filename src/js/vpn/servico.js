@@ -17,6 +17,8 @@ const VpnService = {
   importFiles: (paths) => invoke("vpn_import_files", { paths }),
   /** @returns {Promise<ImportReport>} */
   importText: (text, name) => invoke("vpn_import_text", { text, name }),
+  /** Cloudflare WARP grátis, sem conta. @returns {Promise<string>} id do servidor */
+  warpSetup: () => invoke("vpn_warp_setup"),
   removeServer: (id) => invoke("vpn_remove_server", { id }),
   removeProfile: (id) => invoke("vpn_remove_profile", { id }),
   setFavorite: (id, on) => invoke("vpn_set_favorite", { id, on }),

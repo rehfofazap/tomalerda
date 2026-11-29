@@ -21,7 +21,7 @@ const PAGES = {
   package:   { title: "Pacote de dados", sub: "Use o package.zip do Discord pra achar tudo." },
   perfil:    { title: "Meu perfil", sub: "Como a sua conta aparece: selos, Nitro e conexões." },
   backup:    { title: "Backup e exportar", sub: "Guarde mensagens, amigos e servidores antes de limpar." },
-  vpn:       { title: "VPN", sub: "Split tunneling com WireSock e servidores da Proton." },
+  vpn:       { title: "VPN", sub: "Cloudflare WARP grátis ou servidores da Proton, com split tunneling." },
   friends:   { title: "Amigos e PVs", sub: "Desfaça amizades e feche conversas em massa." },
   leave:     { title: "Sair de servidores", sub: "Sai de todos de uma vez." },
   hypesquad: { title: "HypeSquad", sub: "Troque a casa que aparece no seu perfil." },
