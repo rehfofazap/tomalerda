@@ -57,10 +57,10 @@
     const { info, settings } = S.get();
     const rows = [];
     if (info && !info.installed) {
-      rows.push(`<div class="vNote"><div><b>WireSock não encontrado</b><small>O app usa o WireSock VPN Client como motor do túnel. Instale e volte aqui.</small></div>
+      rows.push(`<div class="vNote"><div><b>WireSock não encontrado</b><small>O app usa o WireSock Secure Connect como motor do túnel. Instale e volte aqui.</small></div>
         <button class="ghost small" data-n="site">Baixar o WireSock</button><button class="ghost small" data-n="recheck">Verificar de novo</button></div>`);
     } else if (info && !info.elevated) {
-      rows.push(`<div class="vNote"><div><b>Precisa de administrador</b><small>O WireSock instala um driver de rede e só funciona com o app aberto como administrador.</small></div>
+      rows.push(`<div class="vNote"><div><b>Precisa de administrador</b><small>Esse WireSock (o VPN Client antigo) só funciona com o app aberto como administrador. O WireSock Secure Connect não precisa disso.</small></div>
         <button class="primary small" data-n="admin">Reabrir como administrador</button></div>`);
     }
     if (settings && settings.server_count === 0) {

@@ -1,13 +1,13 @@
-//! Integração com o WireSock VPN Client (cliente WireGuard com split tunneling).
+//! Integração com o WireSock (cliente WireGuard com split tunneling).
 //!
-//! O app NÃO traz o WireSock: ele procura o `wiresock-client.exe` instalado,
-//! gera um `.conf` temporário, roda `wiresock-client run -config <arquivo>` e
-//! acompanha o processo. O WireSock precisa de administrador (driver de rede).
+//! O app NÃO traz o WireSock: ele procura o que estiver instalado.
+//! - WireSock Secure Connect 3.x (o atual): importa um `.conf` como perfil `tomalerda-vpn`,
+//!   roda `wiresock-connect-cli connect tomalerda-vpn` e, ao sair, desconecta e apaga o perfil.
+//!   Conferido no 3.9.4.1: import/list/connect/status/disconnect/delete e as linhas do log.
+//! - WireSock VPN Client antigo: `wiresock-client run -config <arquivo>`, como administrador.
 //!
-//! O que NÃO foi verificado contra um WireSock real (marcado `[verificar]`):
-//! - o texto exato que o cliente imprime no handshake;
-//! - o nome do adaptador usado para ler os contadores de bytes.
-//! Os dois têm plano B (tempo limite e "—" na tela), então nada trava.
+//! Sem confirmação do handshake, o app passa para "conectado" depois de 10 s e marca
+//! "sem confirmação"; sem contadores do adaptador, a tela mostra "—".
 
 use super::net::quiet;
 use super::split::Rendered;
@@ -22,16 +22,40 @@ use std::time::Instant;
 
 const LOG_MAX: usize = 200;
 
-/// Procura o cliente nas pastas padrão da instalação.
-pub fn locate() -> Option<PathBuf> {
-    ["ProgramFiles", "ProgramFiles(x86)"]
-        .iter()
-        .filter_map(|v| std::env::var_os(v))
-        .flat_map(|base| {
-            ["WireSock VPN Client\\bin\\wiresock-client.exe", "WireSock VPN Client\\wiresock-client.exe"]
-                .map(|rel| Path::new(&base).join(rel))
-        })
-        .find(|p| p.is_file())
+/// Qual WireSock está instalado.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Kind {
+    /// WireSock VPN Client antigo: `wiresock-client run -config <arquivo>`, precisa de administrador.
+    Client,
+    /// WireSock Secure Connect (3.x): um serviço do Windows faz o túnel e o
+    /// `wiresock-connect-cli` só manda nele (import/connect/disconnect). Não precisa de administrador.
+    Connect,
+}
+
+#[derive(Clone, Debug)]
+pub struct Engine {
+    pub path: PathBuf,
+    pub kind: Kind,
+}
+
+impl Engine {
+    pub fn needs_admin(&self) -> bool {
+        self.kind == Kind::Client
+    }
+}
+
+/// Nome do perfil que o app cria no Secure Connect (o nome vem do arquivo importado).
+const PROFILE: &str = "tomalerda-vpn";
+
+/// Procura o cliente nas pastas padrão da instalação (o Secure Connect primeiro).
+pub fn locate() -> Option<Engine> {
+    let bases: Vec<_> = ["ProgramFiles", "ProgramFiles(x86)"].iter().filter_map(|v| std::env::var_os(v)).collect();
+    let find = |rels: &[&str]| bases.iter().flat_map(|b| rels.iter().map(move |r| Path::new(b).join(r))).find(|p| p.is_file());
+    if let Some(path) = find(&["WireSock Secure Connect\\command-line\\wiresock-connect-cli.exe"]) {
+        return Some(Engine { path, kind: Kind::Connect });
+    }
+    find(&["WireSock VPN Client\\bin\\wiresock-client.exe", "WireSock VPN Client\\wiresock-client.exe"])
+        .map(|path| Engine { path, kind: Kind::Client })
 }
 
 /// O app está rodando como administrador?
@@ -96,6 +120,7 @@ pub struct Runner {
     pub handshake: Arc<AtomicBool>,
     pub started: Instant,
     conf_path: PathBuf,
+    engine: Engine,
 }
 
 pub enum Polled {
@@ -106,13 +131,18 @@ pub enum Polled {
 fn pump<R: Read + Send + 'static>(src: R, log: Arc<Mutex<VecDeque<String>>>, hs: Arc<AtomicBool>) {
     std::thread::spawn(move || {
         for line in BufReader::new(src).lines().map_while(Result::ok) {
-            let l = line.trim().to_string();
+            let mut l = line.trim().to_string();
             if l.is_empty() {
                 continue;
             }
+            // o Secure Connect escreve cada linha como JSON: fica só a mensagem
+            if l.starts_with('{') {
+                if let Some(m) = serde_json::from_str::<serde_json::Value>(&l).ok().and_then(|v| v.get("message")?.as_str().map(str::to_string)) {
+                    l = m;
+                }
+            }
             let low = l.to_ascii_lowercase();
-            // [verificar] palavras do log do WireSock quando o handshake fecha
-            if low.contains("handshake") && ["complet", "success", "receiv", "establish"].iter().any(|k| low.contains(k)) {
+            if handshake_done(&low) {
                 hs.store(true, Ordering::SeqCst);
             }
             let mut g = log.lock().unwrap_or_else(|e| e.into_inner());
@@ -139,21 +169,65 @@ fn wipe(path: &Path) {
     let _ = std::fs::remove_file(path);
 }
 
-pub fn start(exe: &Path, dir: &Path, conf: &str) -> Result<Runner, String> {
-    let conf_path = dir.join("tomalerda-vpn.conf");
+/// A linha do log que diz que o servidor respondeu (o túnel está de pé).
+/// Secure Connect: "[TUN]: Handshake response received from …". "Sending Handshake packet … success"
+/// é só o pedido saindo, não conta.
+fn handshake_done(low: &str) -> bool {
+    if !low.contains("handshake") || low.contains("sent") || low.contains("sending") || low.contains("did not") {
+        return false;
+    }
+    ["response received", "complet", "establish"].iter().any(|k| low.contains(k))
+}
+
+/// Roda um comando curto do `wiresock-connect-cli` e devolve (código, saída).
+fn cli(exe: &Path, args: &[&std::ffi::OsStr]) -> (Option<i32>, String) {
+    match quiet(Command::new(exe).args(args)).output() {
+        Ok(o) => (o.status.code(), format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)).trim().to_string()),
+        Err(e) => (None, e.to_string()),
+    }
+}
+
+fn os(s: &str) -> &std::ffi::OsStr {
+    std::ffi::OsStr::new(s)
+}
+
+/// Desliga o túnel do Secure Connect e apaga o perfil do app (ele guarda a chave privada).
+fn connect_cleanup(exe: &Path) {
+    let (_, st) = cli(exe, &[os("status")]);
+    if st.contains(PROFILE) {
+        let _ = cli(exe, &[os("disconnect")]);
+    }
+    let _ = cli(exe, &[os("delete"), os(PROFILE)]);
+}
+
+pub fn start(engine: &Engine, dir: &Path, conf: &str) -> Result<Runner, String> {
+    let exe = engine.path.as_path();
+    let conf_path = dir.join(format!("{PROFILE}.conf"));
     std::fs::write(&conf_path, conf).map_err(|e| format!("Não consegui gravar a configuração: {e}"))?;
     lock_down(&conf_path);
     let mut cmd = Command::new(exe);
-    cmd.arg("run")
-        .arg("-config")
-        .arg(&conf_path)
-        .args(["-log-level", "info"])
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+    match engine.kind {
+        Kind::Client => {
+            cmd.arg("run").arg("-config").arg(&conf_path);
+        }
+        Kind::Connect => {
+            // perfil velho de uma sessão que caiu: some antes de importar o novo
+            connect_cleanup(exe);
+            let (code, out) = cli(exe, &[os("import"), conf_path.as_os_str()]);
+            wipe(&conf_path); // o serviço já copiou; não fica chave solta na pasta do app
+            if code != Some(0) {
+                return Err(format!("O WireSock recusou a configuração: {}", if out.is_empty() { "sem detalhes".into() } else { out }));
+            }
+            cmd.args(["connect", PROFILE]);
+        }
+    }
+    cmd.args(["-log-level", "info"]).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     quiet(&mut cmd);
     let mut child = cmd.spawn().map_err(|e| {
         wipe(&conf_path);
+        if engine.kind == Kind::Connect {
+            connect_cleanup(exe);
+        }
         format!("Não consegui iniciar o WireSock: {e}")
     })?;
     let log = Arc::new(Mutex::new(VecDeque::new()));
@@ -164,7 +238,7 @@ pub fn start(exe: &Path, dir: &Path, conf: &str) -> Result<Runner, String> {
     if let Some(e) = child.stderr.take() {
         pump(e, log.clone(), handshake.clone());
     }
-    Ok(Runner { child, log, handshake, started: Instant::now(), conf_path })
+    Ok(Runner { child, log, handshake, started: Instant::now(), conf_path, engine: engine.clone() })
 }
 
 impl Runner {
@@ -184,15 +258,20 @@ impl Runner {
 impl Drop for Runner {
     /// Fechar o app (ou desconectar) derruba o túnel e apaga o arquivo com a chave.
     fn drop(&mut self) {
+        if self.engine.kind == Kind::Connect {
+            // o túnel vive no serviço: matar o cli não basta
+            connect_cleanup(&self.engine.path);
+        }
         let _ = self.child.kill();
         let _ = self.child.wait();
         wipe(&self.conf_path);
     }
 }
 
-/// Bytes recebidos/enviados pelo adaptador do WireSock. `None` se não achar. [verificar] nome do adaptador.
+/// Bytes recebidos/enviados pelo adaptador do WireSock ("WireSock Virtual Adapter").
+/// No modo transparente do Secure Connect o adaptador fica parado; aí volta `None` e a tela mostra "—".
 pub fn adapter_counters() -> Option<(u64, u64)> {
-    let script = "Get-NetAdapterStatistics | Where-Object { $_.Name -like '*WireSock*' } | Select-Object -First 1 ReceivedBytes,SentBytes | ConvertTo-Json -Compress";
+    let script = "$a = Get-NetAdapter | Where-Object { $_.InterfaceDescription -like '*WireSock*' -or $_.Name -like '*WireSock*' } | Select-Object -First 1; if ($a -and $a.Status -eq 'Up') { Get-NetAdapterStatistics -Name $a.Name | Select-Object ReceivedBytes,SentBytes | ConvertTo-Json -Compress }";
     let out = quiet(Command::new("powershell").args(["-NoProfile", "-NonInteractive", "-Command", script])).output().ok()?;
     let v: serde_json::Value = serde_json::from_slice(&out.stdout).ok()?;
     Some((v.get("ReceivedBytes")?.as_u64()?, v.get("SentBytes")?.as_u64()?))
@@ -240,6 +319,15 @@ mod tests {
         assert!(!real.contains("AllowedApps"));
         let shown = render_config("SEGREDO", &profile(), &server(), &r, true);
         assert!(!shown.contains("SEGREDO"));
+    }
+
+    #[test]
+    fn handshake_only_on_the_reply() {
+        // linhas reais do WireSock Secure Connect 3.9.4
+        assert!(!handshake_done(&"[TUN]: keep_alive_thread: Sending Handshake packet to WireGuard Server success".to_ascii_lowercase()));
+        assert!(!handshake_done(&"[TUN]: keep_alive_thread: Handshake initiation sent to WireGuard server".to_ascii_lowercase()));
+        assert!(!handshake_done(&"[TUN]: authenticated handshake response did not complete: result = 1".to_ascii_lowercase()));
+        assert!(handshake_done(&"[TUN]: Handshake response received from 185.1.1.1:51820".to_ascii_lowercase()));
     }
 
     #[test]

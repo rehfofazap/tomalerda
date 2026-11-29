@@ -75,8 +75,10 @@ pub fn shutdown(app: &AppHandle) {
 
 #[tauri::command]
 pub fn vpn_info() -> WiresockInfo {
-    let path = wiresock::locate();
-    WiresockInfo { installed: path.is_some(), path: path.map(|p| p.display().to_string()), elevated: wiresock::is_elevated() }
+    let eng = wiresock::locate();
+    // `elevated` = "pode rodar": o Secure Connect usa um serviço e não pede administrador
+    let elevated = eng.as_ref().is_none_or(|e| !e.needs_admin()) || wiresock::is_elevated();
+    WiresockInfo { installed: eng.is_some(), path: eng.map(|e| e.path.display().to_string()), elevated }
 }
 
 #[tauri::command]
@@ -429,8 +431,8 @@ pub fn vpn_save_split(app: AppHandle, split: SplitConfig) -> Result<SplitReport,
 
 #[tauri::command]
 pub async fn vpn_connect(app: AppHandle, rt: State<'_, VpnRuntime>, server_id: Option<String>) -> Result<(), String> {
-    let exe = wiresock::locate().ok_or("WireSock não encontrado. Instale o WireSock VPN Client (wiresock.net).")?;
-    if !wiresock::is_elevated() {
+    let exe = wiresock::locate().ok_or("WireSock não encontrado. Instale o WireSock Secure Connect (wiresock.net).")?;
+    if exe.needs_admin() && !wiresock::is_elevated() {
         return Err(ADMIN_MSG.into());
     }
     if is_busy(&rt) {
@@ -448,7 +450,8 @@ pub async fn vpn_connect(app: AppHandle, rt: State<'_, VpnRuntime>, server_id: O
         .map_err(|e| e.to_string())??;
     let conf = wiresock::render_config(&key, &profile, &server, &rendered, false);
     let before = net::public_ip().await.ok();
-    let runner = wiresock::start(&exe, &store::dir(&app)?, &conf)?;
+    let dir = store::dir(&app)?;
+    let runner = tauri::async_runtime::spawn_blocking(move || wiresock::start(&exe, &dir, &conf)).await.map_err(|e| e.to_string())??;
     store::update(&app, |s| {
         s.selected = Some(id.clone());
         Ok(())
@@ -487,7 +490,8 @@ pub async fn vpn_disconnect(rt: State<'_, VpnRuntime>) -> Result<(), String> {
         g.ip_at = None;
         r
     };
-    drop(runner); // o Drop derruba o processo e apaga o arquivo com a chave
+    // o Drop derruba o túnel e apaga a chave (no Secure Connect isso chama o cli, então fora da thread da tela)
+    let _ = tauri::async_runtime::spawn_blocking(move || drop(runner)).await;
     Ok(())
 }
 

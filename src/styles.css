@@ -730,7 +730,8 @@ body.locked .app { pointer-events: none; user-select: none; }
   flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px;
   overflow-y: auto; padding: 0 2px 20px; margin: 0 -2px;
 }
-.col { min-width: 0; max-width: 760px; }
+/* a coluna ocupa todo o espaço até o painel de Atividade; as grades abaixo ganham colunas conforme a largura */
+.col { min-width: 0; }
 .section { font-size: 11px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--dim); margin: 26px 2px 10px; }
 .col .page > .section:first-child { margin-top: 0; }
 .label { font-size: 12px; font-weight: 600; color: var(--muted); margin: 16px 0 8px; }
@@ -1543,3 +1544,9 @@ label.mini input:checked + span::after { content: ""; width: 4px; height: 8px; b
 @keyframes logFlutua { 50% { transform: translateY(-5px); } }
 .still #log:empty::before, .still .activity.running .ringIdle, .still .nowBody.spin .ring > svg:first-child { animation: none; }
 @media (prefers-reduced-motion: reduce) { #log:empty::before, .activity.running .ringIdle, .nowBody.spin .ring > svg:first-child { animation: none; } }
+/* ---------- grades fluidas: mais colunas quando a janela é larga ---------- */
+.rows { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+.themes, .styles { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.houses { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.mediaKinds { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.miniStats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
