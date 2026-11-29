@@ -62,6 +62,56 @@ fn check_dns(list: &str) -> Result<String, String> {
     Ok(out.join(", "))
 }
 
+/// Bytes de um `.conf` em texto: UTF-8 (com ou sem BOM) ou UTF-16, que é como o
+/// Bloco de Notas às vezes salva quando a pessoa abre e grava o arquivo.
+pub fn text_from_bytes(b: &[u8]) -> Result<String, String> {
+    let utf16 = |le: bool, body: &[u8]| {
+        let units: Vec<u16> = body.chunks_exact(2).map(|c| if le { u16::from_le_bytes([c[0], c[1]]) } else { u16::from_be_bytes([c[0], c[1]]) }).collect();
+        String::from_utf16(&units).map_err(|_| "o arquivo não é texto (UTF-16 inválido)".to_string())
+    };
+    match b {
+        [0xFF, 0xFE, rest @ ..] => utf16(true, rest),
+        [0xFE, 0xFF, rest @ ..] => utf16(false, rest),
+        // UTF-16 sem BOM: "[\0I\0n\0..."
+        [b'[', 0, ..] => utf16(true, b),
+        [0, b'[', ..] => utf16(false, b),
+        _ => {
+            let b = b.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(b);
+            String::from_utf8(b.to_vec()).or_else(|_| Ok(b.iter().map(|&c| c as char).collect()))
+        }
+    }
+}
+
+/// Se o `Endpoint` vier com nome (`br-13.protonvpn.net:51820`) em vez de IP,
+/// troca pelo IP agora: o WireSock e a lista de servidores trabalham com IP.
+pub fn resolve_endpoint(text: &str) -> Result<String, String> {
+    use std::net::ToSocketAddrs;
+    let mut out = String::with_capacity(text.len());
+    for line in text.lines() {
+        let t = line.trim();
+        if let Some((k, v)) = t.split_once('=') {
+            if k.trim().eq_ignore_ascii_case("endpoint") {
+                let v = v.trim();
+                if let Some((host, port)) = v.rsplit_once(':') {
+                    let h = host.trim_matches(|c| c == '[' || c == ']');
+                    if h.parse::<IpAddr>().is_err() && !h.is_empty() {
+                        let ip = (h, port.parse::<u16>().map_err(|_| "Porta do Endpoint inválida.")?)
+                            .to_socket_addrs()
+                            .ok()
+                            .and_then(|mut a| a.find(|s| s.is_ipv4()))
+                            .ok_or(format!("Não consegui achar o IP de {h}."))?;
+                        out.push_str(&format!("Endpoint = {}\n", ip));
+                        continue;
+                    }
+                }
+            }
+        }
+        out.push_str(line);
+        out.push('\n');
+    }
+    Ok(out)
+}
+
 /// Lê um `.conf` do WireGuard. Só aceita o que o app sabe usar e recusa
 /// comandos (`PostUp` etc.): o app gera o arquivo final sozinho.
 pub fn parse_conf(text: &str) -> Result<ParsedConf, String> {
@@ -212,6 +262,32 @@ mod tests {
         assert_eq!(p.address, "10.2.0.2/32");
         assert_eq!(p.dns.as_deref(), Some("10.2.0.1"));
         assert_eq!((p.endpoint_ip.as_str(), p.port), ("185.159.157.5", 51820));
+    }
+
+    /// Formato atual da Proton: comentários de opções, IPv6 junto, CRLF.
+    #[test]
+    fn parses_current_proton_files() {
+        let real = format!(
+            "[Interface]\r\n# Bouncing = 3\r\n# NetShield = 1\r\n# Moderate NAT = off\r\n# NAT-PMP (Port Forwarding) = off\r\n# VPN Accelerator = on\r\nPrivateKey = {KEY}\r\nAddress = 10.2.0.2/32, 2a07:b944::2:2/128\r\nDNS = 10.2.0.1, 2a07:b944::2:1\r\n\r\n[Peer]\r\n# US-FREE#34\r\nPublicKey = {KEY}\r\nAllowedIPs = 0.0.0.0/0, ::/0\r\nEndpoint = 149.88.20.7:51820\r\n"
+        );
+        let p = parse_conf(&real).unwrap();
+        assert_eq!(p.endpoint_ip, "149.88.20.7");
+        assert!(p.address.contains("2a07:b944::2:2/128"));
+        // o mesmo arquivo salvo pelo Bloco de Notas em UTF-16 e em UTF-8 com BOM
+        let mut u16le = vec![0xFF, 0xFE];
+        real.encode_utf16().for_each(|u| u16le.extend(u.to_le_bytes()));
+        assert_eq!(parse_conf(&text_from_bytes(&u16le).unwrap()).unwrap(), p);
+        let mut bom = vec![0xEF, 0xBB, 0xBF];
+        bom.extend(real.as_bytes());
+        assert_eq!(parse_conf(&text_from_bytes(&bom).unwrap()).unwrap(), p);
+    }
+
+    #[test]
+    fn endpoint_by_name_becomes_ip() {
+        let named = conf("").replace("185.159.157.5", "localhost");
+        let fixed = resolve_endpoint(&named).unwrap();
+        assert_eq!(parse_conf(&fixed).unwrap().endpoint_ip, "127.0.0.1");
+        assert_eq!(resolve_endpoint(&conf("")).unwrap().trim(), conf("").trim());
     }
 
     #[test]

@@ -197,24 +197,28 @@ pub fn vpn_import_files(app: AppHandle, paths: Vec<String>) -> Result<ImportRepo
     if paths.len() > 500 {
         return Err("Escolha no máximo 500 arquivos por vez.".into());
     }
+    // ler e resolver endpoints antes de travar o arquivo de configurações
+    let mut items: Vec<(String, Result<String, String>)> = Vec::new();
+    for p in &paths {
+        let path = std::path::Path::new(p);
+        let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+        match ext.as_str() {
+            "zip" => match read_zip(path) {
+                Ok(list) if list.is_empty() => items.push((name, Err("o .zip não tem nenhum .conf".into()))),
+                Ok(list) => items.extend(list),
+                Err(e) => items.push((name, Err(e))),
+            },
+            "conf" | "txt" => items.push((name, read_conf_file(path))),
+            _ => items.push((name, Err("não é um arquivo .conf (nem .zip com .conf)".into()))),
+        }
+    }
+    let items: Vec<(String, Result<String, String>)> =
+        items.into_iter().map(|(n, r)| (n, r.and_then(|t| proton::resolve_endpoint(&t)))).collect();
     let mut report = ImportReport::default();
     store::update(&app, |st| {
-        for p in &paths {
-            let path = std::path::Path::new(p);
-            let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-            let is_conf = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("conf"));
-            let res = if !is_conf {
-                Err("não é um arquivo .conf".to_string())
-            } else {
-                match std::fs::metadata(path) {
-                    Ok(m) if m.is_file() && m.len() as usize <= proton::MAX_CONF_BYTES => std::fs::read_to_string(path)
-                        .map_err(|e| e.to_string())
-                        .and_then(|t| import_one(st, &t, &name)),
-                    Ok(_) => Err("arquivo grande demais".to_string()),
-                    Err(e) => Err(e.to_string()),
-                }
-            };
-            match res {
+        for (name, res) in items {
+            match res.and_then(|t| import_one(st, &t, &name)) {
                 Ok(()) => report.imported += 1,
                 Err(e) => report.skipped.push(format!("{name}: {e}")),
             }
@@ -225,9 +229,43 @@ pub fn vpn_import_files(app: AppHandle, paths: Vec<String>) -> Result<ImportRepo
     Ok(report)
 }
 
+fn read_conf_file(path: &std::path::Path) -> Result<String, String> {
+    match std::fs::metadata(path) {
+        Ok(m) if m.is_file() && m.len() as usize <= proton::MAX_CONF_BYTES => {
+            std::fs::read(path).map_err(|e| e.to_string()).and_then(|b| proton::text_from_bytes(&b))
+        }
+        Ok(_) => Err("arquivo grande demais para ser um .conf".into()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+/// Todos os `.conf` de dentro de um `.zip` (ex.: vários servidores baixados juntos).
+fn read_zip(path: &std::path::Path) -> Result<Vec<(String, Result<String, String>)>, String> {
+    let f = std::fs::File::open(path).map_err(|e| format!("não consegui abrir: {e}"))?;
+    let mut zip = zip::ZipArchive::new(f).map_err(|e| format!("não parece um .zip válido: {e}"))?;
+    let mut out = Vec::new();
+    for i in 0..zip.len().min(500) {
+        let Ok(mut entry) = zip.by_index(i) else { continue };
+        let Ok(full) = entry.name().map(|n| n.to_string()) else { continue };
+        if entry.is_dir() || !full.to_ascii_lowercase().ends_with(".conf") {
+            continue;
+        }
+        let name = full.rsplit(['/', '\\']).next().unwrap_or(&full).to_string();
+        if entry.size() as usize > proton::MAX_CONF_BYTES {
+            out.push((name, Err("arquivo grande demais para ser um .conf".into())));
+            continue;
+        }
+        let mut bytes = Vec::new();
+        let res = std::io::Read::read_to_end(&mut entry, &mut bytes).map_err(|e| e.to_string()).and_then(|_| proton::text_from_bytes(&bytes));
+        out.push((name, res));
+    }
+    Ok(out)
+}
+
 /// Importa um `.conf` colado como texto.
 #[tauri::command]
 pub fn vpn_import_text(app: AppHandle, text: String, name: String) -> Result<ImportReport, String> {
+    let text = proton::resolve_endpoint(&text)?;
     store::update(&app, |st| {
         import_one(st, &text, if name.trim().is_empty() { "servidor" } else { &name })?;
         finish_import(st);

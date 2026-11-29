@@ -237,7 +237,7 @@
 
   async function importFiles() {
     if (!dialog) return toast("Seletor de arquivos indisponível.");
-    const picked = await dialog.open({ multiple: true, filters: [{ name: "WireGuard (.conf)", extensions: ["conf"] }] });
+    const picked = await dialog.open({ multiple: true, filters: [{ name: "WireGuard (.conf ou .zip)", extensions: ["conf", "zip"] }, { name: "Todos os arquivos", extensions: ["*"] }] });
     const paths = Array.isArray(picked) ? picked : picked ? [picked] : [];
     if (!paths.length) return;
     await guard("import", async () => showImport(await VpnService.importFiles(paths)));
@@ -256,7 +256,9 @@
   function showImport(r) {
     const skipped = r.skipped.length ? ` ${r.skipped.length} ignorado(s): ${r.skipped.slice(0, 3).join("; ")}${r.skipped.length > 3 ? "…" : ""}` : "";
     $v("vImportMsg").textContent = `${r.imported} servidor(es) importado(s).${skipped}`;
-    if (r.imported) toast(`${r.imported} servidor(es) importado(s).`);
+    if (r.imported) toast(`${r.imported} servidor(es) importado(s).${r.skipped.length ? ` ${r.skipped.length} com problema.` : ""}`);
+    // nada entrou: o motivo precisa aparecer na hora, não só na aba Perfil
+    else if (r.skipped.length) toast(`Não importei: ${r.skipped[0]}${r.skipped.length > 1 ? ` (e mais ${r.skipped.length - 1})` : ""}`);
   }
 
   function setTab(t) {
