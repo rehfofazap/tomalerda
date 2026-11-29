@@ -134,6 +134,8 @@
   function renderServers() {
     const { servers, settings, snap, busy } = S.get();
     const box = $v("vList");
+    // "Quer outro país?" só enquanto não há servidor com país (a WARP não tem)
+    $v("vCountries").hidden = !settings?.server_count || (settings.countries?.length ?? 0) > 0;
     if (!servers.length) {
       box.innerHTML = `<p class="vEmpty">${settings?.server_count ? "Nenhum servidor com esses filtros." : "Use a Cloudflare WARP (grátis) ou importe os .conf da Proton para ver os servidores."}</p>`;
       return;
@@ -347,6 +349,8 @@
   }));
   $v("vImport").addEventListener("click", importFiles);
   $v("vWarp").addEventListener("click", setupWarp);
+  $v("vProtonSite").addEventListener("click", () => VpnService.openProtonSite());
+  $v("vImport3").addEventListener("click", importFiles);
   $v("vImport2").addEventListener("click", importFiles);
   $v("vPasteBtn").addEventListener("click", () => $v("vPasteBox").classList.toggle("show"));
   $v("vPasteGo").addEventListener("click", () => guard("import", async () => {

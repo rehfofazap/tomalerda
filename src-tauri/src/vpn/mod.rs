@@ -87,6 +87,12 @@ pub fn vpn_open_wiresock_site() {
     crate::abrir_no_navegador("https://www.wiresock.net/");
 }
 
+/// Página da conta Proton onde se baixam os `.conf` do WireGuard (para ter outros países).
+#[tauri::command]
+pub fn vpn_open_proton_site() {
+    crate::abrir_no_navegador("https://account.protonvpn.com/downloads#wireguard-configuration");
+}
+
 /// Reabre o app como administrador (o WireSock exige). O PowerShell espera o app
 /// atual fechar, por causa da trava de instância única.
 #[tauri::command]

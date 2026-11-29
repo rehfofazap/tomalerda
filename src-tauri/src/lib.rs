@@ -184,6 +184,7 @@ pub fn run() {
             // VPN
             vpn::vpn_info,
             vpn::vpn_open_wiresock_site,
+            vpn::vpn_open_proton_site,
             vpn::vpn_restart_elevated,
             vpn::vpn_settings,
             vpn::vpn_servers,

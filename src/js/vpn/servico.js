@@ -6,6 +6,7 @@ const VpnService = {
   /** @returns {Promise<WiresockInfo>} */
   info: () => invoke("vpn_info"),
   openWiresockSite: () => invoke("vpn_open_wiresock_site"),
+  openProtonSite: () => invoke("vpn_open_proton_site"),
   restartElevated: () => invoke("vpn_restart_elevated"),
 
   /** @returns {Promise<VpnSettings>} */

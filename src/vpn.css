@@ -176,3 +176,6 @@
 .tuto.shut .tutoSteps, .tuto.shut .tutoDica { display: none; }
 .tuto.shut { padding-bottom: 6px; }
 @media (max-width: 760px) { .tutoSteps { grid-template-columns: 1fr; } }
+/* "Quer outro país?": aparece enquanto só há a WARP */
+.vCountries { margin: 12px 0; padding: 12px 16px; border: 1px dashed var(--line); border-radius: 16px; }
+.vCountries[hidden] { display: none; }
