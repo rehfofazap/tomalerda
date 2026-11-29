@@ -1,94 +1,279 @@
 <div align="center">
 
-<img src="src-tauri/icons/icon.png" width="120" alt="tomalerda" />
+<img src="src-tauri/icons/icon.png" width="96" alt="tomalerda" />
 
 # tomalerda
 
-apaga suas mensagens do discord sem precisar ficar clicando uma por uma 🗑️
+Apaga suas mensagens do Discord sem ficar clicando uma por uma.<br>
+PVs, servidores, palavra-chave, mídias e pacote de dados, num app leve pra Windows.
 
-[![Baixar](https://img.shields.io/badge/baixar-Windows-ff4fa3?style=for-the-badge&logo=windows)](https://github.com/rehfofazap/tomalerda/releases/latest)
-[![Versão](https://img.shields.io/github/v/release/rehfofazap/tomalerda?style=for-the-badge&color=ff8cc6&label=vers%C3%A3o)](https://github.com/rehfofazap/tomalerda/releases)
-[![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-a3acbd?style=for-the-badge)](LICENSE)
+<br>
 
-<img src="docs/inicio.png" width="820" alt="tomalerda" />
+[![Versão](https://img.shields.io/github/v/release/rehfofazap/tomalerda?style=for-the-badge&color=ff4fa3&label=VERS%C3%83O)](https://github.com/rehfofazap/tomalerda/releases)
+&nbsp;
+[![Downloads](https://img.shields.io/github/downloads/rehfofazap/tomalerda/total?style=for-the-badge&color=57F287&label=DOWNLOADS)](https://github.com/rehfofazap/tomalerda/releases)
+&nbsp;
+[![Stars](https://img.shields.io/github/stars/rehfofazap/tomalerda?style=for-the-badge&color=FEE75C&label=STARS)](https://github.com/rehfofazap/tomalerda/stargazers)
+&nbsp;
+[![Licença](https://img.shields.io/badge/LICEN%C3%87A-MIT-a3acbd?style=for-the-badge)](LICENSE)
+
+<br>
+
+### [⬇️ Baixar a última versão](https://github.com/rehfofazap/tomalerda/releases/latest)
+
+<sub>Windows 10 e 11 • Instalador de 4 MB • Atualiza sozinho</sub>
+
+<br><br>
+
+<img src="docs/inicio.png" width="860" alt="Tela inicial do tomalerda" />
 
 </div>
 
-> [!WARNING]
-> o tomalerda usa o token da sua conta (selfbot), e isso é **contra os termos do discord e pode dar ban**. usa por sua conta e risco e deixa um delay de pelo menos 1–2 s. o que for apagado **não volta**.
-
-## o que dá pra fazer
-
-- apagar suas mensagens de um PV, DM ou grupo pelo ID (aparece a foto e o nome de quem é antes de apagar)
-- várias coisas de uma vez: PV com todos os amigos, todas as DMs abertas, palavra-chave em todos os PVs e mídias, num clique só
-- depois de apagar, se quiser: desfazer a amizade ou fechar a conversa
-- apagar num canal ou no servidor inteiro (com as menções junto)
-- apagar só as que tem uma palavra (dá pra pôr várias)
-- apagar só mídias e arquivos (fotos, vídeos, áudios...)
-- usar o pacote de dados do discord (`package.zip`) pra achar mensagem que a busca não mostra
-- desfazer todas as amizades, fechar todos os PVs, sair de todos os servidores
-- trocar a casa da hypesquad
-- modo ausente: sai de grupo quando te adicionam, fecha PV, fica afk em call e responde sozinho
-
-antes de começar ele conta quantas mensagens suas tem, então mostra **quantas já foram de quantas**, a % e quanto tempo falta.
-
-também tem whitelist (pessoas, conversas e servidores que nunca são mexidos), filtro por data, delay configurável, várias contas salvas (trocar ou sair pelo menu do seu perfil) e atualiza sozinho.
+<br>
 
 <div align="center">
-<img src="docs/privados.png" width="820" alt="apagar privado por ID e ações adicionais" />
-<br/><br/>
-<img src="docs/whitelist.png" width="820" alt="whitelist" />
+
+```
+🔒 REPOSITÓRIO OFICIAL • REHFOFAZAP
+```
+
+**Este é o único repositório oficial do tomalerda.**<br>
+Feito e mantido por **[@rehfofazap](https://github.com/rehfofazap)**. Qualquer cópia fora daqui não é minha.
+
+Arquivo vindo de outro lugar pode ter **vírus** ou **roubar seu token**.<br>
+Baixe só pelos [releases](https://github.com/rehfofazap/tomalerda/releases) ou pelo site [tomalerda.com](https://tomalerda.com).
+
+<sub>Te mandaram o .exe por Discord, Telegram ou outro lugar? <b>Não abra.</b> Baixe daqui.</sub>
+
 </div>
 
-## temas
+<br>
 
-tem 18 temas, cada um com cor, fundo e ícone próprio (o ícone da barra de tarefas muda junto), 6 estilos de painel (sólido, translúcido, vidro, liquid glass, acrílico e neon) e dá pra regular a intensidade, o desfoque e pôr uma imagem de fundo:
+> [!CAUTION]
+> O tomalerda usa o token da sua conta (selfbot), o que vai **contra os termos do Discord** e pode dar **ban**. Use por sua conta e risco e mantenha um delay de pelo menos 1 a 2 segundos. Mensagem apagada **não volta**.
 
-preto, rosa, azul, roxo, vermelho, cinza, menta, dourado, oceano, hello kitty, homem-aranha, zero two, naruto, one piece, dexter, rick and morty, hora de aventura e tokyo ghoul
+<br>
+
+## 📌 O que é
+
+Um app de Windows que junta as ferramentas de limpeza de conta do Discord num lugar só. Antes de começar, ele conta quantas mensagens suas existem e, durante a limpeza, mostra **quantas já foram de quantas**, a porcentagem e quanto tempo falta.
+
+- 🔐 **Token no cofre do Windows**: ele fica guardado no Cofre de Credenciais e só é usado pra falar com o Discord
+- 🛡️ **Whitelist**: pessoas, conversas e servidores que nunca são tocados
+- 👥 **Várias contas**: troque de conta pelo menu do seu perfil
+- 🔄 **Atualiza sozinho**: as atualizações são assinadas e conferidas antes de instalar
+- 🎨 **18 temas e 3 temas completos**: macOS, Terminal e Linux, cada um com 3 cores
+
+<br>
+
+## 🧰 Ferramentas
+
+> Tudo organizado no menu lateral, por assunto.
+
+<details>
+<summary>&nbsp;<b>🗑️ Limpeza</b></summary>
+<br>
+
+| Ferramenta | O que faz |
+|:--|:--|
+| `Privado por ID` | Apaga suas mensagens de um PV, DM ou grupo. Mostra a foto e o nome antes de começar |
+| `PV com todos os amigos` | Passa por todas as conversas com amigos, uma por uma |
+| `PVs e DMs abertas` | Limpa tudo o que está na sua lista de conversas |
+| `Chat de servidor` | Apaga num canal específico |
+| `Mensagens e menções` | Apaga no servidor inteiro, junto com as menções |
+| `Por palavra-chave` | Só as mensagens que têm uma ou mais palavras |
+| `Mídias e arquivos` | Só fotos, vídeos, áudios e anexos |
+| `Pacote de dados` | Usa o `package.zip` do Discord pra achar mensagens que a busca não mostra |
+
+</details>
+
+<details>
+<summary>&nbsp;<b>👤 Conta</b></summary>
+<br>
+
+| Ferramenta | O que faz |
+|:--|:--|
+| `Remover todos os amigos` | Desfaz todas as amizades |
+| `Fechar todos os PVs` | Fecha as conversas e, se quiser, sai dos grupos |
+| `Sair de todos os servidores` | Sai de tudo, menos dos servidores que são seus |
+| `Casa do HypeSquad` | Troca ou sai da casa |
+| `Meu perfil` | Selos, Nitro, conexões e idade da conta |
+| `Backup de mensagens` | Salva um canal ou PV em HTML, JSON ou texto |
+| `Exportar amigos e servidores` | Uma lista em arquivo |
+
+</details>
+
+<details>
+<summary>&nbsp;<b>🌐 Rede</b></summary>
+<br>
+
+| Ferramenta | O que faz |
+|:--|:--|
+| `Cloudflare WARP` | VPN grátis em 1 clique, sem conta |
+| `Servidores da Proton` | Importa os `.conf` da sua conta Proton pra escolher o país |
+| `Split tunneling` | Escolhe quais programas ou sites passam pela VPN |
+
+<sub>A VPN é opcional e usa o <a href="https://www.wiresock.net/">WireSock Secure Connect</a>, que você instala à parte.</sub>
+
+</details>
+
+<details>
+<summary>&nbsp;<b>🌙 Automático</b></summary>
+<br>
+
+| Ferramenta | O que faz |
+|:--|:--|
+| `Modo ausente` | Sai de grupo quando te adicionam, fecha PV, fica AFK em call e responde sozinho |
+
+</details>
+
+<details>
+<summary>&nbsp;<b>🎨 Aparência</b></summary>
+<br>
+
+| Opção | O que faz |
+|:--|:--|
+| `18 temas` | Cada um com cor, fundo e ícone próprios. O ícone da barra de tarefas muda junto |
+| `Temas completos` | macOS, Terminal e Linux (Arch com Hyprland ou Ubuntu com GNOME), com 3 cores cada |
+| `6 estilos de painel` | Sólido, translúcido, vidro, liquid glass, acrílico e neon |
+| `Fundo` | Intensidade, desfoque e imagem de fundo |
+
+</details>
+
+<br>
 
 <div align="center">
-<img src="docs/temas.png" width="820" alt="temas" />
-<br/><br/>
-<img src="docs/menu-recolhido.png" width="820" alt="menu recolhido" />
+<img src="docs/privados.png" width="860" alt="Apagar um privado por ID" />
+<br><br>
+<img src="docs/aparencia.png" width="860" alt="Temas e estilos" />
 </div>
 
-## como instalar
+<br>
 
-1. baixa o `.exe` na aba [releases](https://github.com/rehfofazap/tomalerda/releases/latest) ou na [tomalerda.com](https://tomalerda.com)
-2. abre e instala. se o windows reclamar ("o windows protegeu o computador"), clica em **mais informações** e depois **executar assim mesmo** (o instalador ainda não tem assinatura de editor)
-3. cola seu token e pronto
+## 🖥️ Temas completos
 
-o app procura versão nova sozinho e instala quando você não está apagando nada.
+Mudam o app inteiro: abertura, tela de entrada, menus, janela e controles.
 
-**conferir o download:** cada release tem o sha256 do instalador nas notas. no PowerShell: `Get-FileHash .\tomalerda_x.x.x_x64-setup.exe` e compara.
+<div align="center">
+<table>
+<tr>
+<td align="center"><img src="docs/tema-macos.png" width="420" alt="Tema macOS" /><br><sub><b>macOS</b></sub></td>
+<td align="center"><img src="docs/tema-terminal.png" width="420" alt="Tema Terminal" /><br><sub><b>Terminal</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/tema-linux.png" width="420" alt="Tema Linux com Hyprland" /><br><sub><b>Linux · Arch + Hyprland</b></sub></td>
+<td align="center"><img src="docs/tema-gnome.png" width="420" alt="Tema Linux com GNOME" /><br><sub><b>Linux · Ubuntu + GNOME</b></sub></td>
+</tr>
+</table>
+</div>
 
-pra pegar ID de alguma coisa: configurações do discord > avançado > liga o **modo desenvolvedor**, aí é só clicar com o botão direito em qualquer servidor/canal/pessoa e **copiar ID**.
+<br>
 
-## compilar
+## 🚀 Começando
 
-precisa de [rust](https://rustup.rs), node 18+ e o build tools do visual studio (c++).
+1. Baixe o instalador nos [releases](https://github.com/rehfofazap/tomalerda/releases/latest) ou no [tomalerda.com](https://tomalerda.com)
+2. Abra o `.exe`: ele instala e já abre o app
+3. Cole seu token na tela de entrada
+4. Escolha o que fazer pelo menu lateral e acompanhe no painel **Atividade**
+
+> [!TIP]
+> Pra pegar o ID de alguma coisa: no Discord, vá em **Configurações → Avançado** e ligue o **Modo de desenvolvedor**. Aí é só clicar com o botão direito em qualquer servidor, canal ou pessoa e escolher **Copiar ID**.
+
+<br>
+
+## 🛡️ "O Windows disse que pode ser perigoso"
+
+> [!IMPORTANT]
+> É um **falso positivo**. O código está todo aqui pra quem quiser conferir.
+
+Ao instalar, o **SmartScreen** pode mostrar "o Windows protegeu o computador" e "editor desconhecido". Isso acontece porque:
+
+- 🖊️ **O instalador não tem assinatura de editor.** Esse certificado é pago todo ano, e o tomalerda é grátis.
+- 🆕 **Toda versão nova começa sem reputação.** O SmartScreen desconfia de arquivo com poucos downloads.
+- 🔍 **O tipo de ferramenta.** Um app que usa token e automatiza ações chama a atenção do antivírus mesmo sendo legítimo.
+
+**Pra instalar mesmo assim:** clique em **Mais informações → Executar assim mesmo**.
+
+**Pra conferir se o arquivo é o original:** cada release traz o SHA-256 do instalador nas notas. No PowerShell, rode `Get-FileHash .\tomalerda_x.x.x_x64-setup.exe` e compare com o das notas.
+
+<br>
+
+## ❓ Perguntas
+
+<details>
+<summary><b>É seguro?</b></summary>
+<br>
+O token fica no Cofre de Credenciais do Windows e só vai pro próprio Discord. O app não coleta nada de quem usa, e o código é aberto. Mas o uso de selfbot pode dar ban na conta do Discord.
+</details>
+
+<details>
+<summary><b>Dá pra recuperar o que foi apagado?</b></summary>
+<br>
+Não. Se tiver algo importante, use o <b>Backup de mensagens</b> antes de limpar.
+</details>
+
+<details>
+<summary><b>Preciso instalar mais alguma coisa?</b></summary>
+<br>
+Não. O instalador já traz tudo. Só a VPN, que é opcional, precisa do WireSock Secure Connect, e o app avisa e leva até o download.
+</details>
+
+<details>
+<summary><b>O app atualiza sozinho?</b></summary>
+<br>
+Sim. Ele procura versão nova e instala quando você não está apagando nada. A atualização é assinada, e o app confere a assinatura antes de instalar.
+</details>
+
+<details>
+<summary><b>Funciona no Mac ou no Linux?</b></summary>
+<br>
+Não, é só pra Windows. Os temas macOS e Linux mudam só a aparência.
+</details>
+
+<br>
+
+## 🔧 Compilar
+
+<details>
+<summary>&nbsp;<b>Como rodar a partir do código</b></summary>
+<br>
+
+Precisa de [Rust](https://rustup.rs), Node 18+ e das Build Tools do Visual Studio (C++).
 
 ```bash
 npm install
-npm run dev     # roda em modo dev
+npm run dev     # roda em modo de desenvolvimento
 npm run build   # gera o instalador em src-tauri/target/release/bundle
 ```
 
-o build tenta assinar os arquivos de atualização. se for compilar por conta própria, desliga o `createUpdaterArtifacts` no `src-tauri/tauri.conf.json` ou gera uma chave sua com `npx tauri signer generate`.
+O build tenta assinar os arquivos de atualização. Se for compilar por conta própria, desligue o `createUpdaterArtifacts` no `src-tauri/tauri.conf.json` ou gere uma chave sua com `npx tauri signer generate`.
 
-feito com tauri v2, a interface é html/css/js puro e a parte do discord fica em `src-tauri/src/discord.rs`. quer ajudar? dá uma olhada no [CONTRIBUTING](CONTRIBUTING.md).
+Feito com **Tauri 2**: a interface é HTML, CSS e JS puro, e a parte do Discord fica em `src-tauri/src/discord.rs`. A organização do código está em [ARQUITETURA.md](ARQUITETURA.md).
 
-## segurança e privacidade
+</details>
 
-- o token fica salvo no cofre do windows e só vai pro próprio discord
-- o app não coleta nada de quem usa
-- as atualizações são assinadas e o app confere antes de instalar
-- achou uma falha? manda pelo [relato privado](https://github.com/rehfofazap/tomalerda/security/advisories/new), não em issue pública ([SECURITY](SECURITY.md))
+<br>
 
-**nunca passa seu token pra ninguém.** com ele a pessoa tem acesso total à sua conta.
+## 🤝 Contribuindo
 
-não tenho ligação nenhuma com o discord. os personagens dos temas são dos seus donos, é só homenagem.
+Achou um bug ou tem uma ideia? Abra uma [issue](https://github.com/rehfofazap/tomalerda/issues/new/choose).<br>
+Quer mexer no código? Faça um fork, crie uma branch e mande um PR. Veja o [CONTRIBUTING](CONTRIBUTING.md).
+
+Achou uma falha de segurança? Mande pelo [relato privado](https://github.com/rehfofazap/tomalerda/security/advisories/new), não em issue pública ([SECURITY](SECURITY.md)).
+
+> [!WARNING]
+> **Nunca passe seu token pra ninguém.** Com ele, a pessoa tem acesso total à sua conta.
+
+<br>
 
 ---
 
-<div align="center">by <b>@rehfofazap</b> 💗</div>
+<div align="center">
+
+<sub>Feito com 💗 por <a href="https://github.com/rehfofazap">@rehfofazap</a></sub>
+
+<sub>Não tenho ligação com o Discord. Os personagens dos temas são dos seus donos, é só homenagem.</sub>
+
+<sub>Se o app te ajudou, deixa uma ⭐</sub>
+
+</div>
