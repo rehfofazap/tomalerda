@@ -43,86 +43,103 @@
     return { meses: m, atual, prox, dataProx, pct };
   }
 
-  const barra = (pct) => `<div class="nxBar"><i style="width:${pct.toFixed(1)}%"></i></div>`;
-  const COR_NITRO = ["#c7814f", "#b9c2cc", "#f2c14e", "#7fd3e8", "#9ad7ff", "#42d392", "#ff4f7b", "#c9b8ff"];
+  const COR_NITRO = ["#c7814f", "#b9c2cc", "#f2c14e", "#3aa0ff", "#8a63ff", "#42d392", "#ff4f7b", "#c9b8ff"];
   const COR_IMPULSO = ["#ff73fa", "#ff73fa", "#ff73fa", "#d16cff", "#d16cff", "#a66bff", "#a66bff", "#7f6bff", "#5b8cff"];
-
-  /** Trilha com todos os níveis: os já ganhos acesos, o próximo piscando. */
-  const trilha = (degraus, nomes, e, cores) =>
-    `<div class="nxTrilha" style="--n:${degraus.length}">${degraus.map((m, i) =>
-      `<div class="nxDeg${i <= e.atual ? " feito" : ""}${i === e.prox ? " prox" : ""}" style="--c:${cores[i]}" title="${esc(nomes[i])}: ${m} ${m === 1 ? "mês" : "meses"}"><i></i><span>${esc(nomes[i])}</span><small>${m >= 12 && m % 12 === 0 ? `${m / 12}a` : `${m}m`}</small></div>`).join("")}</div>`;
-
-  /** Linha do nível: texto + barra à esquerda, contagem grande à direita. */
-  const nivel = (atualTxt, proxTxt, e, cor) => {
-    const dias = e.dataProx ? Math.max(0, Math.ceil((e.dataProx - Date.now()) / 86400000)) : 0;
-    return `<div class="nxNivel" style="--c:${cor}"><div class="nxNivelTxt"><span>${atualTxt}</span>${e.prox >= 0 ? `<span>${proxTxt}</span>${barra(e.pct)}` : `<span>${proxTxt}</span>`}</div>${e.prox >= 0 ? `<div class="nxConta"><b>${num(dias)}</b><small>${dias === 1 ? "dia" : "dias"}</small></div>` : `<div class="nxConta max"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7Z"/></svg></b><small>máximo</small></div>`}</div>`;
-  };
+  // ícones oficiais das insígnias (CDN do Discord), um por nível
+  const ICO_URL = (h) => `https://cdn.discordapp.com/badge-icons/${h}.png`;
+  const ICO_NITRO = ["4f33c4a9c64ce221936bd256c356f91f", "4514fab914bdbfb4ad2fa23df76121a6", "2895086c18d5531d499862e41d1155a6", "0334688279c8359120922938dcb1d6f8", "0d61871f72bb9a33a7ae568c1fb4f20a", "11e2d339068b55d3a506cff34d3780f3", "cd5e2cfd9d7f27a8cdcd3e8a8d5dc9f4", "5b154df19c53dce2af92c9b61e6be5e2"].map(ICO_URL);
+  const ICO_IMPULSO = ["51040c70d4f20a921ad6674ff86fc95c", "0e4080d1d333bc7ad29ef6528b6f2fb7", "72bed924410c304dbe3d00a6e593ff59", "df199d2050d3ed4ebf84d64ae83989f8", "996b3e870e8a22ce519b3a50e6bdd52f", "991c9f39ee33d7537d9f408c3e53141e", "cb3ae83c15e970e8f3d410bc62cb8b99", "7142225d31238f6387d9f09efaa02759", "ec92202290b48d0879b7413d2dde3bab"].map(ICO_URL);
+  const ICO_NITRO_BASE = ICO_URL("2ba85e8026a8614b640c2837bcdfe21b");
+  const NOME_IMPULSO = IMPULSO.map((m) => m >= 12 && m % 12 === 0 ? `${m / 12} ano${m > 12 ? "s" : ""}` : `${m} ${m === 1 ? "mês" : "meses"}`);
+  const insig = (src, cls = "") => `<img class="bdg ${cls}" src="${esc(src)}" alt="" draggable="false" loading="lazy">`;
   const icone = (b) => b?.icon_url ? `<img src="${esc(b.icon_url)}" alt="" loading="lazy">` : `<span class="nxSemIco"></span>`;
+  const hora = (v) => new Date(v).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+  /** Cartão de progresso: insígnia atual → barra → próxima, e a fileira com todos os níveis. */
+  function progresso({ tipo, titulo, ico, desde, degraus, nomes, icones, cores, verbo, pill, fatos }) {
+    const e = escada(desde, degraus);
+    const dias = e.dataProx ? Math.max(0, Math.ceil((e.dataProx - Date.now()) / 86400000)) : 0;
+    const cor = cores[Math.max(0, e.prox >= 0 ? e.prox : e.atual)];
+    const atual = e.atual >= 0
+      ? `<div class="pgLado">${insig(icones[e.atual], "g")}<b>${esc(nomes[e.atual])}</b><small>Atual</small></div>`
+      : `<div class="pgLado">${insig(icones[0], "g apagada")}<b>Começando</b><small>Atual</small></div>`;
+    const prox = e.prox >= 0 ? `<div class="pgLado">${insig(icones[e.prox], "g futura")}<b>${esc(nomes[e.prox])}</b><small>Próximo</small></div>` : "";
+    const meio = e.prox >= 0
+      ? `<div class="pgMeio"><div class="pgBar"><i style="width:${e.pct.toFixed(1)}%"></i></div><b>${num(dias)} ${dias === 1 ? "dia restante" : "dias restantes"}</b><small>${esc(hora(e.dataProx))}</small></div>`
+      : `<div class="pgMeio"><b class="pgMax">Você chegou no último nível</b></div>`;
+    return `<section class="pgCard pg-${tipo}" style="--c:${cor}">
+      <header><span class="pgIco">${ico}</span><div><b>${titulo}</b><small>${tempo(e.meses)} ${verbo} · nível ${e.atual + 1} de ${degraus.length}</small></div>${pill || ""}</header>
+      <div class="pgLinha">${atual}${meio}${prox}</div>
+      ${fatos?.length ? `<ul class="pgFatos">${fatos.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
+      <div class="pgTodos"><small>Todos os níveis</small><div class="pgFila">${degraus.map((m, i) =>
+        `<div class="pgNiv${i <= e.atual ? " feito" : ""}${i === e.prox ? " prox" : ""}" title="${esc(nomes[i])}: ${m} ${m === 1 ? "mês" : "meses"}">${insig(icones[i])}<span>${m >= 12 && m % 12 === 0 ? `${m / 12}a` : `${m}m`}</span></div>`).join("")}</div></div>
+    </section>`;
+  }
+  const SVG_NITRO = '<svg viewBox="0 0 24 24"><path d="M12 3c.4 3.6 1.9 5.1 5.5 5.5-3.6.4-5.1 1.9-5.5 5.5-.4-3.6-1.9-5.1-5.5-5.5C10.1 8.1 11.6 6.6 12 3Z"/><path d="M18.5 14c.2 1.7.9 2.4 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.1 2.3-.8 2.5-2.5Z"/></svg>';
+  const SVG_BOOST = '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
 
   function blocoNitro(d) {
-    const nitroB = d.badges.find((b) => b.id.startsWith("premium"));
     const plano = PLANO[d.premium_type];
     const a = d.assinatura;
-    let h = `<section class="nxBloco nxNitro"><div class="nxTopo">${icone(nitroB)}<div><b>${plano || "Sem Nitro"}</b><small>${d.premium_since ? `Assinante desde ${esc(dataBR(d.premium_since, true))}` : plano ? "" : "Você não tem Nitro agora."}</small></div>`;
-    let pill = "", linhas = [];
+    let pill = "", fatos = [];
     if (a) {
       const fim = a.fim_periodo ? dataBR(a.fim_periodo, true) : "";
-      if (a.status === 1 && !a.cancelada_em) { pill = `<span class="nxPill ok">Ativo</span>`; if (fim) linhas.push(`Renova em <b>${esc(fim)}</b> (${faltam(new Date(a.fim_periodo))})`); }
-      else if (a.status === 1 || a.status === 3) { pill = `<span class="nxPill aviso">Cancelado</span>`; if (fim) linhas.push(`Termina em <b>${esc(fim)}</b> (${faltam(new Date(a.fim_periodo))}). A renovação foi cancelada${a.cancelada_em ? ` em ${esc(dataBR(a.cancelada_em))}` : ""}.`); }
-      else if (a.status === 2 || a.status === 6) { pill = `<span class="nxPill ruim">Pagamento pendente</span>`; if (fim) linhas.push(`O pagamento não passou. Vence em <b>${esc(fim)}</b>.`); }
-      else { pill = `<span class="nxPill">Encerrado</span>`; }
-      if (a.teste_ate && new Date(a.teste_ate) > Date.now()) linhas.push(`Teste grátis até <b>${esc(dataBR(a.teste_ate, true))}</b>.`);
+      if (a.status === 1 && !a.cancelada_em) { pill = `<span class="nxPill ok">Ativo</span>`; if (fim) fatos.push(`Renova em <b>${esc(fim)}</b> (${faltam(new Date(a.fim_periodo))})`); }
+      else if (a.status === 1 || a.status === 3) { pill = `<span class="nxPill aviso">Cancelado</span>`; if (fim) fatos.push(`Termina em <b>${esc(fim)}</b> (${faltam(new Date(a.fim_periodo))}). A renovação foi cancelada${a.cancelada_em ? ` em ${esc(dataBR(a.cancelada_em))}` : ""}.`); }
+      else if (a.status === 2 || a.status === 6) { pill = `<span class="nxPill ruim">Pagamento pendente</span>`; if (fim) fatos.push(`O pagamento não passou. Vence em <b>${esc(fim)}</b>.`); }
+      else pill = `<span class="nxPill">Encerrado</span>`;
+      if (a.teste_ate && new Date(a.teste_ate) > Date.now()) fatos.push(`Teste grátis até <b>${esc(dataBR(a.teste_ate, true))}</b>.`);
     } else if (plano) {
       pill = `<span class="nxPill ok">Ativo</span>`;
-      linhas.push("Não achei assinatura recorrente (deve ser Nitro de presente ou de outro jeito), então a data de fim não aparece.");
+      fatos.push("Sem assinatura recorrente (Nitro de presente ou de outro jeito), então a data de fim não aparece.");
     }
-    h += pill + `</div>`;
-    if (d.premium_since && plano) {
-      const e = escada(d.premium_since, NITRO.map((x) => x[0]));
-      const atual = e.atual >= 0 ? NITRO[e.atual] : null;
-      h += nivel(
-        `Insígnia atual: <b>${atual ? atual[1] : "nenhuma ainda"}</b> · ${tempo(e.meses)} de Nitro`,
-        e.prox >= 0 ? `Próxima: <b>${NITRO[e.prox][1]}</b> em <b>${esc(dataBR(e.dataProx, true))}</b>` : "Você já tem a última insígnia do Nitro (Opala).",
-        e, COR_NITRO[Math.max(0, e.prox >= 0 ? e.prox : e.atual)]);
-      h += trilha(NITRO.map((x) => x[0]), NITRO.map((x) => x[1]), e, COR_NITRO);
-      linhas.push("A insígnia conta os meses com Nitro a partir de \"assinante desde\". Se a assinatura cair, a contagem para.");
-    }
-    if (linhas.length) h += `<ul class="nxFatos">${linhas.map((l) => `<li>${l}</li>`).join("")}</ul>`;
-    return h + `</section>`;
+    if (!plano || !d.premium_since)
+      return `<section class="pgCard pg-nitro vazio" style="--c:#8a63ff"><header><span class="pgIco">${SVG_NITRO}</span><div><b>Progresso Nitro</b><small>Você não tem Nitro agora</small></div>${pill}</header>
+        <div class="pgVazio">${insig(ICO_NITRO_BASE, "g apagada")}<p>Com Nitro, a insígnia sobe sozinha: Bronze no 1º mês, depois Prata, Ouro, Platina, Diamante, Esmeralda, Rubi e Opala.</p></div>
+        <div class="pgTodos"><small>Todos os níveis</small><div class="pgFila">${NITRO.map(([m, n], i) => `<div class="pgNiv" title="${n}: ${m} meses">${insig(ICO_NITRO[i])}<span>${m >= 12 && m % 12 === 0 ? `${m / 12}a` : `${m}m`}</span></div>`).join("")}</div></div></section>`;
+    fatos.push(`${esc(plano)} desde ${esc(dataBR(d.premium_since, true))}. Se a assinatura cair, a contagem recomeça.`);
+    return progresso({ tipo: "nitro", titulo: "Progresso Nitro", ico: SVG_NITRO, desde: d.premium_since, degraus: NITRO.map((x) => x[0]), nomes: NITRO.map((x) => x[1]), icones: ICO_NITRO, cores: COR_NITRO, verbo: "de Nitro", pill, fatos });
   }
 
   function blocoImpulso(d) {
-    const boostB = d.badges.find((b) => b.id.startsWith("guild_booster"));
     const ativos = d.impulsos.filter((x) => x.servidor);
-    let h = `<section class="nxBloco nxBoost"><div class="nxTopo">${icone(boostB)}<div><b>Impulso de servidor</b><small>${d.boost_since ? `Impulsionando desde ${esc(dataBR(d.boost_since, true))}` : "Você não está impulsionando nenhum servidor."}</small></div>${d.boost_since ? `<span class="nxPill ok">${ativos.length} impulso${ativos.length === 1 ? "" : "s"}</span>` : ""}</div>`;
-    if (d.boost_since) {
-      const e = escada(d.boost_since, IMPULSO);
-      h += nivel(
-        `Insígnia atual: <b>${e.atual >= 0 ? `Nível ${e.atual + 1}` : "nenhuma ainda"}</b> · ${tempo(e.meses)} impulsionando`,
-        e.prox >= 0 ? `Próxima: <b>Nível ${e.prox + 1}</b> em <b>${esc(dataBR(e.dataProx, true))}</b>` : "Você já tem a última insígnia de impulso (24 meses).",
-        e, COR_IMPULSO[Math.max(0, e.prox >= 0 ? e.prox : e.atual)]);
-      h += trilha(IMPULSO, IMPULSO.map((_, i) => `Nível ${i + 1}`), e, COR_IMPULSO);
-    }
-    if (d.impulsos.length) {
-      h += `<p class="section">Seus impulsos</p><ul class="nxLista">${d.impulsos.map((x) => {
+    let h;
+    if (!d.boost_since)
+      h = `<section class="pgCard pg-boost vazio" style="--c:#ff73fa"><header><span class="pgIco">${SVG_BOOST}</span><div><b>Progresso Impulso</b><small>Você não está impulsionando nenhum servidor</small></div></header>
+        <div class="pgVazio">${insig(ICO_IMPULSO[0], "g apagada")}<p>Impulsionando um servidor, a insígnia muda com 1, 2, 3, 6, 9, 12, 15, 18 e 24 meses.</p></div></section>`;
+    else
+      h = progresso({ tipo: "boost", titulo: "Progresso Impulso", ico: SVG_BOOST, desde: d.boost_since, degraus: IMPULSO, nomes: NOME_IMPULSO, icones: ICO_IMPULSO, cores: COR_IMPULSO, verbo: "impulsionando",
+        pill: `<span class="nxPill ok">${ativos.length} impulso${ativos.length === 1 ? "" : "s"}</span>`,
+        fatos: [`Impulsionando desde ${esc(dataBR(d.boost_since, true))}. Se parar de impulsionar, o nível volta pro começo.`] });
+    if (d.impulsos.length)
+      h += `<section class="pgCard pgImpulsos"><header><span class="pgIco">${SVG_BOOST}</span><div><b>Seus impulsos</b><small>Onde cada um está e quando dá pra trocar</small></div></header><ul class="nxLista">${d.impulsos.map((x) => {
         const troca = x.troca_em && new Date(x.troca_em) > Date.now() ? `pode trocar de servidor em ${esc(dataBR(x.troca_em))}` : "pode trocar de servidor agora";
         return `<li><b>${x.servidor ? esc(x.servidor) : "Livre (sem servidor)"}</b><small>${x.cancelado ? "cancelado, some no fim do mês" : x.servidor ? troca : "use em qualquer servidor"}</small></li>`;
-      }).join("")}</ul>`;
-    }
-    if (d.boost_since) h += `<ul class="nxFatos"><li>Se você parar de impulsionar, o nível volta pro começo.</li></ul>`;
-    return h + `</section>`;
+      }).join("")}</ul></section>`;
+    return h;
   }
 
   function blocoInsignias(d) {
-    if (!d.badges.length) return `<section class="nxBloco"><b>Insígnias</b><p class="profNone">Nenhuma insígnia no perfil.</p></section>`;
+    if (!d.badges.length) return `<section class="pgCard"><header><div><b>Suas insígnias</b><small>Nenhuma insígnia no perfil</small></div></header></section>`;
     const extra = (b) =>
       b.id.startsWith("premium") && d.premium_since ? `desde ${dataBR(d.premium_since)}`
       : b.id.startsWith("guild_booster") && d.boost_since ? `desde ${dataBR(d.boost_since)}`
       : b.id === "legacy_username" ? "nome antigo, do tempo do #0000"
       : b.id.startsWith("quest") ? "de uma missão do Discord"
       : "";
-    return `<section class="nxBloco"><b>Suas insígnias (${d.badges.length})</b><ul class="nxBadges">${d.badges.map((b) =>
+    return `<section class="pgCard pgInsignias"><header><div><b>Suas insígnias</b><small>${d.badges.length} no perfil</small></div></header><ul class="nxBadges">${d.badges.map((b) =>
       `<li>${icone(b)}<div><b>${esc(b.description)}</b>${extra(b) ? `<small>${esc(extra(b))}</small>` : ""}</div></li>`).join("")}</ul></section>`;
+  }
+
+  // completa o topo do perfil (insígnias ao lado do nome) e os cartões Nitro / Impulso
+  function completarPerfil(d) {
+    const fila = $("pfBadges");
+    if (fila) fila.innerHTML = d.badges.map((b) => b.icon_url ? `<img src="${esc(b.icon_url)}" alt="" title="${esc(b.description)}" draggable="false">` : "").join("");
+    const p = (id, valor, sub) => { const el = $(id); if (!el) return; el.querySelector("b").innerHTML = valor; el.querySelector("small").textContent = sub; };
+    const desde = (v) => `desde ${dataBR(v, true)} · há ${tempo(mesesDesde(v))}`;
+    const nitroB = d.badges.find((b) => b.id.startsWith("premium")), boostB = d.badges.find((b) => b.id.startsWith("guild_booster"));
+    p("pfInfoNitro", PLANO[d.premium_type] ? `${nitroB?.icon_url ? insig(nitroB.icon_url, "mini") : ""}${esc(PLANO[d.premium_type])}` : "Sem Nitro", d.premium_since && PLANO[d.premium_type] ? desde(d.premium_since) : "");
+    p("pfInfoBoost", d.boost_since ? `${boostB?.icon_url ? insig(boostB.icon_url, "mini") : ""}Impulsionando` : "Sem impulso", d.boost_since ? desde(d.boost_since) : "");
   }
 
   let nitroCarregando = false;
@@ -131,17 +148,56 @@
     if (!state.token) { out.innerHTML = `<p class="profNone">Conecte a conta primeiro.</p>`; return; }
     if (isBot()) { out.innerHTML = `<p class="profNone">Bots não têm Nitro nem insígnias de perfil.</p>`; return; }
     nitroCarregando = true;
-    out.innerHTML = `<p class="profNone">Carregando…</p>`;
+    if (!out.querySelector(".pgCard")) out.innerHTML = `<div class="pgCard carregando"></div><div class="pgCard carregando"></div>`;
     try {
       const d = await invoke("minhas_insignias", { token: state.token, isBot: isBot() });
-      out.innerHTML = blocoInsignias(d) + blocoNitro(d) + blocoImpulso(d);
+      completarPerfil(d);
+      out.innerHTML = `<div class="pgGrade">${blocoNitro(d)}${blocoImpulso(d)}</div>${blocoInsignias(d)}`;
+      out.querySelectorAll("img.bdg").forEach((img) => img.addEventListener("error", () => img.classList.add("falhou"), { once: true }));
     } catch (e) {
       out.innerHTML = `<p class="profNone err">Erro: ${esc(e)}</p>`;
     } finally { nitroCarregando = false; }
   };
+  // ---------------------------------------------------------------- resumo na tela inicial
+  // Dois cartões pequenos (Nitro e Impulso) com a barra até a próxima insígnia.
+  // Busca no máximo a cada 30 min; o resto do tempo usa o que já veio.
+  let miniCache = null, miniHora = 0, miniToken = null;
+  function cartaoMini(tipo, titulo, desde, degraus, nomes, cores, icoAtual, vazio) {
+    const cab = (dir) => `<header><span class="hnIco">${tipo === "nitro" ? '<svg viewBox="0 0 24 24"><path d="M12 3c.4 3.6 1.9 5.1 5.5 5.5-3.6.4-5.1 1.9-5.5 5.5-.4-3.6-1.9-5.1-5.5-5.5C10.1 8.1 11.6 6.6 12 3Z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'}</span><b>${titulo}</b><small>${dir}</small></header>`;
+    if (!desde) return `<section class="hnCard hn-${tipo} vazio">${cab("")}<p>${vazio}</p></section>`;
+    const e = escada(desde, degraus);
+    const dias = e.dataProx ? Math.max(0, Math.ceil((e.dataProx - Date.now()) / 86400000)) : 0;
+    const bolinha = (i, grande) => `<span class="hnNiv${grande ? " g" : ""}${i > e.atual ? " futura" : ""}" style="--c:${cores[Math.max(0, i)]}">${icoAtual[Math.max(0, i)] ? `<img src="${esc(icoAtual[Math.max(0, i)])}" alt="" draggable="false">` : ""}</span>`;
+    const lado = (i, txt) => `<div class="hnLado">${bolinha(i, true)}<small>${esc(txt)}</small></div>`;
+    const meio = e.prox >= 0
+      ? `<div class="hnMeio"><div class="hnBar" style="--c:${cores[e.prox]}"><i style="width:${e.pct.toFixed(1)}%"></i></div><small>${num(dias)} ${dias === 1 ? "dia restante" : "dias restantes"}</small></div>`
+      : `<div class="hnMeio"><small class="hnMax">nível máximo</small></div>`;
+    return `<section class="hnCard hn-${tipo}">${cab(tempo(e.meses))}
+      <div class="hnLinha">${lado(e.atual, e.atual >= 0 ? nomes[e.atual] : "início")}${meio}${e.prox >= 0 ? lado(e.prox, nomes[e.prox]) : ""}</div>
+      <div class="hnTrilha">${degraus.map((_, i) => `<i class="${i <= e.atual ? "feito" : ""}${i === e.prox ? " prox" : ""}" style="--c:${cores[i]}" title="${esc(nomes[i])}"></i>`).join("")}</div></section>`;
+  }
+  window.tmNitroMini = async (forcar = false) => {
+    const out = $("homeNitro"); if (!out) return;
+    if (!state.token || isBot()) { out.innerHTML = ""; out.hidden = true; return; }
+    out.hidden = false;
+    if (miniToken !== state.token) { miniCache = null; miniToken = state.token; }
+    if (!miniCache || forcar || Date.now() - miniHora > 30 * 60 * 1000) {
+      if (!miniCache) out.innerHTML = `<section class="hnCard carregando"></section><section class="hnCard carregando"></section>`;
+      try { miniCache = await invoke("minhas_insignias", { token: state.token, isBot: false }); miniHora = Date.now(); }
+      catch { if (!miniCache) { out.innerHTML = `<section class="hnCard vazio"><p>Não deu pra carregar o Nitro agora.</p></section>`; return; } }
+    }
+    const d = miniCache;
+    out.innerHTML =
+      cartaoMini("nitro", "Progresso Nitro", PLANO[d.premium_type] ? d.premium_since : null, NITRO.map((x) => x[0]), NITRO.map((x) => x[1]), COR_NITRO, ICO_NITRO, "Você não tem Nitro agora.") +
+      cartaoMini("boost", "Progresso Impulso", d.boost_since, IMPULSO, NOME_IMPULSO, COR_IMPULSO, ICO_IMPULSO, "Você não está impulsionando nenhum servidor.") +
+      `<button class="hnVer" data-go-perfil>Ver tudo no Meu perfil →</button>`;
+    out.querySelector("[data-go-perfil]").addEventListener("click", () => go("perfil", "cardNitro"));
+  };
+  quando("home", () => window.tmNitroMini());
+  setTimeout(() => window.tmNitroMini(), 1500);
 
   // ================================================================ estatísticas
-  const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  const DIAS =["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
   const DIAS_LONGO = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
   const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 

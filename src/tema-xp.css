@@ -743,3 +743,30 @@
 [data-theme="xp"] .clCanal { background: #fff; border-color: #d6d3c6; border-radius: 4px; }
 [data-theme="xp"] .clCanal header { background: linear-gradient(180deg, #fff, #ece9d8); }
 [data-theme="xp"] .clPessoa.on { background: #c1d2ee; border-color: #316ac5; }
+[data-theme="xp"] .exTile { background: #fff; border: 1px solid #7f9db9; border-radius: 3px; color: #000; } [data-theme="xp"] .exIco { border-radius: 3px; }
+[data-theme="xp"] #novidades .nvJanela { background: #ece9d8; color: #000; border: 1px solid #0054e3; border-radius: 8px 8px 3px 3px; }
+[data-theme="xp"] .nvBarra { height: 26px; background: linear-gradient(180deg, #0a5ce8, #0040c8 60%, #0036a8); }
+[data-theme="xp"] .nvBloco { background: #fff; border-color: #aca899; border-radius: 3px; }
+[data-theme="xp"] .nvBloco li, [data-theme="xp"] .nvTopo p, [data-theme="xp"] .nvTopo small { color: #333; }
+[data-theme="xp"] .nvBloco li b, [data-theme="xp"] .nvCoracao b { color: #000; }
+[data-theme="xp"] .nvOk { background: linear-gradient(180deg, #fff, #ece9d8); border: 1px solid #003c74; border-radius: 3px; color: #000; font-weight: 600; }
+[data-theme="xp"] .nv-novo { --c: #2f8a1e; } [data-theme="xp"] .nv-corr { --c: #b06d00; } [data-theme="xp"] .nv-melh { --c: #1c55c9; }
+[data-theme="xp"] .nvIco { background: linear-gradient(180deg, #3d95ff, #0054e3); color: #fff; border-radius: 6px; }
+[data-theme="xp"] .hqGrupo, [data-theme="xp"] .hnCard { background: #fff; border: 1px solid #aca899; border-radius: 4px; }
+[data-theme="xp"] .hqGrupo header { background: linear-gradient(180deg, #fff, #ece9d8); margin: -12px -12px 10px; padding: 8px 12px; border-bottom: 1px solid #d6d3c6; }
+[data-theme="xp"] .hqChip { background: #f4f3ee; border-color: #c5c2b2; color: #000; border-radius: 3px; }
+[data-theme="xp"] .hqChip:hover { background: #c1d2ee; border-color: #316ac5; }
+[data-theme="xp"] .hnBar, [data-theme="xp"] .hnTrilha i { background: #dcdad0; }
+[data-theme="xp"] .pfItem, [data-theme="xp"] .pgCard { background: #fff; border: 1px solid #aca899; border-radius: 4px; color: #000; }
+[data-theme="xp"] .pgTodos { background: #f4f3ee; border-color: #d6d3c6; }
+[data-theme="xp"] .pfStats > div { background: #f4f3ee; } [data-theme="xp"] .pfStats { background: #d6d3c6; }
+[data-theme="xp"] .pgBar { background: #dcdad0; } [data-theme="xp"] .pfBadges { background: #fff; }
+[data-theme="xp"] .pfAvatar { box-shadow: 0 0 0 5px #ece9d8; }
+[data-theme="xp"] .lkJanela { background: #ece9d8; color: #000; border: 1px solid #0054e3; border-radius: 8px 8px 3px 3px; }
+[data-theme="xp"] .lkCartao, [data-theme="xp"] .lkAtual { background: #fff; border: 1px solid #aca899; border-radius: 4px; color: #000; }
+[data-theme="xp"] .lkCartao.on { border-color: #316ac5; box-shadow: 0 0 0 1px #316ac5; }
+[data-theme="xp"] .lkBusca, [data-theme="xp"] .lkChips { background: #fff; border-color: #7f9db9; border-radius: 3px; }
+[data-theme="xp"] .lkBusca input { color: #000; }
+[data-theme="xp"] .lkOk { background: linear-gradient(180deg, #fff, #ece9d8); border: 1px solid #003c74; border-radius: 3px; color: #000; }
+[data-theme="xp"] .lkHero { background: linear-gradient(135deg, #0a5ce8, #3a7ed6); border-color: #003c74; border-radius: 6px; }
+[data-theme="xp"] .pfAvatar { background: linear-gradient(180deg, #3d95ff, #0054e3); color: #fff; } [data-theme="xp"] .pfNomeLinha b { color: #000; }

@@ -34,10 +34,9 @@ try {
 }
 
 // ================= atualização =================
-// Confere ao abrir, a cada 1 min e quando a janela volta pro foco (o latest.json tem
-// menos de 1 KB). Achou versão nova: instala sozinho assim que o app
-// estiver parado (sem processo rodando e sem modo ausente ligado) e reabre na hora.
-// O botão na barra lateral continua lá pra quem quiser atualizar na mão.
+// Confere ao abrir, a cada 10 min e quando a janela volta pro foco (o latest.json tem
+// menos de 1 KB). Achou versão nova: mostra o botão na barra lateral e avisa uma vez.
+// Só instala quando a pessoa clicar. Depois de reabrir, aparecem as novidades (18-novidades.js).
 const upd = { version: null, installing: false, failed: 0 };
 async function installUpdate(auto) {
   if (upd.installing) return;
@@ -64,23 +63,22 @@ async function checkUpdate() {
   try {
     const v = await invoke("check_update");
     if (!v) return;
+    if (upd.version !== v) toast(`Versão nova (v${v}) disponível: clique em Atualizar na barra lateral.`, 6000);
     upd.version = v;
     $("updText").textContent = `Atualizar (v${v})`;
     $("updBtn").hidden = false;
-    // automático: só se não estiver no meio de nada e sem ter falhado 2x seguidas
-    if (!busy() && upd.failed < 2) installUpdate(true);
+    $("updBtn").classList.add("novo");
   } catch (e) {
     console.warn("atualização:", e);
   }
 }
-$("updBtn").addEventListener("click", () => installUpdate(false));
+$("updBtn").addEventListener("click", () => {
+  if (busy()) { toast("Termine (ou pare) o que está rodando e desligue o Modo ausente antes de atualizar."); return; }
+  installUpdate(false);
+});
 setTimeout(checkUpdate, 4000);
-// a cada minuto: se já sabe da versão nova (esperando um processo acabar), tenta instalar;
-// senão, confere no servidor
-setInterval(() => {
-  if (upd.version) { if (!upd.installing && !busy() && upd.failed < 2) installUpdate(true); }
-  else checkUpdate();
-}, 60 * 1000);
+// a cada 10 minutos confere no servidor (só avisa, não instala)
+setInterval(checkUpdate, 10 * 60 * 1000);
 // voltou pra janela: confere na hora (no máximo 1x a cada 20 s)
 let lastFocusCheck = 0;
 window.addEventListener("focus", () => {

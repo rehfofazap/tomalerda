@@ -247,6 +247,8 @@ pub struct Profile {
     pub username: String,
     pub global_name: Option<String>,
     pub avatar_url: Option<String>,
+    pub banner_url: Option<String>,
+    pub accent_color: Option<u64>,
     pub premium: String,
     pub badges: Vec<String>,
     pub created_ms: i64,
@@ -288,7 +290,13 @@ pub async fn my_profile(token: String, is_bot: bool) -> Result<Profile, String> 
     let avatar_url = me
         .get("avatar")
         .and_then(Value::as_str)
-        .map(|h| format!("https://cdn.discordapp.com/avatars/{id}/{h}.png?size=128"));
+        .map(|h| format!("https://cdn.discordapp.com/avatars/{id}/{h}.{}?size=256", if h.starts_with("a_") { "gif" } else { "png" }));
+    let banner_url = me
+        .get("banner")
+        .and_then(Value::as_str)
+        .filter(|h| h.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'))
+        .map(|h| format!("https://cdn.discordapp.com/banners/{id}/{h}.{}?size=600", if h.starts_with("a_") { "gif" } else { "png" }));
+    let accent_color = me.get("accent_color").and_then(Value::as_u64).or_else(|| me.get("banner_color").and_then(Value::as_str).and_then(|c| u64::from_str_radix(c.trim_start_matches('#'), 16).ok()));
     // Conexões, amigos e servidores: bots não têm acesso, então falhar aqui não é erro.
     let connections = c
         .get_json::<Vec<Value>>(&format!("{API}/users/@me/connections"), &never)
@@ -313,6 +321,8 @@ pub async fn my_profile(token: String, is_bot: bool) -> Result<Profile, String> 
         username: s(&me, "username").into(),
         global_name: me.get("global_name").and_then(Value::as_str).map(String::from),
         avatar_url,
+        banner_url,
+        accent_color,
         premium: premium.into(),
         badges: badges_from(flags),
         created_ms: created_ms(&id),

@@ -169,6 +169,7 @@ function showUser(u) {
   const name = u.global_name || u.username;
   $("account").textContent = `Conectado como ${name}.`;
   $("helloName").textContent = name;
+  setTimeout(() => window.tmNitroMini?.(), 300); // cartões de Nitro/impulso da tela inicial
   $("helloSub").textContent = u.bot ? "Conta de bot" : "Conta de usuário";
   $("userName").textContent = name;
   $("userTag").textContent = u.username;
@@ -213,6 +214,7 @@ function switchAccount(keep = true) {
   $("avatar").textContent = "?";
   $("dmTarget").hidden = true;
   $("helloName").textContent = "visitante";
+  window.tmNitroMini?.();
   $("switchBtn").hidden = true;
   const p = state.prev;
   $("gateBack").hidden = !p;

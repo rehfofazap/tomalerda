@@ -110,6 +110,12 @@ async fn link_criar_perfil(token: String, is_bot: bool) -> Result<(), String> {
     Ok(())
 }
 
+/// Abre a página de versões do app (endereço fixo; a tela não escolhe o link).
+#[tauri::command]
+fn abrir_versoes() {
+    abrir_no_navegador("https://github.com/rehfofazap/tomalerda/releases");
+}
+
 fn abrir_no_navegador(url: &str) {
     #[cfg(windows)]
     {
@@ -194,6 +200,7 @@ pub fn run() {
             analise::analisar_conta,
             extras::minhas_insignias,
             calls::call_acao,
+            abrir_versoes,
             // VPN
             vpn::vpn_info,
             vpn::vpn_open_wiresock_site,

@@ -23,16 +23,37 @@
     hint.textContent = "Carregando…";
     try {
       const p = await invoke("my_profile", { token: state.token, isBot: isBot() });
-      $("profName").textContent = p.global_name || p.username;
-      $("profTag").textContent = `@${p.username} · ID ${p.id}`;
-      $("profNitro").textContent = p.premium;
-      $("profNitro").classList.toggle("on", p.premium !== "Sem Nitro");
+      const nome = p.global_name || p.username;
+      $("profName").textContent = nome;
+      $("profTag").textContent = `@${p.username}`;
+      $("profNitro").textContent = p.premium === "Sem Nitro" ? "" : p.premium;
+      $("profNitro").hidden = p.premium === "Sem Nitro";
       const img = $("profAvatar");
       img.hidden = !p.avatar_url;
       if (p.avatar_url) img.src = p.avatar_url;
+      $("pfInicial").textContent = p.avatar_url ? "" : [...nome][0] || "?";
+      // banner: a imagem do perfil; sem imagem, a cor do perfil; sem cor, a do tema
+      const ban = $("pfBanner");
+      ban.style.backgroundImage = p.banner_url ? `url("${p.banner_url.replace(/["\\]/g, "")}")` : "";
+      ban.style.setProperty("--pfCor", p.accent_color != null ? `#${p.accent_color.toString(16).padStart(6, "0")}` : "");
+      ban.classList.toggle("img", !!p.banner_url);
       $("profFriends").textContent = p.friends ?? "–";
       $("profGuilds").textContent = p.guilds ?? "–";
       $("profAge").textContent = ageText(p.created_ms);
+      $("pfMfa").textContent = p.mfa ? "ligada" : "desligada";
+      $("pfMfa").classList.toggle("ruim", !p.mfa);
+      // cartões de informação; Nitro e impulso são completados pelo tmNitro (16-estatisticas-nitro.js)
+      const svg = (k) => `<svg viewBox="0 0 24 24">${ICONS[k] || ""}</svg>`;
+      const criada = new Date(p.created_ms);
+      const item = (id, ico, rot, valor, sub = "", copiar = "") =>
+        `<div class="pfItem" id="${id}"><span class="pfRot">${svg(ico)}${rot}</span><b>${valor}${copiar ? `<button class="pfCopiar" data-copiar="${esc(copiar)}" title="Copiar">${svg("copy")}</button>` : ""}</b><small>${sub}</small></div>`;
+      $("pfInfo").innerHTML =
+        item("pfId", "hash", "ID", `<code>${esc(p.id)}</code>`, "", p.id) +
+        item("pfUser", "user", "Usuário", esc(p.username), "", p.username) +
+        item("pfCriada", "calendar", "Conta criada", criada.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }), `há ${ageText(p.created_ms)}`) +
+        item("pfIdioma", "globe", "Idioma", esc(p.locale || "?"), p.mfa ? "2FA ligada" : "2FA desligada: ligue nas configurações do Discord") +
+        item("pfInfoNitro", "crown", "Nitro", esc(p.premium), "carregando…") +
+        item("pfInfoBoost", "zap", "Impulso", "–", "carregando…");
       // insígnias, Nitro e impulso: cartão próprio (js/16-estatisticas-nitro.js)
       window.tmNitro?.();
       $("profConns").innerHTML = p.connections.length
@@ -46,6 +67,10 @@
     }
   }
   $("profReload").addEventListener("click", loadProfile);
+  $("pfInfo").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copiar]"); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copiar); b.classList.add("ok"); toast("Copiado."); setTimeout(() => b.classList.remove("ok"), 1200); } catch { toast("Não deu pra copiar."); }
+  });
   when("perfil", loadProfile);
 
   // ---------------------------------------------------------------- backup

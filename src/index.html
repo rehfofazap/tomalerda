@@ -192,6 +192,19 @@
               <p class="tutoDica">Dica: faça um Backup antes de limpar. A VPN é opcional e fica em Rede.</p>
             </div>
 
+            <div class="homeTopo">
+              <section class="card hqCard">
+                <div class="cardHead"><b>Acesso rápido</b><small>Tudo do app a um clique</small></div>
+                <div class="hqGrade">
+              <section class="hqGrupo hq-msg"><header><span class="hqIco"><i data-i="chat"></i></span><b>Mensagens</b></header><div class="hqChips"><button class="hqChip" data-go="dm" data-focus="cardDmId"><i data-i="hash"></i>Privado por ID</button><button class="hqChip" data-go="dm" data-focus="optDms"><i data-i="chat"></i>PVs abertas</button><button class="hqChip" data-go="keyword"><i data-i="key"></i>Palavra-chave</button><button class="hqChip" data-go="media"><i data-i="image"></i>Mídias</button><button class="hqChip" data-go="package"><i data-i="box"></i>Pacote</button></div></section>
+              <section class="hqGrupo hq-conta"><header><span class="hqIco"><i data-i="user"></i></span><b>Conta</b></header><div class="hqChips"><button class="hqChip" data-go="friends" data-focus="cardUnfriend"><i data-i="userMinus"></i>Remover amigos</button><button class="hqChip" data-go="friends" data-focus="cardCloseDms"><i data-i="xCircle"></i>Fechar PVs</button><button class="hqChip" data-go="leave"><i data-i="logout"></i>Sair de servidores</button><button class="hqChip" data-go="hypesquad"><i data-i="gem"></i>HypeSquad</button><button class="hqChip" data-go="perfil"><i data-i="user"></i>Meu perfil</button></div></section>
+              <section class="hqGrupo hq-srv"><header><span class="hqIco"><i data-i="server"></i></span><b>Servidores</b></header><div class="hqChips"><button class="hqChip" data-go="servers" data-focus="cardChannel"><i data-i="hash"></i>Chat de servidor</button><button class="hqChip" data-go="servers" data-focus="cardGuild"><i data-i="at"></i>Servidor inteiro</button><button class="hqChip" data-go="backup" data-focus="cardSrvBackup"><i data-i="download"></i>Backup de servidor</button><button class="hqChip" data-go="backup" data-focus="cardExport"><i data-i="users"></i>Exportar listas</button></div></section>
+              <section class="hqGrupo hq-call"><header><span class="hqIco"><i data-i="phone"></i></span><b>Calls</b></header><div class="hqChips"><button class="hqChip" data-go="calls" data-focus="cardCalls"><i data-i="users"></i>Quem está em call</button><button class="hqChip" data-go="calls" data-focus="cardCallAcoes"><i data-i="mic"></i>Mover e mutar</button><button class="hqChip" data-go="calls" data-focus="cardCallAcoes"><i data-i="arrow"></i>Elevador</button><button class="hqChip" data-go="calls" data-focus="cardFarm"><i data-i="phone"></i>Ficar em call</button><button class="hqChip" data-go="calls" data-focus="cardFarm"><i data-i="star"></i>Seguir amigo</button></div></section>
+              <section class="hqGrupo hq-sis"><header><span class="hqIco"><i data-i="sliders"></i></span><b>Sistema</b></header><div class="hqChips"><button class="hqChip" data-go="stats"><i data-i="chart"></i>Estatísticas</button><button class="hqChip" data-go="idle"><i data-i="moon"></i>Modo ausente</button><button class="hqChip" data-go="vpn"><i data-i="vpn"></i>VPN</button><button class="hqChip" data-go="whitelist"><i data-i="vpn"></i>Whitelist</button><button class="hqChip" data-go="look"><i data-i="palette"></i>Aparência</button></div></section>
+                </div>
+              </section>
+              <aside class="homeNitro" id="homeNitro"></aside>
+            </div>
             <p class="section">Apagar mensagens</p>
             <div class="rows">
               <button class="row" data-go="dm" data-focus="cardDmId"><span class="rIco"><i data-i="hash"></i></span><span class="rText"><b>Privado por ID</b><small>Um PV, DM ou grupo</small></span><i data-i="arrow"></i></button>
@@ -565,31 +578,36 @@
           </section>
           <!-- ================= MEU PERFIL ================= -->
           <section class="page" data-page="perfil">
-            <div class="card prof">
-              <div class="profTop">
-                <img class="profAvatar" id="profAvatar" alt="" hidden />
-                <div class="profWho">
-                  <b id="profName">—</b>
+            <div class="card pfHero" id="pfHero">
+              <div class="pfBanner" id="pfBanner"></div>
+              <div class="pfCorpo">
+                <div class="pfAvatar"><img id="profAvatar" alt="" hidden /><span id="pfInicial"></span></div>
+                <div class="pfQuem">
+                  <div class="pfNomeLinha"><b id="profName">—</b><span class="pfBadges" id="pfBadges"></span></div>
                   <small id="profTag"></small>
-                  <span class="profNitro" id="profNitro"></span>
+                  <span class="pfPlano" id="profNitro"></span>
                 </div>
-                <button class="ghost small" id="profReload">Atualizar</button>
+                <button class="ghost small" id="profReload"><i data-i="refresh"></i>Atualizar</button>
               </div>
-              <div class="miniStats">
+              <div class="pfStats">
                 <div><b id="profFriends">–</b><span>amigos</span></div>
                 <div><b id="profGuilds">–</b><span>servidores</span></div>
                 <div><b id="profAge">–</b><span>de conta</span></div>
+                <div><b id="pfMfa">–</b><span>verificação em 2 etapas</span></div>
               </div>
-              <p class="section">Contas conectadas</p>
-              <div class="profConns" id="profConns"></div>
-              <p class="hint" id="profHint"></p>
             </div>
+            <div class="pfInfo" id="pfInfo"></div>
             <div class="card" id="cardNitro">
               <div class="cardHead">
                 <b>Insígnias, Nitro e impulso</b>
-                <small>Cada insígnia, quando sobe de nível, qual vem depois e quando o Nitro renova</small>
+                <small>Quando cada insígnia sobe de nível, qual vem depois e quando o Nitro renova</small>
               </div>
               <div class="nitroOut" id="nitroOut"><p class="profNone">Abra esta página com a conta conectada.</p></div>
+            </div>
+            <div class="card">
+              <div class="cardHead"><b>Contas conectadas</b><small>O que aparece no seu perfil do Discord</small></div>
+              <div class="profConns" id="profConns"></div>
+              <p class="hint" id="profHint"></p>
             </div>
             <div class="card" id="cardBadges">
               <div class="cardHead">
@@ -655,8 +673,8 @@
                 <small>Amigos ou servidores num arquivo JSON, na pasta escolhida acima</small>
               </div>
               <div class="two">
-                <button class="ghost" id="exFriends">Exportar amigos</button>
-                <button class="ghost" id="exGuilds">Exportar servidores</button>
+                <button class="exTile" id="exFriends"><span class="exIco"><i data-i="users"></i></span><span class="exTxt"><b>Amigos</b><small>Lista em JSON com nome e ID</small></span><span class="exSeta"><i data-i="download"></i></span></button>
+                <button class="exTile" id="exGuilds"><span class="exIco"><i data-i="server"></i></span><span class="exTxt"><b>Servidores</b><small>Lista em JSON com nome e ID</small></span><span class="exSeta"><i data-i="download"></i></span></button>
               </div>
               <p class="hint" id="exMsg"></p>
             </div>
@@ -1086,6 +1104,8 @@
   <script src="js/15-insignias-servidor.js"></script>
   <script src="js/16-estatisticas-nitro.js"></script>
   <script src="js/17-calls.js"></script>
+  <script src="js/18-novidades.js"></script>
+  <script src="js/19-galeria-temas.js"></script>
   <script src="sons.js"></script>
   <script src="temas-completos.js"></script>
 </body>

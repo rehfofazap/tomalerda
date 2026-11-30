@@ -44,8 +44,21 @@ const ilog = (m, l = "info") => log(`💤 ${m}`, l);
 
 $("idleBtn").addEventListener("click", () => (idle.on ? idleStop() : idleStart()));
 
+// logins no gateway hoje (somados com a aba Calls): o Discord desloga a conta se passar do limite
+const GW_TETO = 25;
+function gwLogins(somar) {
+  let r = {};
+  try { r = JSON.parse(localStorage.getItem("gwLogins") || "{}"); } catch {}
+  const hoje = new Date().toDateString();
+  if (r.dia !== hoje) r = { dia: hoje, n: 0 };
+  if (somar) { r.n++; try { localStorage.setItem("gwLogins", JSON.stringify(r)); } catch {} }
+  return r.n;
+}
+
 function idleStart() {
   if (!hasToken() || needUser()) return;
+  if (gwLogins() >= GW_TETO) { ilog("Muitas conexões hoje: pra proteger sua conta, o Modo ausente volta amanhã.", "error"); return; }
+  idle.tries = 0; idle.rejoins = [];
   idle.on = true;
   idle.token = state.token.trim().replace(/^"|"$/g, "");
   idle.sessionId = null;
@@ -89,8 +102,12 @@ function gwConnect(resume) {
       idleStop();
       return;
     }
+    // limite: o Discord troca o token (desloga a conta) se ela fizer login demais
+    idle.tries = (idle.tries || 0) + 1;
+    if (idle.tries > 6) { ilog("A conexão caiu muitas vezes seguidas. Desliguei o Modo ausente pra proteger sua conta; ligue de novo daqui a pouco.", "error"); idleStop(); return; }
+    if (!idle.sessionId && gwLogins() >= GW_TETO) { ilog("Muitas conexões hoje. Desliguei o Modo ausente pra proteger sua conta.", "error"); idleStop(); return; }
     idleUi("wait", "Reconectando…");
-    idle.tries = (idle.tries || 0) + 1; const wait = Math.min(60000, 2000 * 2 ** Math.min(idle.tries, 5)); setTimeout(() => idle.on && gwConnect(!!idle.sessionId), wait);
+    const wait = Math.min(120000, 5000 * 2 ** (idle.tries - 1)); setTimeout(() => idle.on && gwConnect(!!idle.sessionId), wait);
   };
 }
 
@@ -110,6 +127,7 @@ function onPacket(p, resume) {
       if (resume && idle.sessionId) {
         send(6, { token: idle.token, session_id: idle.sessionId, seq: idle.seq });
       } else {
+        gwLogins(true);
         send(2, { token: idle.token, properties: { os: "Windows", browser: "Chrome", device: "" }, compress: false });
       }
       break;
@@ -119,7 +137,7 @@ function onPacket(p, resume) {
     case 7: idle.ws?.close(4000); break;
     case 9:
       if (!p.d) { idle.sessionId = null; idle.seq = null; }
-      setTimeout(() => idle.ws?.close(4000), 1500);
+      setTimeout(() => idle.ws?.close(4000), 2000 + Math.random() * 3000);
       break;
     case 0: dispatch(p.t, p.d); break;
   }
@@ -153,11 +171,17 @@ function dispatch(t, d) {
     case "VOICE_STATE_UPDATE":
       if (d.user_id === idle.me?.id && opt("idAfk") && d.channel_id !== val("idChannel")) {
         clearTimeout(idle.voiceTimer);
+        // você mesmo entrou em outra call (pelo Discord): não briga, só pausa o AFK
+        if (d.channel_id) { ilog("Você foi pra outra call: AFK em call pausado até você escolher de novo.", "warn"); $("idAfk").checked = false; saveIdle(); break; }
+        // caiu: volta, mas no máximo 4 vezes a cada 10 minutos
+        idle.rejoins = (idle.rejoins || []).filter((x) => Date.now() - x < 600000);
+        if (idle.rejoins.length >= 4) { ilog("Caiu da call muitas vezes. AFK em call pausado pra proteger sua conta.", "error"); $("idAfk").checked = false; saveIdle(); break; }
         idle.voiceTimer = setTimeout(() => {
           if (!idle.on || !opt("idAfk")) return;
+          idle.rejoins.push(Date.now());
           ilog("Saiu da call — voltando.", "warn");
           joinVoice();
-        }, 5000);
+        }, 8000);
       }
       break;
   }

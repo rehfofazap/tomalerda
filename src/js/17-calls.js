@@ -22,12 +22,33 @@
   const msg = (t, ruim = false) => { $("clMsg").textContent = t; $("clMsg").classList.toggle("err", ruim); };
 
   // ---------------------------------------------------------------- gateway
-  function conectar() {
-    desconectar();
+  // Cuidado com o login no gateway: o Discord troca o token (desloga a conta em
+  // todo lugar) se a mesma conta fizer login demais. Por isso: retoma a sessão
+  // (op 6) em vez de logar de novo, tenta no máximo 3 vezes com espera crescente,
+  // para de vez nos códigos de erro fatais e tem um teto de logins por dia.
+  const FATAL = [4004, 4010, 4011, 4012, 4013, 4014];
+  const TETO_DIA = 25;
+  let tentativas = 0, sessao = null, tokenSessao = null, fecharTimer = null, voltaTimer = null;
+  function loginsHoje(somar) {
+    let r = { dia: "", n: 0 };
+    try { r = JSON.parse(localStorage.getItem("gwLogins") || "{}"); } catch {}
+    const hoje = new Date().toDateString();
+    if (r.dia !== hoje) r = { dia: hoje, n: 0 };
+    if (somar) { r.n++; try { localStorage.setItem("gwLogins", JSON.stringify(r)); } catch {} }
+    return r.n;
+  }
+  function conectar(manual = false) {
+    clearTimeout(voltaTimer); clearTimeout(fecharTimer);
+    if (cl.ws) { if (!manual) return; desconectar(); }
     if (!state.token) { status("Conecte a conta primeiro.", true); render(); return; }
     if (isBot()) { status("Use a sua conta (não bot) pra ver as calls.", true); return; }
-    status("Conectando…");
-    const ws = new WebSocket("wss://gateway.discord.gg/?v=10&encoding=json");
+    const token = state.token.trim().replace(/^"|"$/g, "");
+    if (tokenSessao !== token) { sessao = null; cl.seq = null; }
+    const retomar = !!sessao;
+    if (!retomar && loginsHoje() >= TETO_DIA) { status("Muitas conexões hoje: pra proteger sua conta, a lista volta amanhã.", true); return; }
+    if (manual) tentativas = 0;
+    status(retomar ? "Retomando…" : "Conectando…");
+    const ws = new WebSocket(sessao?.url ? `${sessao.url}/?v=10&encoding=json` : "wss://gateway.discord.gg/?v=10&encoding=json");
     cl.ws = ws;
     ws.onmessage = (e) => {
       if (ws !== cl.ws) return;
@@ -38,24 +59,36 @@
         cl.ackd = true;
         clearInterval(cl.hb);
         cl.hb = setInterval(() => { if (!cl.ackd) { ws.close(4000); return; } cl.ackd = false; ws.send(JSON.stringify({ op: 1, d: cl.seq })); }, every);
-        ws.send(JSON.stringify({ op: 2, d: { token: state.token.trim().replace(/^"|"$/g, ""), properties: { os: "Windows", browser: "Chrome", device: "" }, compress: false } }));
+        if (retomar) ws.send(JSON.stringify({ op: 6, d: { token, session_id: sessao.id, seq: cl.seq } }));
+        else { loginsHoje(true); tokenSessao = token; ws.send(JSON.stringify({ op: 2, d: { token, properties: { os: "Windows", browser: "Chrome", device: "" }, compress: false } })); }
       } else if (p.op === 11) cl.ackd = true;
       else if (p.op === 1) ws.send(JSON.stringify({ op: 1, d: cl.seq }));
-      else if (p.op === 0) evento(p.t, p.d);
+      else if (p.op === 9) { sessao = null; cl.seq = null; ws.close(4900); } // sessão inválida: o próximo é login novo, com espera
+      else if (p.op === 0) {
+        if (p.t === "READY") { sessao = { id: p.d.session_id, url: p.d.resume_gateway_url }; tentativas = 0; }
+        if (p.t === "RESUMED") { tentativas = 0; status(`Ao vivo · ${cl.guilds.size} servidores`); }
+        evento(p.t, p.d);
+      }
     };
     ws.onclose = (e) => {
       if (ws !== cl.ws) return;
       clearInterval(cl.hb);
       cl.ws = null;
-      if (e.code === 4004) return status("Token inválido.", true);
-      if (pg.classList.contains("active")) { status("Caiu a conexão, reconectando…"); setTimeout(() => pg.classList.contains("active") && !cl.ws && conectar(), 3000); }
+      if (FATAL.includes(e.code)) { sessao = null; return status(e.code === 4004 ? "Token inválido ou trocado. Conecte a conta de novo." : `O Discord recusou a conexão (${e.code}).`, true); }
+      if (!pg.classList.contains("active") && !cl.seguindo) return;
+      if (++tentativas > 3) return status("A conexão caiu várias vezes. Clique em ↻ pra tentar de novo.", true);
+      const espera = [5, 15, 45][tentativas - 1] * 1000;
+      status(`Caiu a conexão, tentando de novo em ${espera / 1000}s…`);
+      voltaTimer = setTimeout(() => (pg.classList.contains("active") || cl.seguindo) && conectar(), espera);
     };
   }
   function desconectar() {
-    clearInterval(cl.hb);
+    clearInterval(cl.hb); clearTimeout(voltaTimer);
     const ws = cl.ws; cl.ws = null;
-    try { ws?.close(1000); } catch {}
+    try { ws?.close(4901); } catch {} // código != 1000 mantém a sessão retomável
   }
+  // saiu da página: segura a conexão uns minutos, pra ir e voltar não virar login novo
+  const fecharDepois = () => { clearTimeout(fecharTimer); fecharTimer = setTimeout(() => { if (!pg.classList.contains("active") && !cl.seguindo) desconectar(); }, 5 * 60 * 1000); };
 
   const guardarUser = (u) => {
     if (!u?.id) return;
@@ -176,7 +209,7 @@
   }
 
   $("clGuild").addEventListener("change", () => { cl.marcados.clear(); try { localStorage.setItem("clGuild", $("clGuild").value); } catch {} render(); });
-  $("clReload").addEventListener("click", conectar);
+  $("clReload").addEventListener("click", () => conectar(true));
   $("clLista").addEventListener("change", (e) => {
     const t = e.target;
     if (t.dataset.u) { t.checked ? cl.marcados.add(t.dataset.u) : cl.marcados.delete(t.dataset.u); }
@@ -190,7 +223,7 @@
   // abre/fecha a conexão junto com a página
   new MutationObserver(() => {
     if (pg.classList.contains("active")) { if (!cl.ws) conectar(); }
-    else if (!cl.seguindo) { desconectar(); }
+    else if (!cl.seguindo) { fecharDepois(); }
   }).observe(pg, { attributes: true, attributeFilter: ["class"] });
 
   // ---------------------------------------------------------------- ações
@@ -297,7 +330,7 @@
   $("clSeguirParar").addEventListener("click", () => {
     cl.seguindo = null; $("clSeguirParar").hidden = true;
     $("clFarmMsg").textContent = "Parou de seguir. Você continua na call atual (desligue o AFK em call pra sair).";
-    if (!pg.classList.contains("active")) desconectar();
+    if (!pg.classList.contains("active")) fecharDepois();
   });
 
   // ---------------------------------------------------------------- ficar em call (Modo ausente)

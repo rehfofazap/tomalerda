@@ -132,13 +132,14 @@ const segVal = (id) => $(id).querySelector("button.on").dataset.v;
 $$(".expandable").forEach((opt) => {
   const toggle = opt.querySelector(".toggle input");
   opt.addEventListener("click", (e) => {
-    if (e.target.closest(".expand") || e.target.closest(".toggle")) return;
+    if (e.target.closest(".expand, .toggle, input, select, textarea, button, a")) return;
     opt.classList.toggle("open");
   });
   toggle.addEventListener("change", () => toggle.checked && opt.classList.add("open"));
 });
 $$(".option:not(.expandable):not(.optWrap)").forEach((opt) => {
   const t = opt.querySelector(".toggle input");
-  if (t) opt.addEventListener("click", (e) => { if (!e.target.closest(".toggle")) t.click(); });
+  // clicar na linha vira a chave, mas não quando o clique foi num campo, lista, botão ou link dela
+  if (t) opt.addEventListener("click", (e) => { if (!e.target.closest(".toggle, input, select, textarea, button, a, label, .expand")) t.click(); });
 });
 
