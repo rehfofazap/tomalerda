@@ -277,9 +277,9 @@ const PATTERNS = {
   tokyoghoul: { img: svgUrl(380, 360, redEye(90, 80, 1.3, 0.1) + lily(275, 90, 1.25, 0.18, 15, "#ffffff", "#ffffff") + tendril(10, 235, 1.3, 0.084, -12) + centipede(205, 265, 1, 0.132, -20) + coffee(320, 315, 1, 0.132) + drop(165, 175, 0.6, 0.08) + lily(95, 320, 0.7, 0.156, -20, "#ffffff", "#ffffff") + lily(190, 40, 0.55, 0.18, 40) + sparkle(320, 20, 0.6, 0.18) + sparkle(250, 190, 0.6, 0.18) + sparkle(40, 150, 0.45, 0.156)), size: "380px", pos: "0 0", rep: "repeat" },
 };
 
-const THEMES = ["preto", "rosa", "azul", "roxo", "vermelho", "cinza", "menta", "dourado", "oceano", "kitty", "aranha", "zerotwo", "naruto", "onepiece", "dexter", "rick", "aventura", "tokyoghoul", "macos", "terminal", "linux", "xp"];
+const THEMES = ["preto", "rosa", "azul", "roxo", "vermelho", "cinza", "menta", "dourado", "oceano", "kitty", "aranha", "zerotwo", "naruto", "onepiece", "dexter", "rick", "aventura", "tokyoghoul", "macos", "terminal", "linux", "xp", "blocos", "recados"];
 // temas completos: mudam o app inteiro (temas-completos.js + tema-*.css)
-const FULL_THEMES = ["macos", "terminal", "linux", "xp"];
+const FULL_THEMES = ["macos", "terminal", "linux", "xp", "blocos", "recados"];
 const STYLES = ["solido", "translucido", "vidro", "glass", "acrilico", "neon"];
 const LOOK_DEF = { theme: "rosa", style: "vidro", motion: true, leve: false, splash: true, blur: 6, dim: 45, pk: 100, pb: 100, fxCor: {}, de: "hypr" };
 // as 3 cores de cada tema completo: [nome, cor de destaque, fundo]
@@ -288,6 +288,8 @@ const FX_CORES = {
   terminal: [["Clássico", "#16c60c", "#0c0c0c"], ["Âmbar", "#ffb224", "#100c06"], ["Gelo", "#88c0d0", "#0f151b"]],
   linux: [["Arch", "#1793d1", "#0e1521"], ["Ubuntu", "#e95420", "#2c001e"], ["Rosé", "#c4a7e7", "#191724"]],
   xp: [["Azul", "#0055eb", "#3a7ed6"], ["Oliva", "#8ba169", "#6f9a4b"], ["Prateado", "#c3c3d4", "#6b7d9c"]],
+  blocos: [["Grama", "#6aab44", "#866043"], ["Caverna", "#3fc9c0", "#3d3d43"], ["Neve", "#7cc4f5", "#e6eef5"]],
+  recados: [["Clássico", "#3b6cb4", "#d4dded"], ["Rosa", "#c0167a", "#f6d9e6"], ["Menta", "#2b8a6e", "#d3ece4"]],
 };
 let look = { ...LOOK_DEF };
 try { look = { ...LOOK_DEF, ...JSON.parse(localStorage.getItem("look") || "{}") }; } catch {}
@@ -305,7 +307,7 @@ const THEME_PIC = {
   rick: "temas/rick.png", aventura: "temas/aventura.png", tokyoghoul: "temas/tokyoghoul.png",
   vermelho: "temas/vermelho.png", onepiece: "temas/onepiece.png", dexter: "temas/dexter.png",
   preto: "temas/preto.png", cinza: "temas/cinza.png", menta: "temas/menta.png", oceano: "temas/oceano.png",
-  macos: "temas/macos.png", terminal: "temas/terminal.png", linux: "temas/linux.png", xp: "temas/xp.png",
+  macos: "temas/macos.png", terminal: "temas/terminal.png", linux: "temas/linux.png", xp: "temas/xp.png", blocos: "temas/blocos.png", recados: "temas/recados.png",
 };
 // temas completos: um ícone por cor (e, no Linux, por ambiente). Só letras minúsculas: o Rust só aceita isso.
 const FX_ICONES = {
@@ -314,6 +316,8 @@ const FX_ICONES = {
   linuxhypr: ["archazul", "archlaranja", "archrose"],
   linuxgnome: ["pinguimarch", "pinguimubuntu", "pinguimrose"],
   xp: ["xp", "xpoliva", "xpprata"],
+  blocos: ["blocos", "blocoscaverna", "blocosneve"],
+  recados: ["recados", "recadosrosa", "recadosmenta"],
 };
 Object.values(FX_ICONES).flat().forEach((k) => { THEME_PIC[k] = `temas/${k}.png`; });
 function iconKey() {

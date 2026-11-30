@@ -4,7 +4,7 @@
 // Liga/desliga e volume ficam em Aparência → Temas completos, e no ícone de som de cada tema.
 (() => {
   const root = document.documentElement;
-  const FULL = ["macos", "terminal", "linux", "xp"];
+  const FULL = ["macos", "terminal", "linux", "xp", "blocos", "recados"];
   const EVENTOS = [
     ["inicio", "Abertura"], ["entrar", "Entrar"], ["sair", "Sair / fechar"],
     ["aviso", "Aviso"], ["erro", "Erro"], ["menu", "Abrir menu"], ["clique", "Trocar de página"],
@@ -138,6 +138,37 @@
       erro(c) { tom(c, { f: 220, d: 0.12, g: 0.12, tipo: "square", filtro: 1500 }); tom(c, { f: 220, t: 0.17, d: 0.12, g: 0.12, tipo: "square", filtro: 1500 }); return 0.35; },
       menu(c) { ruido(c, { d: 0.02, g: 0.15, freq: 2400, q: 2 }); return 0.05; },
       clique(c) { ruido(c, { d: 0.02, g: 0.12, freq: 3000, q: 2 }); return 0.05; },
+    },
+    // Blocos: piano calmo de mundo aberto, "toc" de bloco, quebra em ruído e "plim" de experiência
+    blocos: {
+      inicio(c) {
+        const out = eco(c, 0.36, 0.3);
+        // melodia própria, lenta, em mi menor com sétima
+        [[64, 0], [71, 0.55], [67, 1.1], [69, 1.65], [66, 2.2], [62, 2.75], [64, 3.3]].forEach(([n, t]) => { tom(c, { f: N(n), t, d: 1.6, g: 0.14, a: 0.008, tipo: "triangle", saida: out }); tom(c, { f: N(n + 12), t, d: 0.6, g: 0.03, a: 0.005, saida: out }); });
+        [[40, 0], [47, 1.1], [43, 2.2], [40, 3.3]].forEach(([n, t]) => tom(c, { f: N(n), t, d: 2, g: 0.09, a: 0.02, tipo: "triangle" }));
+        return 4.6;
+      },
+      entrar(c) { ruido(c, { d: 0.09, g: 0.32, freq: 380, q: 0.9 }); [[76, 0.12], [79, 0.2], [84, 0.28]].forEach(([n, t]) => tom(c, { f: N(n), t, d: 0.35, g: 0.08, tipo: "triangle" })); return 0.7; },
+      sair(c) { for (let i = 0; i < 4; i++) ruido(c, { t: i * 0.06, d: 0.07, g: 0.28 - i * 0.05, freq: 900 - i * 150, q: 0.8 }); tom(c, { f: 220, t: 0.05, d: 0.35, g: 0.08, glide: 0.5, tipo: "square", filtro: 900 }); return 0.5; },
+      aviso(c) { [[83, 0], [88, 0.07], [95, 0.14]].forEach(([n, t]) => tom(c, { f: N(n), t, d: 0.22, g: 0.07, a: 0.004 })); return 0.4; },
+      erro(c) { tom(c, { f: 330, d: 0.22, g: 0.16, glide: 0.45, tipo: "square", filtro: 1400 }); tom(c, { f: 165, t: 0.02, d: 0.25, g: 0.1, glide: 0.5, tipo: "square", filtro: 700 }); return 0.3; },
+      menu(c) { ruido(c, { d: 0.05, g: 0.3, freq: 520, q: 1.2 }); tom(c, { f: 140, d: 0.06, g: 0.12, tipo: "square", filtro: 600 }); return 0.1; },
+      clique(c) { ruido(c, { d: 0.03, g: 0.22, freq: 1700, q: 2.5 }); tom(c, { f: N(79), t: 0.005, d: 0.05, g: 0.05, tipo: "square", filtro: 2500 }); return 0.08; },
+    },
+    // Recados: bolhas, sininho de recado novo e um "plin-plon" anos 2000
+    recados: {
+      inicio(c) {
+        const out = eco(c, 0.18, 0.22);
+        [[72, 0], [76, 0.14], [79, 0.28], [84, 0.42], [88, 0.62]].forEach(([n, t]) => tom(c, { f: N(n), t, d: 0.7, g: 0.12, a: 0.004, glide: 1.01, saida: out }));
+        pad(c, [60, 64, 67, 71], 0, 2, 0.04, 2400);
+        return 2.2;
+      },
+      entrar(c) { tom(c, { f: 420, d: 0.12, g: 0.14, glide: 2.4 }); tom(c, { f: N(84), t: 0.1, d: 0.6, g: 0.1 }); tom(c, { f: N(91), t: 0.18, d: 0.6, g: 0.07 }); return 0.8; },
+      sair(c) { tom(c, { f: N(88), d: 0.4, g: 0.09 }); tom(c, { f: N(81), t: 0.12, d: 0.45, g: 0.09 }); tom(c, { f: 700, t: 0.2, d: 0.2, g: 0.1, glide: 0.35 }); return 0.7; },
+      aviso(c) { sino(c, N(91), 0, 0.8, 0.1); sino(c, N(86), 0.12, 0.9, 0.09); return 1; },
+      erro(c) { tom(c, { f: N(62), d: 0.18, g: 0.14, tipo: "triangle" }); tom(c, { f: N(58), t: 0.16, d: 0.3, g: 0.14, tipo: "triangle" }); return 0.5; },
+      menu(c) { tom(c, { f: 500, d: 0.08, g: 0.12, glide: 2.2 }); return 0.1; },
+      clique(c) { tom(c, { f: 900, d: 0.05, g: 0.08, glide: 1.6 }); return 0.07; },
     },
     gnome: {
       inicio(c) { [[60, 0], [64, 0.18], [67, 0.36], [72, 0.54], [69, 0.8], [76, 1.0]].forEach(([n, t]) => marimba(c, N(n), t)); tom(c, { f: N(36), t: 0, d: 1.8, g: 0.1, a: 0.02 }); return 1.8; },
@@ -285,7 +316,7 @@
     vol.addEventListener("input", () => { cfg.vol = +vol.value; salvar(); linha.querySelector("#fxSomVolV").textContent = `${cfg.vol}%`; if (mestre) mestre.gain.value = (cfg.vol / 100) * 0.9; });
     vol.addEventListener("change", () => tocar("aviso", true));
   }
-  const NOMES = { xp: "Windows XP", macos: "macOS", terminal: "Terminal", gnome: "Ubuntu · GNOME", hypr: "Arch · Hyprland" };
+  const NOMES = { blocos: "Blocos", recados: "Recados", xp: "Windows XP", macos: "macOS", terminal: "Terminal", gnome: "Ubuntu · GNOME", hypr: "Arch · Hyprland" };
   function desenharLista() {
     if (!lista) return;
     const k = chave();

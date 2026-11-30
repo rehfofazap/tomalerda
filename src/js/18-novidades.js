@@ -5,6 +5,26 @@
 
 const NOVIDADES = [
   {
+    v: "0.1.34", data: "2026-11-30",
+    novidades: [
+      ["Tema completo Blocos", "no estilo dos jogos de blocos: HUD com corações (caem quando dá erro), armadura (VPN ligada), comida (gasta enquanto limpa) e nível (itens feitos), barra verde de experiência = progresso, 9 espaços de atalho (teclas 1 a 9 ou a rodinha), painéis cinza de crafting, letreiro de pedra na abertura e um gatinho dormindo no registro. Dá pra trocar o logo e o fundo pelas suas imagens. Cores Grama, Caverna e Neve."],
+      ["Tema completo Recados", "no estilo das redes sociais dos anos 2000: barra azul com logo, abas e pesquisa, sua foto na esquerda, Bem-vindo com recados, comunidades, fãs e confiável/legal/sexy, recado do dia, mosaico de amigos e comunidades com as fotos de verdade e a entrada com o logo grande. Dá pra trocar o logo e o fundo pelas suas imagens. Cores Clássico, Rosa e Menta."],
+      ["Clonar servidor", "em Backup e exportar: copia cargos, categorias, canais, permissões e configurações de um servidor seu (ou onde você é admin) pra outro servidor seu. Emojis, nome e ícone vão se você quiser."],
+    ],
+    correcoes: [
+      ["Conta deslogando com a aba Calls", "a aba não abre mais uma conexão própria com a sua conta. Com o Modo ausente ligado, usa a conexão dele e mostra ao vivo; desligado, só busca quando você clica em ↻ (no máximo a cada 3 minutos)."],
+      ["Barra do topo cortada", "abrir um atalho rolava a janela inteira e escondia a barra. Agora só a área do conteúdo rola."],
+      ["Emojis de servidor bugados", "nas Estatísticas os emojis de servidor agora carregam em melhor qualidade, tentam outro formato se o primeiro falhar e, se o emoji foi apagado, aparece um quadradinho no lugar do texto quebrado."],
+      ["Temas de personagens sumidos", "o filtro Personagens da galeria voltou a mostrar os 9 temas."],
+    ],
+    melhorias: [
+      ["Busca no app", "botão Buscar na barra do topo (ou Ctrl+K): ache qualquer página, cartão, opção ou tema e vá direto."],
+      ["Calls com mais respiro", "botões e opções menos grudados."],
+      ["Proteção na clonagem", "o destino precisa ser seu e você digita o nome dele pra confirmar, porque o que tem lá pode ser apagado."],
+      ["Acesso rápido", "atalho pro Clonar servidor na tela inicial."],
+    ],
+  },
+  {
     v: "0.1.33", data: "2026-11-30",
     novidades: [
       ["Janela de novidades", "depois de cada atualização o app mostra o que mudou, como esta aqui. Dá pra abrir de novo clicando na versão na barra lateral."],

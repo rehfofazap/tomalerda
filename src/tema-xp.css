@@ -770,3 +770,5 @@
 [data-theme="xp"] .lkOk { background: linear-gradient(180deg, #fff, #ece9d8); border: 1px solid #003c74; border-radius: 3px; color: #000; }
 [data-theme="xp"] .lkHero { background: linear-gradient(135deg, #0a5ce8, #3a7ed6); border-color: #003c74; border-radius: 6px; }
 [data-theme="xp"] .pfAvatar { background: linear-gradient(180deg, #3d95ff, #0054e3); color: #fff; } [data-theme="xp"] .pfNomeLinha b { color: #000; }
+[data-theme="xp"] .clnCampo select, [data-theme="xp"] .clnConfirma input { background: #fff; color: #000; border: 1px solid #7f9db9; border-radius: 0; color-scheme: light; } [data-theme="xp"] .clnAviso { color: #7a4b00; background: #fff8dc; border-color: #e0b84a; } [data-theme="xp"] .clnAviso b { color: #5a3500; }
+[data-theme="xp"] .bsCaixa { background: #ece9d8; color: #000; border: 1px solid #0054e3; border-radius: 6px; } [data-theme="xp"] .bsItem.on { background: #316ac5; color: #fff; } [data-theme="xp"] .bsItem.on small { color: #dfe8f7; } [data-theme="xp"] .bsCampo input { color: #000; }

@@ -1,0 +1,270 @@
+/* =====================================================================
+   tema completo: Blocos (mundo de blocos em pixel)
+   Fundo de terra/pedra/neve em pixel (texturas geradas no temas-extras.js),
+   botões de pedra com borda chanfrada, painéis escuros de inventário,
+   barra de atalhos com 9 espaços e barra de experiência = progresso.
+   ===================================================================== */
+[data-theme="blocos"] {
+  --bxA: #6aab44; --bxA2: #9ee06e; --bxFundo: var(--bx-terra); --bxEscuro: rgba(0, 0, 0, .58);
+  --a: var(--bxA); --a2: var(--bxA2); --on-a: #10210a;
+  --grad: linear-gradient(180deg, var(--bxA2), var(--bxA));
+  --logo: linear-gradient(180deg, #fff, #fff);
+  --bg: #2b2118; --b1: transparent; --b2: transparent; --b3: transparent;
+  --glow: rgba(255, 255, 255, .5); --soft: rgba(255, 255, 255, .08); --soft-2: rgba(255, 255, 255, .14);
+  --glass: rgba(0, 0, 0, .35); --glass-2: rgba(255, 255, 255, .08);
+  --field: #000; --line: #000; --line-2: #5a5a5a;
+  --text: #fff; --muted: #e0e0e0; --dim: #a8a8a8;
+  --red: #ff5555; --green: #55ff55; --amber: #ffff55;
+  --r: 0px; --tb: 36px; --er: #ff5555;
+  --px: "Lucida Console", "Consolas", "Courier New", monospace;
+  font-family: var(--px);
+  font-size: 13px;
+  letter-spacing: .2px;
+  -webkit-font-smoothing: none;
+}
+[data-theme="blocos"][data-cor="1"] { --bxA: #3fc9c0; --bxA2: #7ff0e8; --bxFundo: var(--bx-escura); --bg: #1d1d21; --on-a: #062421; }
+[data-theme="blocos"][data-cor="2"] { --bxA: #7cc4f5; --bxA2: #bfe6ff; --bxFundo: var(--bx-neve); --bxEscuro: rgba(10, 24, 40, .55); --bg: #1b2633; --on-a: #0b2133; }
+[data-theme="blocos"] body { --win-r: 4px; }
+[data-theme="blocos"] body::before { background: var(--bxFundo) 0 0 / 64px 64px; image-rendering: pixelated; filter: brightness(.42); }
+[data-theme="blocos"][data-cor="2"] body::before { filter: brightness(.62) saturate(.8); }
+[data-theme="blocos"] .bgfx, [data-theme="blocos"] .blob { display: none; }
+[data-theme="blocos"] *, [data-theme="blocos"] button, [data-theme="blocos"] input, [data-theme="blocos"] textarea, [data-theme="blocos"] select { font-family: var(--px); }
+[data-theme="blocos"] ::selection { background: #3f3fff; color: #fff; }
+[data-theme="blocos"] img { image-rendering: auto; }
+/* texto com sombra dura de 2px, como letra de jogo */
+[data-theme="blocos"] :is(h1, h2, h3, b, .logo, .navItem, .primary, .ghost, .secondary, .danger, .section, .gateEnter, .bxTopo, .bxSlot em, .bxDica) { text-shadow: 2px 2px 0 rgba(0, 0, 0, .55); }
+
+/* ---------- barra do topo ---------- */
+[data-theme="blocos"] .titlebar { height: var(--tb); padding: 0 0 0 10px; background: rgba(0, 0, 0, .55); border-bottom: 2px solid #000; box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .08); border-radius: var(--win-r) var(--win-r) 0 0; }
+.bxTopo { align-items: center; gap: 10px; height: 100%; flex: 1; min-width: 0; position: relative; z-index: 1; color: #fff; font: 700 14px/1 var(--px, monospace); }
+.bxTopo .bxPag { color: #aaa; font-weight: 400; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* cubinho de grama em 3D (só CSS) */
+.bxCubo { position: relative; width: 20px; height: 20px; flex: none; transform: translateY(1px); }
+.bxCubo i { position: absolute; display: block; image-rendering: pixelated; }
+.bxCubo i:nth-child(1) { width: 14px; height: 7px; left: 3px; top: 0; background: #79bb52; transform: skewX(-45deg) translateX(3px); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
+.bxCubo i:nth-child(2) { width: 10px; height: 13px; left: 0; top: 7px; background: var(--bx-grama) 0 0 / 10px 13px; filter: brightness(.85); }
+.bxCubo i:nth-child(3) { width: 10px; height: 13px; left: 10px; top: 7px; background: var(--bx-grama) 0 0 / 10px 13px; filter: brightness(.6); }
+[data-theme="blocos"] .lights { margin-left: auto; gap: 0; align-self: stretch; }
+[data-theme="blocos"] .light { width: 42px; height: 100%; border-radius: 0; background: none !important; box-shadow: none !important; transform: none !important; filter: none !important; color: #ddd; border: 0; }
+[data-theme="blocos"] .light svg { width: 12px; height: 12px; opacity: 1 !important; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; }
+[data-theme="blocos"] .light.green { order: 1; } [data-theme="blocos"] .light.blue { order: 2; } [data-theme="blocos"] .light.red { order: 3; }
+[data-theme="blocos"] .light:hover { background: rgba(255, 255, 255, .12) !important; color: #fff; }
+[data-theme="blocos"] .light.red:hover { background: #a82424 !important; }
+
+/* ---------- moldura ---------- */
+[data-theme="blocos"] .app { padding: var(--tb) 10px 74px; gap: 10px; }
+[data-theme="blocos"] :is(.sidebar, .main, .card, .option, .row, .house, .theme, .style, .tuto, .tutoSteps li, .miniStats div, .steps li, .activity) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+/* painel escuro com borda preta e chanfro (luz em cima, sombra embaixo) */
+[data-theme="blocos"] :is(.sidebar, .main, .activity) {
+  border-radius: 0; background: var(--bxEscuro); border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .12), inset -2px -2px 0 rgba(0, 0, 0, .45) !important;
+}
+[data-theme="blocos"] .sidebar { padding: 12px 8px 8px; }
+[data-theme="blocos"] .sideToggle { border-radius: 0; border: 2px solid #000; background: #6f6f6f; color: #fff; box-shadow: inset 2px 2px 0 #a8a8a8, inset -2px -2px 0 #3f3f3f; }
+[data-theme="blocos"] .brand { border-bottom: 2px solid rgba(0, 0, 0, .6); }
+[data-theme="blocos"] .brandPic { border-radius: 0; image-rendering: pixelated; box-shadow: 0 0 0 2px #000; }
+[data-theme="blocos"] .logo { font: 700 22px/1.1 var(--px); background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; filter: none; animation: none; padding: 0; text-shadow: 3px 3px 0 #3f3f3f; }
+[data-theme="blocos"] .by { color: #aaa; }
+[data-theme="blocos"] .ver { border-radius: 0; background: #000; border: 1px solid #555; color: var(--amber); }
+[data-theme="blocos"] .navTitle, [data-theme="blocos"] button.navTitle { font: 700 11px/1.4 var(--px); letter-spacing: 1px; color: var(--amber); }
+[data-theme="blocos"] .navItem { border-radius: 0; color: #e8e8e8; border: 2px solid transparent; }
+[data-theme="blocos"] .navItem:hover { background: rgba(255, 255, 255, .1); color: #ffffa0; }
+[data-theme="blocos"] .navItem.active { background: rgba(0, 0, 0, .55); color: #fff; border-color: #fff; box-shadow: inset 0 0 0 2px #000 !important; }
+[data-theme="blocos"] .navItem.active svg { color: var(--a2); }
+[data-theme="blocos"] :is(.me, .swapBtn) { border-radius: 0; border: 2px solid #000; background: rgba(0, 0, 0, .4); }
+[data-theme="blocos"] .avatar { border-radius: 0; box-shadow: 0 0 0 2px #000; }
+[data-theme="blocos"] .navTip { border-radius: 0; background: #100010; border: 2px solid #2c0863; color: #fff; }
+
+[data-theme="blocos"] .topbar { border-bottom: 2px solid rgba(0, 0, 0, .55); padding-bottom: 12px; }
+[data-theme="blocos"] .pageIcon { border-radius: 0; background: var(--bx-tabua) 0 0 / 32px 32px; image-rendering: pixelated; box-shadow: inset 0 0 0 2px #000, inset 3px 3px 0 rgba(255, 255, 255, .2); color: #fff; }
+[data-theme="blocos"] .pageIcon svg { filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .6)); }
+[data-theme="blocos"] .topbar h1 { font: 700 19px/1.2 var(--px); color: #fff; }
+[data-theme="blocos"] .topbar p { color: #b8b8b8; }
+
+/* ---------- conteúdo: cartões = slots de inventário ---------- */
+[data-theme="blocos"] .main :is(.card, .option, .row, .house, .theme, .style, .tuto, .tutoSteps li),
+[data-theme="blocos"] .main :is(.miniStats div, .steps li) {
+  border-radius: 0; background: rgba(0, 0, 0, .42); border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .1), inset -2px -2px 0 rgba(0, 0, 0, .35) !important;
+}
+[data-theme="blocos"] .main :is(.option, .row, .house, .theme, .style):hover { background: rgba(255, 255, 255, .08); border-color: #fff; }
+[data-theme="blocos"] .section { font: 700 12px/1.4 var(--px); letter-spacing: 1px; color: var(--amber); }
+[data-theme="blocos"] .welcome h2 { font: 700 22px/1.3 var(--px); }
+[data-theme="blocos"] .welcome h2 span { background: none; color: var(--a2); -webkit-background-clip: border-box; background-clip: border-box; }
+[data-theme="blocos"] :is(.cardHead, .heroHead, .row, .switchRow, .option) small { color: #b0b0b0; }
+[data-theme="blocos"] .rIco, [data-theme="blocos"] .tutoN { border-radius: 0; background: #8b8b8b; color: #fff; box-shadow: inset 2px 2px 0 #c6c6c6, inset -2px -2px 0 #555 !important; border: 2px solid #000; }
+[data-theme="blocos"] .rIco svg { color: #fff; filter: drop-shadow(1px 1px 0 #333); }
+[data-theme="blocos"] :is(.hqCard, .hnCard, .pfHero, .lkAtual, .exTile, .bsCaixa) { border-radius: 0 !important; }
+[data-theme="blocos"] .hqChip { border-radius: 0; border: 2px solid #000; background: rgba(0, 0, 0, .35); }
+[data-theme="blocos"] .hqChip:hover { border-color: #fff; }
+[data-theme="blocos"] .bigDot, [data-theme="blocos"] .clnIco { border-radius: 0; }
+
+/* ---------- botões de pedra ---------- */
+[data-theme="blocos"] :is(.primary, .ghost, .secondary, .danger, .gateEnter, .lkExplorar) {
+  border-radius: 0; filter: none; transform: none; font: 700 13px/1.2 var(--px); letter-spacing: .3px; color: #fff;
+  background: var(--bx-pedra) 0 0 / 48px 48px; image-rendering: pixelated; border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .45), inset -2px -3px 0 rgba(0, 0, 0, .45) !important;
+}
+[data-theme="blocos"] :is(.primary, .ghost, .secondary, .danger, .gateEnter, .lkExplorar):hover:not(:disabled) {
+  color: #ffffa0; filter: none; transform: none; background-color: #8c8cb4; background-blend-mode: multiply; border-color: #fff;
+}
+[data-theme="blocos"] :is(.primary, .ghost, .secondary, .danger, .gateEnter):active:not(:disabled) { box-shadow: inset -2px -2px 0 rgba(255, 255, 255, .35), inset 2px 3px 0 rgba(0, 0, 0, .45) !important; }
+[data-theme="blocos"] :is(.primary, .ghost, .secondary, .danger, .gateEnter):disabled { background: #2c2c2c; color: #8a8a8a; box-shadow: none !important; text-shadow: none; }
+[data-theme="blocos"] .primary { background-color: var(--a); background-blend-mode: multiply; }
+[data-theme="blocos"] :is(.primary.confirm, .primary.off, .danger) { background-color: #d24040; background-blend-mode: multiply; }
+[data-theme="blocos"] .link { color: var(--a2); }
+[data-theme="blocos"] .link:hover { color: #ffffa0; }
+
+[data-theme="blocos"] :is(input[type=text], input:not([type]), input[type=password], input[type=number], input[type=date], textarea, select) {
+  border-radius: 0; background: #000; border: 2px solid #a0a0a0; color: #fff; caret-color: #fff; font-size: 13px;
+}
+[data-theme="blocos"] :is(input[type=text], input:not([type]), input[type=password], input[type=number], input[type=date], textarea, select):focus { border-color: #fff; box-shadow: none; outline: none; }
+[data-theme="blocos"] input::placeholder, [data-theme="blocos"] textarea::placeholder { color: #707070; }
+[data-theme="blocos"] input[type=range] { accent-color: var(--a); }
+[data-theme="blocos"] input[type=checkbox] { accent-color: var(--a); }
+
+/* interruptor = alavanca em pixel */
+[data-theme="blocos"] .toggle span { border-radius: 0; background: #3a3a3a; border: 2px solid #000; box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .5); }
+[data-theme="blocos"] .toggle span::after { border-radius: 0; background: #c6c6c6; box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #555; }
+[data-theme="blocos"] .toggle input:checked + span { background: var(--a); }
+[data-theme="blocos"] .box { border-radius: 0; border: 2px solid #000; background: #8b8b8b; box-shadow: inset 2px 2px 0 #373737; }
+[data-theme="blocos"] .gateCheck span { border-radius: 0; }
+[data-theme="blocos"] :is(.segmented, .vSeg) { border-radius: 0; background: #000; border: 2px solid #555; }
+[data-theme="blocos"] :is(.segmented, .vSeg) button { border-radius: 0; }
+[data-theme="blocos"] :is(.segmented, .vSeg) button.on { background: #6f6f6f; color: #fff; box-shadow: inset 2px 2px 0 #a8a8a8, inset -2px -2px 0 #3f3f3f; }
+[data-theme="blocos"] .chip span { border-radius: 0; }
+[data-theme="blocos"] ::-webkit-scrollbar { width: 12px; }
+[data-theme="blocos"] ::-webkit-scrollbar-thumb { background: #8b8b8b; border-radius: 0; border: 2px solid #000; box-shadow: inset 2px 2px 0 #c6c6c6, inset -2px -2px 0 #555; }
+[data-theme="blocos"] .userMenu, [data-theme="blocos"] .fxDrop { border-radius: 0; background: #100010; border: 2px solid #2c0863; box-shadow: 0 0 0 2px #000; }
+
+/* painel Atividade */
+[data-theme="blocos"] .activity::after { display: none; }
+[data-theme="blocos"] .activity .st, [data-theme="blocos"] .activity .now, [data-theme="blocos"] #log { border-radius: 0; background: rgba(0, 0, 0, .45); border: 2px solid #000; }
+[data-theme="blocos"] .activity .st::after { display: none; }
+[data-theme="blocos"] #log li { border-radius: 0; }
+[data-theme="blocos"] .bar { border-radius: 0; height: 10px; background: #000; border: 1px solid #333; }
+[data-theme="blocos"] .bar div { border-radius: 0; background: repeating-linear-gradient(90deg, #80ff20 0 6px, #5ecb14 6px 8px); box-shadow: none; }
+[data-theme="blocos"] .bar div::after { display: none; }
+[data-theme="blocos"] .status { border-radius: 0; }
+
+/* aviso = conquista (caixa escura no canto) */
+[data-theme="blocos"] .toast { border-radius: 0; background: #212121; color: #fff; border: 2px solid #000; box-shadow: inset 2px 2px 0 #555, inset -2px -2px 0 #111; bottom: 86px; font: 700 12.5px/1.4 var(--px); }
+[data-theme="blocos"] .toast::before { content: "Feito! "; color: var(--amber); }
+
+/* ---------- barra de atalhos (9 espaços) + experiência ---------- */
+.bxHot { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 30; flex-direction: column; align-items: center; gap: 3px; }
+.bxSlots { display: flex; padding: 3px; background: rgba(0, 0, 0, .6); border: 2px solid #000; box-shadow: inset 0 0 0 2px #5a5a5a; }
+.bxSlot { position: relative; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 2px solid transparent; background: rgba(139, 139, 139, .25); color: #fff; cursor: pointer;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .35), inset -2px -2px 0 rgba(255, 255, 255, .08); }
+.bxSlot svg { width: 20px; height: 20px; filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .6)); }
+.bxSlot em { position: absolute; right: 3px; bottom: 1px; font: 700 10px/1 var(--px, monospace); font-style: normal; color: #fff; }
+.bxSlot:hover { background: rgba(255, 255, 255, .15); }
+.bxSlot.on { border-color: #fff; outline: 2px solid #000; z-index: 1; background: rgba(255, 255, 255, .12); }
+.bxSlot.on svg { color: var(--a2); }
+.bxXp { position: relative; width: 100%; height: 7px; background: #000; border: 1px solid #000; opacity: .55; transition: opacity .2s; }
+.bxXp.on { opacity: 1; }
+.bxXp i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: repeating-linear-gradient(90deg, #80ff20 0 9px, #5ecb14 9px 10px); transition: width .3s; }
+.bxXp b { position: absolute; left: 50%; top: -15px; transform: translateX(-50%); font: 700 13px/1 var(--px, monospace); color: #80ff20; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+.bxDica { height: 16px; font: 700 13px/16px var(--px, monospace); color: #fff; opacity: 0; transition: opacity .4s; white-space: nowrap; }
+.bxDica.on { opacity: 1; transition: none; }
+[data-theme="blocos"] body.locked .bxHot { display: none; }
+[data-theme="blocos"] .activity { margin-bottom: 0; }
+
+/* ---------- entrada ---------- */
+[data-theme="blocos"] .gate { background: none; }
+[data-theme="blocos"] .gate::before { content: ""; position: absolute; inset: 0; background: var(--bxFundo) 0 0 / 64px 64px; image-rendering: pixelated; filter: brightness(.4); z-index: -1; }
+[data-theme="blocos"] .gateBox { border-radius: 0; background: rgba(0, 0, 0, .6); border: 2px solid #000; box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .12), inset -2px -2px 0 rgba(0, 0, 0, .45); backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-theme="blocos"] .gateHead { position: relative; }
+[data-theme="blocos"] .gatePic { border-radius: 0; box-shadow: 0 0 0 2px #000; }
+[data-theme="blocos"] .gateLogo { font: 700 30px/1.1 var(--px); color: #fff; background: none; -webkit-background-clip: border-box; background-clip: border-box; filter: none; animation: none; text-shadow: 3px 3px 0 #3f3f3f; clip-path: none; }
+[data-theme="blocos"] .gateField { border-radius: 0; background: #000; border: 2px solid #a0a0a0; box-shadow: none !important; }
+[data-theme="blocos"] .gateField:focus-within { border-color: #fff; }
+[data-theme="blocos"] .gateAcc { border-radius: 0; border: 2px solid #000; background: rgba(0, 0, 0, .35); }
+[data-theme="blocos"] .gateAcc:hover { border-color: #fff; }
+[data-theme="blocos"] .gateVer { border-radius: 0; }
+.bxFrase { color: #ffff55; font: 700 15px/1 var(--px, monospace); text-shadow: 2px 2px 0 #3f3f00; white-space: nowrap; transform: rotate(-16deg); animation: bxPulsa .9s ease-in-out infinite alternate; pointer-events: none; }
+.bxFraseGate { position: absolute; right: -40px; top: 6px; }
+@keyframes bxPulsa { to { scale: 1.12; } }
+.still .bxFrase { animation: none; }
+
+/* ---------- abertura: gerando o mundo ---------- */
+[data-theme="blocos"] .splash { background: #1a120c; }
+.boot-blocos { gap: 18px; }
+.boot-blocos::before { content: ""; position: absolute; inset: 0; background: var(--bx-terra) 0 0 / 64px 64px; image-rendering: pixelated; filter: brightness(.35); }
+[data-cor="1"] .boot-blocos::before { background-image: var(--bx-escura); filter: brightness(.6); }
+[data-cor="2"] .boot-blocos::before { background-image: var(--bx-neve); filter: brightness(.55); }
+.boot-blocos > * { position: relative; }
+.bxTitulo { position: relative; font: 700 56px/1 var(--px, monospace); color: #fff; letter-spacing: 2px; text-shadow: 4px 4px 0 #3f3f3f; }
+.boot-blocos .bxFrase { position: absolute; right: -70px; bottom: -14px; font-size: 16px; }
+.bxEtapa { margin-top: 24px; font: 700 14px/1 var(--px, monospace); color: #fff; text-shadow: 2px 2px 0 #3f3f3f; }
+.bxBarra { width: min(360px, 70vw); height: 12px; background: #000; border: 2px solid #8b8b8b; }
+.bxBarra i { display: block; height: 100%; width: 0; background: #80ff20; transition: width .2s steps(8); }
+[data-theme="blocos"] .content { overflow-x: hidden; }
+[data-theme="blocos"] :is(.hqGrupo, .hnCard, .hqChip i, .pfStats > *, .lkCartao, .lkJanela, .bsCaixa, .nvJanela) { border-radius: 0 !important; }
+.bxFraseGate { right: -70px; top: -18px; }
+.bxDica { margin-bottom: 14px; }
+/* imagens da pessoa */
+.tmFundoProprio[data-theme="blocos"] body::before, .tmFundoProprio[data-theme="blocos"] .gate::before, .tmFundoProprio .boot-blocos::before { background: var(--tmFundo) center / cover no-repeat; image-rendering: auto; }
+.tmLogoProprio[data-theme="blocos"] .bxTitulo, .tmLogoProprio[data-theme="blocos"] .gateLogo { color: transparent !important; text-shadow: none !important; background: var(--tmLogo) center / contain no-repeat !important; min-width: 260px; }
+.tmLogoProprio[data-theme="blocos"] .bxTitulo { min-width: 480px; height: 110px; }
+.tmLogoProprio[data-theme="blocos"] .gateLogo { height: 60px; }
+
+/* =================== v2: HUD, crafting, gato e letreiro =================== */
+/* HUD em cima da barra de atalhos */
+.bxHud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; width: 100%; gap: 6px; margin-bottom: 2px; }
+.bxHudE { display: flex; flex-direction: column; gap: 1px; }
+.bxHudD { display: flex; justify-content: flex-end; }
+.bxLinha { display: flex; gap: 1px; }
+.bxLinha i { width: 18px; height: 16px; background: center / contain no-repeat; image-rendering: pixelated; }
+.bxLinha[data-l="fome"] i { height: 18px; transform: scaleX(-1); }
+.bxNivel { font: 700 17px/1 var(--px, monospace); color: #80ff20; text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000; padding-bottom: 2px; min-width: 18px; text-align: center; }
+.bxXp { height: 9px; border: 2px solid #000; background: #1b2b12; opacity: 1; }
+.bxXp i { background: repeating-linear-gradient(90deg, #8ff03a 0 30px, #5ec41c 30px 33px); }
+.bxXp b { display: none; }
+/* espaços: fundo oliva e borda cinza, o escolhido com moldura clara maior */
+.bxSlots { gap: 0; padding: 0; background: #545454; border: 2px solid #000; box-shadow: none; }
+.bxSlot { width: 48px; height: 48px; border: 0; background: #6b6b3e; box-shadow: inset 0 0 0 3px #8b8b8b, inset 0 0 0 5px #3b3b2a; color: #f4f4f4; }
+.bxSlot:hover { background: #7a7a4a; }
+.bxSlot.on { outline: 0; border: 0; background: #77774a; box-shadow: inset 0 0 0 4px #e8eee4, inset 0 0 0 6px #565656; transform: scale(1.12); z-index: 2; }
+.bxSlot em { right: 4px; bottom: 3px; font-size: 13px; text-shadow: 2px 2px 0 #3f3f3f; }
+[data-theme="blocos"] .app { padding-bottom: 116px; }
+
+/* cartões = painel cinza claro de crafting, opções = espaços afundados */
+[data-theme="blocos"] .main .content :is(.card, .tuto) {
+  --text: #3f3f3f; --muted: #3f3f3f; --dim: #5b5b5b;
+  background: #c6c6c6 !important; color: #3f3f3f; border: 2px solid #000;
+  box-shadow: inset 3px 3px 0 #fff, inset -3px -3px 0 #555 !important;
+}
+[data-theme="blocos"] .main :is(.card, .tuto) :is(h2, h3, b, .cardHead b, .clnTopo b) { color: #3f3f3f; text-shadow: none; }
+[data-theme="blocos"] .main :is(.card, .tuto) :is(small, .hint, p) { color: #555; text-shadow: none; }
+[data-theme="blocos"] .main :is(.card, .tuto) :is(.option, .row, .house, .tutoSteps li, .miniStats div, .steps li, .switchRow, .hqGrupo, .exTile) {
+  --text: #fff; --muted: #eee; --dim: #d0d0d0;
+  background: #8b8b8b !important; border: 0 !important; color: #fff;
+  box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff !important;
+}
+[data-theme="blocos"] .main :is(.card, .tuto) :is(.option, .row, .house, .tutoSteps li, .miniStats div, .steps li, .switchRow, .hqGrupo, .exTile) :is(b, h3) { color: #fff; text-shadow: 2px 2px 0 #3f3f3f; }
+[data-theme="blocos"] .main :is(.card, .tuto) :is(.option, .row, .house, .tutoSteps li, .miniStats div, .steps li, .switchRow, .hqGrupo, .exTile) :is(small, p) { color: #ececec; text-shadow: 1px 1px 0 #3f3f3f; }
+[data-theme="blocos"] .main :is(.card, .tuto) :is(.option, .row, .house):hover { background: #9d9dbf !important; }
+[data-theme="blocos"] .main :is(.card, .tuto) .hqChip { background: #6b6b6b; color: #fff; border: 2px solid #000; }
+[data-theme="blocos"] .main :is(.card, .tuto) .link { color: #2a2ac0; text-shadow: none; }
+[data-theme="blocos"] .main .card :is(input[type=text], input:not([type]), input[type=password], input[type=number], input[type=date], textarea, select) { background: #000; border-color: #a0a0a0; color: #fff; }
+/* os cartões com fundo próprio (Início, perfil, galeria) seguem escuros */
+[data-theme="blocos"] .main :is(.hqCard, .hnCard, .pfHero, .lkAtual) { --text: #3f3f3f; }
+
+/* gato dormindo no registro vazio */
+[data-theme="blocos"] #log:empty::before { content: ""; width: 120px; height: 45px; background: var(--bxs-gato) center / contain no-repeat; image-rendering: pixelated; box-shadow: none; -webkit-mask: none; mask: none; border-radius: 0; animation: bxRonca 2.4s ease-in-out infinite; }
+[data-theme="blocos"] #log:empty::after { content: "zZz  o gato tá dormindo\A Nada rodando por enquanto."; white-space: pre-line; color: #bbb; text-shadow: 2px 2px 0 #000; }
+@keyframes bxRonca { 50% { transform: scaleY(.94) translateY(2px); } }
+.still [data-theme="blocos"] #log:empty::before { animation: none; }
+
+/* letreiro em pedra 3D (abertura e entrada) */
+.bxLetreiro, [data-theme="blocos"] .gateLogo {
+  font: 900 64px/1 "Arial Black", "Segoe UI Black", Impact, sans-serif !important; text-transform: uppercase; letter-spacing: 3px;
+  background: linear-gradient(180deg, #f2f2f2 0%, #cfcfcf 45%, #9c9c9c 55%, #c4c4c4 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important;
+  text-shadow: none !important; filter: drop-shadow(0 2px 0 #3a3a3a) drop-shadow(0 2px 0 #2a2a2a) drop-shadow(0 2px 0 #1a1a1a) drop-shadow(3px 3px 4px rgba(0, 0, 0, .6));
+}
+[data-theme="blocos"] .gateLogo { font-size: 34px !important; }
+.bxTitulo { text-shadow: none; }
+.boot-blocos::before { background: var(--bx-grama) 0 0 / 96px 96px, var(--bx-terra) 0 0 / 64px 64px; background-repeat: repeat-x, repeat; background-position: 0 0, 0 96px; filter: brightness(.55); }
+.tmLogoProprio[data-theme="blocos"] .bxLetreiro { color: transparent !important; background: var(--tmLogo) center / contain no-repeat !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; filter: none; display: inline-block; min-width: 480px; min-height: 110px; }
+.tmLogoProprio[data-theme="blocos"] .bxTitulo { background: none !important; min-width: 0; height: auto; }

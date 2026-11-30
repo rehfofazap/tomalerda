@@ -21,75 +21,59 @@
   const status = (t, ruim = false) => { $("clStatus").textContent = t; $("clStatus").classList.toggle("err", ruim); };
   const msg = (t, ruim = false) => { $("clMsg").textContent = t; $("clMsg").classList.toggle("err", ruim); };
 
-  // ---------------------------------------------------------------- gateway
-  // Cuidado com o login no gateway: o Discord troca o token (desloga a conta em
-  // todo lugar) se a mesma conta fizer login demais. Por isso: retoma a sessão
-  // (op 6) em vez de logar de novo, tenta no máximo 3 vezes com espera crescente,
-  // para de vez nos códigos de erro fatais e tem um teto de logins por dia.
-  const FATAL = [4004, 4010, 4011, 4012, 4013, 4014];
-  const TETO_DIA = 25;
-  let tentativas = 0, sessao = null, tokenSessao = null, fecharTimer = null, voltaTimer = null;
-  function loginsHoje(somar) {
-    let r = { dia: "", n: 0 };
-    try { r = JSON.parse(localStorage.getItem("gwLogins") || "{}"); } catch {}
-    const hoje = new Date().toDateString();
-    if (r.dia !== hoje) r = { dia: hoje, n: 0 };
-    if (somar) { r.n++; try { localStorage.setItem("gwLogins", JSON.stringify(r)); } catch {} }
-    return r.n;
-  }
+  // ---------------------------------------------------------------- de onde vem a lista
+  // A aba Calls NÃO mantém conexão própria com o Discord: duas sessões do app na mesma
+  // conta fazem o Discord desconfiar e trocar o token (desloga tudo). Então:
+  // - Modo ausente ligado: usa a conexão dele (12-modo-ausente.js manda os eventos em "tm-gw");
+  // - desligado: só quando a pessoa clica em ↻, uma foto rápida (entra, lê, sai), no máximo
+  //   uma a cada 3 minutos e contando no mesmo teto diário do Modo ausente.
+  const INTERVALO_FOTO = 3 * 60 * 1000;
+  const modoAusenteAoVivo = () => typeof idle !== "undefined" && idle.on && !!idle.me;
+  window.addEventListener("tm-gw", (e) => { if (e.detail) evento(e.detail.t, e.detail.d, true); });
+
   function conectar(manual = false) {
-    clearTimeout(voltaTimer); clearTimeout(fecharTimer);
-    if (cl.ws) { if (!manual) return; desconectar(); }
     if (!state.token) { status("Conecte a conta primeiro.", true); render(); return; }
     if (isBot()) { status("Use a sua conta (não bot) pra ver as calls.", true); return; }
+    if (modoAusenteAoVivo()) {
+      if (idle.ready && (!cl.me || manual)) evento("READY", idle.ready, true);
+      status(`Ao vivo pelo Modo ausente · ${cl.guilds.size} servidores`);
+      return;
+    }
+    if (!manual) {
+      status(cl.guilds.size ? "Lista parada. Clique em ↻ pra atualizar, ou ligue o Modo ausente pra ver ao vivo." : "Clique em ↻ pra carregar quem está em call.");
+      render();
+      return;
+    }
+    if (cl.ws) return;
+    let ultima = 0; try { ultima = +localStorage.getItem("clFoto") || 0; } catch {}
+    const falta = INTERVALO_FOTO - (Date.now() - ultima);
+    if (falta > 0) { status(`Pra proteger sua conta, dá pra atualizar de novo em ${Math.ceil(falta / 1000)}s. Ao vivo: ligue o Modo ausente.`, true); return; }
+    if (typeof gwLogins === "function" && gwLogins() >= GW_TETO) { status("Muitas conexões hoje: pra proteger sua conta, a lista volta amanhã.", true); return; }
+    try { localStorage.setItem("clFoto", String(Date.now())); } catch {}
+    if (typeof gwLogins === "function") gwLogins(true);
+    status("Carregando…");
     const token = state.token.trim().replace(/^"|"$/g, "");
-    if (tokenSessao !== token) { sessao = null; cl.seq = null; }
-    const retomar = !!sessao;
-    if (!retomar && loginsHoje() >= TETO_DIA) { status("Muitas conexões hoje: pra proteger sua conta, a lista volta amanhã.", true); return; }
-    if (manual) tentativas = 0;
-    status(retomar ? "Retomando…" : "Conectando…");
-    const ws = new WebSocket(sessao?.url ? `${sessao.url}/?v=10&encoding=json` : "wss://gateway.discord.gg/?v=10&encoding=json");
+    const ws = new WebSocket("wss://gateway.discord.gg/?v=10&encoding=json");
     cl.ws = ws;
+    const sair = () => { if (cl.ws === ws) cl.ws = null; try { ws.close(1000); } catch {} };
+    const limite = setTimeout(() => { sair(); if (!cl.guilds.size) status("O Discord demorou pra responder. Tente de novo daqui a pouco.", true); }, 20000);
     ws.onmessage = (e) => {
-      if (ws !== cl.ws) return;
       let p; try { p = JSON.parse(e.data); } catch { return; }
-      if (p.s != null) cl.seq = p.s;
-      if (p.op === 10) {
-        const every = p.d.heartbeat_interval;
-        cl.ackd = true;
-        clearInterval(cl.hb);
-        cl.hb = setInterval(() => { if (!cl.ackd) { ws.close(4000); return; } cl.ackd = false; ws.send(JSON.stringify({ op: 1, d: cl.seq })); }, every);
-        if (retomar) ws.send(JSON.stringify({ op: 6, d: { token, session_id: sessao.id, seq: cl.seq } }));
-        else { loginsHoje(true); tokenSessao = token; ws.send(JSON.stringify({ op: 2, d: { token, properties: { os: "Windows", browser: "Chrome", device: "" }, compress: false } })); }
-      } else if (p.op === 11) cl.ackd = true;
-      else if (p.op === 1) ws.send(JSON.stringify({ op: 1, d: cl.seq }));
-      else if (p.op === 9) { sessao = null; cl.seq = null; ws.close(4900); } // sessão inválida: o próximo é login novo, com espera
-      else if (p.op === 0) {
-        if (p.t === "READY") { sessao = { id: p.d.session_id, url: p.d.resume_gateway_url }; tentativas = 0; }
-        if (p.t === "RESUMED") { tentativas = 0; status(`Ao vivo · ${cl.guilds.size} servidores`); }
-        evento(p.t, p.d);
+      if (p.op === 10) ws.send(JSON.stringify({ op: 2, d: { token, properties: { os: "Windows", browser: "Chrome", device: "" }, compress: false } }));
+      else if (p.op === 9) { clearTimeout(limite); sair(); status("O Discord recusou agora. Tente de novo em alguns minutos.", true); }
+      else if (p.op === 0 && p.t === "READY") {
+        evento("READY", p.d, false);
+        clearTimeout(limite);
+        setTimeout(sair, 1500); // leu, sai
       }
     };
     ws.onclose = (e) => {
-      if (ws !== cl.ws) return;
-      clearInterval(cl.hb);
-      cl.ws = null;
-      if (FATAL.includes(e.code)) { sessao = null; return status(e.code === 4004 ? "Token inválido ou trocado. Conecte a conta de novo." : `O Discord recusou a conexão (${e.code}).`, true); }
-      if (!pg.classList.contains("active") && !cl.seguindo) return;
-      if (++tentativas > 3) return status("A conexão caiu várias vezes. Clique em ↻ pra tentar de novo.", true);
-      const espera = [5, 15, 45][tentativas - 1] * 1000;
-      status(`Caiu a conexão, tentando de novo em ${espera / 1000}s…`);
-      voltaTimer = setTimeout(() => (pg.classList.contains("active") || cl.seguindo) && conectar(), espera);
+      clearTimeout(limite);
+      if (cl.ws === ws) cl.ws = null;
+      if (e.code === 4004) status("Token inválido ou trocado. Conecte a conta de novo.", true);
     };
   }
-  function desconectar() {
-    clearInterval(cl.hb); clearTimeout(voltaTimer);
-    const ws = cl.ws; cl.ws = null;
-    try { ws?.close(4901); } catch {} // código != 1000 mantém a sessão retomável
-  }
-  // saiu da página: segura a conexão uns minutos, pra ir e voltar não virar login novo
-  const fecharDepois = () => { clearTimeout(fecharTimer); fecharTimer = setTimeout(() => { if (!pg.classList.contains("active") && !cl.seguindo) desconectar(); }, 5 * 60 * 1000); };
-
+  function desconectar() { const ws = cl.ws; cl.ws = null; try { ws?.close(1000); } catch {} }
   const guardarUser = (u) => {
     if (!u?.id) return;
     cl.users.set(u.id, { id: u.id, nome: u.global_name || u.username || u.id, avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64` : null });
@@ -105,17 +89,17 @@
       if (v.member?.user) guardarUser(v.member.user);
     }
     for (const m of g.members || []) guardarUser(m.user);
-    cl.guilds.set(g.id, { id: g.id, name: p.name || g.name || g.id, canais, vs });
+    cl.guilds.set(g.id, { id: g.id, name: p.name || g.name || `Servidor ${String(g.id).slice(-4)}`, canais, vs });
   }
 
-  function evento(t, d) {
+  function evento(t, d, aoVivo) {
     if (t === "READY") {
       cl.me = d.user;
       cl.guilds.clear();
       (d.users || []).forEach(guardarUser);
       guardarUser(d.user);
       (d.guilds || []).forEach(guardarGuild);
-      status(`Ao vivo · ${cl.guilds.size} servidores`);
+      status(aoVivo ? `Ao vivo pelo Modo ausente · ${cl.guilds.size} servidores` : `Atualizado às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · ligue o Modo ausente pra ver ao vivo`);
       preencherGuilds();
       render();
     } else if (t === "GUILD_CREATE") {
@@ -198,9 +182,11 @@
 
   // nome de quem não veio no READY: busca uma vez (perfil pelo ID)
   const buscando = new Set();
+  let fila = Promise.resolve();
   async function buscarNome(id) {
-    if (buscando.has(id) || buscando.size > 60) return;
+    if (buscando.has(id) || buscando.size >= 12) return;
     buscando.add(id);
+    await (fila = fila.then(() => new Promise((r) => setTimeout(r, 1200))));
     try {
       const t = await invoke("lookup_target", { token: state.token, isBot: isBot(), id });
       cl.users.set(id, { id, nome: t.name || id, avatar: t.avatar || null });
@@ -222,8 +208,7 @@
 
   // abre/fecha a conexão junto com a página
   new MutationObserver(() => {
-    if (pg.classList.contains("active")) { if (!cl.ws) conectar(); }
-    else if (!cl.seguindo) { fecharDepois(); }
+    if (pg.classList.contains("active")) conectar();
   }).observe(pg, { attributes: true, attributeFilter: ["class"] });
 
   // ---------------------------------------------------------------- ações
@@ -330,7 +315,6 @@
   $("clSeguirParar").addEventListener("click", () => {
     cl.seguindo = null; $("clSeguirParar").hidden = true;
     $("clFarmMsg").textContent = "Parou de seguir. Você continua na call atual (desligue o AFK em call pra sair).";
-    if (!pg.classList.contains("active")) fecharDepois();
   });
 
   // ---------------------------------------------------------------- ficar em call (Modo ausente)

@@ -5,11 +5,15 @@
 [data-theme="macos"] .fx-macos,
 [data-theme="terminal"] .fx-terminal,
 [data-theme="linux"] .fx-linux,
-[data-theme="xp"] .fx-xp { display: flex; }
+[data-theme="xp"] .fx-xp,
+[data-theme="blocos"] .fx-blocos,
+[data-theme="recados"] .fx-recados { display: flex; }
 [data-theme="macos"] .boot-macos,
 [data-theme="terminal"] .boot-terminal,
 [data-theme="linux"] .boot-linux,
-[data-theme="xp"] .boot-xp { display: flex; }
+[data-theme="xp"] .boot-xp,
+[data-theme="blocos"] .boot-blocos,
+[data-theme="recados"] .boot-recados { display: flex; }
 
 /* nos temas completos a barra do topo, a abertura e a entrada são do tema */
 .fullTheme .tbTitle, .fullTheme .titlebar::after { display: none; }

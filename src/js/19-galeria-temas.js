@@ -32,12 +32,20 @@
     terminal: "Tudo em texto, como um prompt do Windows.",
     linux: "Arch com Hyprland ou Ubuntu com GNOME.",
     xp: "Luna azul, menu Iniciar, relógio e o morro verde.",
+    blocos: "Mundo de blocos em pixel: botões de pedra, barra de 9 atalhos e sons de bloco.",
+    recados: "Rede social dos anos 2000: caixas brancas, links azuis, sorte do dia e sons de bolha.",
   };
   const CATS = [["todos", "Todos"], ["cores", "Cores"], ["personagens", "Personagens"], ["completos", "Temas completos"]];
 
   // lê os temas dos botões que já existem
   const grades = [...pg.querySelectorAll(".themes")];
-  const catDe = (g) => g.querySelector(".theme.full") ? "completos" : g.querySelector(".tPrev em") ? "personagens" : "cores";
+  // pela seção onde o botão está (o emoji do cartão some quando a imagem do tema carrega)
+  const catDe = (g) => {
+    if (g.querySelector(".theme.full")) return "completos";
+    let p = g.previousElementSibling;
+    while (p && !p.classList.contains("section")) p = p.previousElementSibling;
+    return /personage|character/i.test(p?.textContent || "") ? "personagens" : "cores";
+  };
   const temas = grades.flatMap((g) => [...g.querySelectorAll(".theme")].map((b) => ({
     id: b.dataset.t, nome: b.querySelector("b")?.textContent.trim() || b.dataset.t, cat: catDe(g), btn: b,
     c0: b.style.getPropertyValue("--c0"), c1: b.style.getPropertyValue("--c1"), c2: b.style.getPropertyValue("--c2"),
@@ -107,9 +115,9 @@
             <div class="lkChips">${CATS.map(([k, n]) => `<button data-cat="${k}"${k === filtro ? ' class="on"' : ""}>${n}</button>`).join("")}</div>
           </div>
           <section class="lkHero">
-            <div><small>${svg("star")}4 TEMAS QUE MUDAM TUDO</small><h3>Temas completos</h3><p>macOS, Terminal, Linux e Windows XP trocam a abertura, os menus, a janela e os controles do app.</p>
+            <div><small>${svg("star")}6 TEMAS QUE MUDAM TUDO</small><h3>Temas completos</h3><p>macOS, Terminal, Linux, Windows XP, Blocos e Recados trocam a abertura, os menus, a janela, os controles e os sons do app.</p>
               <button class="lkHeroBtn" data-cat="completos">Ver os temas completos ${svg("arrow")}</button></div>
-            <div class="lkHeroFotos">${["macos", "terminal", "linux", "xp"].map((k, i) => `<img src="temas/${k}.png" alt="" style="--i:${i}" draggable="false" onerror="this.remove()">`).join("")}</div>
+            <div class="lkHeroFotos">${["macos", "terminal", "linux", "xp", "blocos", "recados"].map((k, i) => `<img src="temas/${k}.png" alt="" style="--i:${i}" draggable="false" onerror="this.remove()">`).join("")}</div>
           </section>
           <div class="lkTitGrade"><b>Explore os temas</b><small id="lkConta"></small></div>
           <div class="lkGrade" id="lkGrade"></div>

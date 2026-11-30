@@ -10,6 +10,7 @@
 mod analise;
 mod atalhos;
 mod calls;
+mod clonar;
 mod discord;
 mod extras;
 mod servidor;
@@ -192,6 +193,8 @@ pub fn run() {
             // extras de conta
             extras::backup_messages,
             extras::my_profile,
+            extras::amigos_vitrine,
+            extras::contar_pvs,
             extras::export_list,
             extras::user_badges,
             servidor::listar_servidores,
@@ -200,6 +203,7 @@ pub fn run() {
             analise::analisar_conta,
             extras::minhas_insignias,
             calls::call_acao,
+            clonar::clonar_servidor,
             abrir_versoes,
             // VPN
             vpn::vpn_info,

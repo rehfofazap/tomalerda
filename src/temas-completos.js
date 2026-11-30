@@ -3,7 +3,7 @@
 // tem a classe "fx fx-<tema>" e o CSS só mostra no tema certo. As ações só chamam o que o app já tem:
 // go(página), os botões da janela (#wClose, #wMin, #wHide) e os interruptores da Aparência.
 (() => {
-  const FULL = ["macos", "terminal", "linux", "xp"];
+  const FULL = ["macos", "terminal", "linux", "xp", "blocos", "recados"];
   const root = document.documentElement;
   const tema = () => root.dataset.theme;
   const $q = (s, r = document) => r.querySelector(s);

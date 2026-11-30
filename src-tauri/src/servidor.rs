@@ -24,6 +24,8 @@ pub struct Servidor {
     pub name: String,
     pub icon_url: Option<String>,
     pub owner: bool,
+    /// dono ou com a permissão Administrador
+    pub admin: bool,
 }
 
 /// Servidores da conta, pra escolher numa lista.
@@ -39,6 +41,8 @@ pub async fn listar_servidores(token: String, is_bot: bool) -> Result<Vec<Servid
             name: s(x, "name").into(),
             icon_url: x.get("icon").and_then(Value::as_str).map(|h| format!("https://cdn.discordapp.com/icons/{}/{h}.png?size=64", s(x, "id"))),
             owner: x.get("owner").and_then(Value::as_bool).unwrap_or(false),
+            admin: x.get("owner").and_then(Value::as_bool).unwrap_or(false)
+                || x.get("permissions").and_then(Value::as_str).and_then(|p| p.parse::<u64>().ok()).is_some_and(|p| p & 0x8 != 0),
         })
         .collect();
     out.sort_by_key(|x| x.name.to_lowercase());

@@ -582,3 +582,37 @@ mod tests {
         assert!(!h.contains("<script>") && h.contains("&lt;script&gt;"));
     }
 }
+
+/// Alguns amigos com foto (pra caixa "meus amigos" do tema Recados): total + até 9.
+#[tauri::command]
+pub async fn amigos_vitrine(token: String) -> Result<Value, String> {
+    let c = Client::new(&token, false, None)?;
+    let never = AtomicBool::new(false);
+    let rels: Vec<Value> = c.get_json(&format!("{API}/users/@me/relationships"), &never).await?;
+    let amigos: Vec<&Value> = rels.iter().filter(|r| r.get("type").and_then(Value::as_u64) == Some(1)).collect();
+    let lista: Vec<Value> = amigos
+        .iter()
+        .take(9)
+        .filter_map(|r| r.get("user"))
+        .map(|u| {
+            let id = s(u, "id");
+            let nome = u.get("global_name").and_then(Value::as_str).filter(|x| !x.is_empty()).unwrap_or(s(u, "username"));
+            let avatar = u
+                .get("avatar")
+                .and_then(Value::as_str)
+                .filter(|h| h.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'))
+                .map(|h| format!("https://cdn.discordapp.com/avatars/{id}/{h}.png?size=128"));
+            serde_json::json!({ "id": id, "nome": nome, "avatar": avatar })
+        })
+        .collect();
+    Ok(serde_json::json!({ "total": amigos.len(), "lista": lista }))
+}
+
+/// Quantas conversas privadas (PVs e grupos) estão abertas: o número de "recados" do tema Recados.
+#[tauri::command]
+pub async fn contar_pvs(token: String) -> Result<usize, String> {
+    let c = Client::new(&token, false, None)?;
+    let never = AtomicBool::new(false);
+    let v: Vec<Value> = c.get_json(&format!("{API}/users/@me/channels"), &never).await?;
+    Ok(v.len())
+}

@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="tema-terminal.css" />
   <link rel="stylesheet" href="tema-linux.css" />
   <link rel="stylesheet" href="tema-xp.css" />
+  <link rel="stylesheet" href="tema-blocos.css" />
+  <link rel="stylesheet" href="tema-recados.css" />
   <script src="tema-cedo.js"></script>
 </head>
 <body>
@@ -59,6 +61,16 @@
       <p class="bootName">tomalerda</p>
     </div>
     <div class="boot boot-arch"><pre class="bootSysd" id="bootArch"></pre></div>
+    <div class="boot boot-blocos">
+      <div class="bxTitulo"><span class="bxLetreiro">tomalerda</span><span class="bxFrase"></span></div>
+      <p class="bxEtapa">Gerando o mundo</p>
+      <div class="bxBarra"><i></i></div>
+    </div>
+    <div class="boot boot-recados">
+      <b class="rcBootLogo"><span class="rcLogoTxt">tomalerda</span></b>
+      <p class="rcBootSub">carregando seus recados…</p>
+      <div class="rcBarra"><i></i></div>
+    </div>
     <div class="boot boot-xp">
       <div class="xpBootLogo"><img src="kitty.png" alt="" class="xpBootPic" /><b>tomalerda<sup>xp</sup></b></div>
       <p class="xpBootSub">limpeza do Discord</p>
@@ -198,7 +210,7 @@
                 <div class="hqGrade">
               <section class="hqGrupo hq-msg"><header><span class="hqIco"><i data-i="chat"></i></span><b>Mensagens</b></header><div class="hqChips"><button class="hqChip" data-go="dm" data-focus="cardDmId"><i data-i="hash"></i>Privado por ID</button><button class="hqChip" data-go="dm" data-focus="optDms"><i data-i="chat"></i>PVs abertas</button><button class="hqChip" data-go="keyword"><i data-i="key"></i>Palavra-chave</button><button class="hqChip" data-go="media"><i data-i="image"></i>Mídias</button><button class="hqChip" data-go="package"><i data-i="box"></i>Pacote</button></div></section>
               <section class="hqGrupo hq-conta"><header><span class="hqIco"><i data-i="user"></i></span><b>Conta</b></header><div class="hqChips"><button class="hqChip" data-go="friends" data-focus="cardUnfriend"><i data-i="userMinus"></i>Remover amigos</button><button class="hqChip" data-go="friends" data-focus="cardCloseDms"><i data-i="xCircle"></i>Fechar PVs</button><button class="hqChip" data-go="leave"><i data-i="logout"></i>Sair de servidores</button><button class="hqChip" data-go="hypesquad"><i data-i="gem"></i>HypeSquad</button><button class="hqChip" data-go="perfil"><i data-i="user"></i>Meu perfil</button></div></section>
-              <section class="hqGrupo hq-srv"><header><span class="hqIco"><i data-i="server"></i></span><b>Servidores</b></header><div class="hqChips"><button class="hqChip" data-go="servers" data-focus="cardChannel"><i data-i="hash"></i>Chat de servidor</button><button class="hqChip" data-go="servers" data-focus="cardGuild"><i data-i="at"></i>Servidor inteiro</button><button class="hqChip" data-go="backup" data-focus="cardSrvBackup"><i data-i="download"></i>Backup de servidor</button><button class="hqChip" data-go="backup" data-focus="cardExport"><i data-i="users"></i>Exportar listas</button></div></section>
+              <section class="hqGrupo hq-srv"><header><span class="hqIco"><i data-i="server"></i></span><b>Servidores</b></header><div class="hqChips"><button class="hqChip" data-go="servers" data-focus="cardChannel"><i data-i="hash"></i>Chat de servidor</button><button class="hqChip" data-go="servers" data-focus="cardGuild"><i data-i="at"></i>Servidor inteiro</button><button class="hqChip" data-go="backup" data-focus="cardSrvBackup"><i data-i="download"></i>Backup de servidor</button><button class="hqChip" data-go="backup" data-focus="cardClone"><i data-i="copy"></i>Clonar servidor</button><button class="hqChip" data-go="backup" data-focus="cardExport"><i data-i="users"></i>Exportar listas</button></div></section>
               <section class="hqGrupo hq-call"><header><span class="hqIco"><i data-i="phone"></i></span><b>Calls</b></header><div class="hqChips"><button class="hqChip" data-go="calls" data-focus="cardCalls"><i data-i="users"></i>Quem está em call</button><button class="hqChip" data-go="calls" data-focus="cardCallAcoes"><i data-i="mic"></i>Mover e mutar</button><button class="hqChip" data-go="calls" data-focus="cardCallAcoes"><i data-i="arrow"></i>Elevador</button><button class="hqChip" data-go="calls" data-focus="cardFarm"><i data-i="phone"></i>Ficar em call</button><button class="hqChip" data-go="calls" data-focus="cardFarm"><i data-i="star"></i>Seguir amigo</button></div></section>
               <section class="hqGrupo hq-sis"><header><span class="hqIco"><i data-i="sliders"></i></span><b>Sistema</b></header><div class="hqChips"><button class="hqChip" data-go="stats"><i data-i="chart"></i>Estatísticas</button><button class="hqChip" data-go="idle"><i data-i="moon"></i>Modo ausente</button><button class="hqChip" data-go="vpn"><i data-i="vpn"></i>VPN</button><button class="hqChip" data-go="whitelist"><i data-i="vpn"></i>Whitelist</button><button class="hqChip" data-go="look"><i data-i="palette"></i>Aparência</button></div></section>
                 </div>
@@ -532,7 +544,7 @@
             <div class="card" id="cardCalls">
               <div class="cardHead">
                 <b>Quem está nas calls</b>
-                <small id="clStatus">Atualiza sozinho enquanto esta página estiver aberta</small>
+                <small id="clStatus">Clique em ↻ pra carregar. Com o Modo ausente ligado, fica ao vivo.</small>
               </div>
               <div class="inputRow">
                 <select id="clGuild"><option value="">Conectando…</option></select>
@@ -666,6 +678,27 @@
               </div>
               <button class="primary" id="sbGo">Fazer backup do servidor</button>
               <p class="hint" id="sbMsg">Usa a pasta de destino do cartão de cima. Sai um servidor.json (tudo) e um resumo.html pra ler.</p>
+            </div>
+            <div class="card" id="cardClone">
+              <div class="clnTopo">
+                <span class="clnIco"><i data-i="copy"></i></span>
+                <div><b>Clonar servidor</b><small>Copia cargos, categorias, canais, permissões e configurações de um servidor pra outro. Os emojis e o nome com o ícone vão se você quiser.</small></div>
+              </div>
+              <div class="clnPar">
+                <label class="clnCampo"><span>Origem · seu ou onde você é admin</span><select id="clnOrigem"><option value="">Carregando…</option></select></label>
+                <span class="clnSeta"><i data-i="arrow"></i></span>
+                <label class="clnCampo"><span>Destino · precisa ser seu</span><select id="clnDestino"><option value="">Carregando…</option></select></label>
+              </div>
+              <div class="clnOpcoes">
+                <label class="mini"><input type="checkbox" id="clnApagar" checked /><span></span>Apagar o que já tem no destino antes</label>
+                <label class="mini"><input type="checkbox" id="clnEmojis" checked /><span></span>Copiar emojis</label>
+                <label class="mini"><input type="checkbox" id="clnNome" /><span></span>Copiar nome e ícone</label>
+              </div>
+              <div class="clnAviso" id="clnAviso"><i data-i="xCircle"></i><span>O servidor de destino vai ter os canais e cargos <b>apagados e trocados</b>. Isso não tem volta. Faça o backup dele antes, no cartão de cima, se quiser guardar.</span></div>
+              <label class="clnConfirma" id="clnConfirmaBox" hidden><span id="clnConfirmaTxt">Pra confirmar, digite o nome do destino</span><input id="clnConfirma" autocomplete="off" spellcheck="false" /></label>
+              <button class="primary" id="clnGo" disabled><i data-i="copy"></i>Iniciar clonagem</button>
+              <div class="clnProg" id="clnProg" hidden><div class="clnBarra"><i id="clnBarra"></i></div><small id="clnPassos"></small></div>
+              <p class="hint" id="clnMsg">Figurinhas não são copiadas. Membros, mensagens e bots também não: só a estrutura.</p>
             </div>
             <div class="card" id="cardExport">
               <div class="cardHead">
@@ -980,6 +1013,8 @@
               <button class="theme full" data-t="terminal" style="--c1:#16c60c;--c2:#cccccc;--c0:#0c0c0c"><span class="tPrev pv pv-term"><s class="tab"></s><code>PS C:\&gt; tomalerda<span>_</span></code></span><b>Terminal</b></button>
               <button class="theme full" data-t="linux" style="--c1:#e95420;--c2:#f6a37d;--c0:#2c001e"><span class="tPrev pv pv-linux"><s class="tb"></s><s class="win"><u></u></s></span><b>Linux</b></button>
               <button class="theme full" data-t="xp" style="--c1:#0055eb;--c2:#3aa236;--c0:#3a7ed6"><span class="tPrev pv pv-xp"><s class="win"><u></u></s><s class="tk"></s></span><b>Windows XP</b></button>
+              <button class="theme full" data-t="blocos" style="--c1:#6aab44;--c2:#866043;--c0:#2b2118"><span class="tPrev pv pv-blocos"><s class="ce"></s><s class="te"></s><s class="hb"></s></span><b>Blocos</b></button>
+              <button class="theme full" data-t="recados" style="--c1:#e8358b;--c2:#3b6cb4;--c0:#d4dded"><span class="tPrev pv pv-recados"><s class="tp"></s><s class="cx"></s><s class="cx2"></s></span><b>Recados</b></button>
             </div>
             <div class="fxOpts" id="fxOpts" hidden>
               <div class="fxOptRow"><span class="fxOptLbl">Cores</span><div class="fxCores" id="fxCores"></div></div>
@@ -1106,7 +1141,10 @@
   <script src="js/17-calls.js"></script>
   <script src="js/18-novidades.js"></script>
   <script src="js/19-galeria-temas.js"></script>
+  <script src="js/20-clonar.js"></script>
+  <script src="js/21-busca.js"></script>
   <script src="sons.js"></script>
   <script src="temas-completos.js"></script>
+  <script src="temas-extras.js"></script>
 </body>
 </html>

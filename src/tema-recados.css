@@ -1,0 +1,223 @@
+/* =====================================================================
+   tema completo: Recados (rede social dos anos 2000)
+   Barra azul no topo (logo, abas, Sair, pesquisa), fundo azul-claro,
+   coluna da esquerda com a foto e os links, Início com "Bem-vindo",
+   números, recado do dia, meus amigos e minhas comunidades em mosaico,
+   e a entrada dividida (logo grande à esquerda, entrada à direita).
+   ===================================================================== */
+[data-theme="recados"] {
+  --rcAzul: #7393cd; --rcAzul2: #5f7fbd; --rcFundo: #d9e3f3; --rcFaixa: #e8eefa; --rcBorda: #c3d1ec; --rcLink: #2a4b8d;
+  --rcRosa1: #a3137a; --rcRosa2: #e25bb5;
+  --a: #3b62ad; --a2: #2a4b8d; --on-a: #fff;
+  --grad: linear-gradient(180deg, #6d8fd0, #3b62ad);
+  --logo: linear-gradient(180deg, var(--rcRosa2), var(--rcRosa1));
+  --bg: var(--rcFundo); --b1: transparent; --b2: transparent; --b3: transparent;
+  --glow: rgba(59, 98, 173, .45); --soft: rgba(59, 98, 173, .1); --soft-2: rgba(59, 98, 173, .18);
+  --glass: #f4f7fd; --glass-2: #e8eefa;
+  --field: #fff; --line: var(--rcBorda); --line-2: #9fb2d9;
+  --text: #1f1f1f; --muted: #3c3c3c; --dim: #6b7280;
+  --red: #c4262e; --green: #2f8f3a; --amber: #b7791f;
+  --r: 10px; --tb: 52px; --er: #c4262e;
+  --rc-font: Verdana, Tahoma, "Segoe UI", Arial, sans-serif;
+  --rc-logo: "Century Gothic", "Futura", "Avenir", "Trebuchet MS", sans-serif;
+  font-family: var(--rc-font);
+  font-size: 12px;
+  color-scheme: light;
+}
+[data-theme="recados"][data-cor="1"] { --rcAzul: #c96aa6; --rcAzul2: #b2508f; --rcFundo: #f6dfec; --rcFaixa: #fbedf5; --rcBorda: #ecc3da; --rcLink: #8d1f63; --a: #b0367f; --a2: #8d1f63; --grad: linear-gradient(180deg, #d270ad, #b0367f); --glow: rgba(176, 54, 127, .4); --soft: rgba(176, 54, 127, .1); --soft-2: rgba(176, 54, 127, .18); --glass: #fdf5f9; --glass-2: #f9e8f1; --line-2: #dfa3c4; }
+[data-theme="recados"][data-cor="2"] { --rcAzul: #5aa58d; --rcAzul2: #478f78; --rcFundo: #d9efe7; --rcFaixa: #e9f6f1; --rcBorda: #b5dccd; --rcLink: #1f6650; --a: #2f8a6c; --a2: #1f6650; --grad: linear-gradient(180deg, #4fae8e, #2f8a6c); --glow: rgba(47, 138, 108, .4); --soft: rgba(47, 138, 108, .1); --soft-2: rgba(47, 138, 108, .18); --glass: #f3fbf8; --glass-2: #e6f4ef; --line-2: #8dc6b1; }
+[data-theme="recados"] body { --win-r: 6px; color: var(--text); }
+[data-theme="recados"] body::before { background: var(--rcFundo); }
+.tmFundoProprio[data-theme="recados"] body::before { background: var(--tmFundo) center / cover no-repeat, var(--rcFundo); }
+[data-theme="recados"] .bgfx, [data-theme="recados"] .blob, [data-theme="recados"] .pattern { display: none; }
+[data-theme="recados"] *, [data-theme="recados"] button, [data-theme="recados"] input, [data-theme="recados"] textarea, [data-theme="recados"] select { font-family: var(--rc-font); }
+[data-theme="recados"] ::selection { background: var(--a); color: #fff; }
+
+/* ---------- logo: letra redonda em degradê rosa (ou a imagem da pessoa) ---------- */
+.rcLogoTxt { font-family: var(--rc-logo, "Century Gothic", sans-serif); font-weight: 700; letter-spacing: -.04em; background: linear-gradient(180deg, var(--rcRosa2, #e25bb5) 0%, var(--rcRosa1, #a3137a) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tmLogoProprio[data-theme="recados"] .rcLogoTxt { background: var(--tmLogo) center / contain no-repeat; -webkit-background-clip: border-box; background-clip: border-box; color: transparent; }
+
+/* ---------- barra do topo ---------- */
+[data-theme="recados"] .titlebar { height: var(--tb); padding: 0 8px 0 12px; background: linear-gradient(180deg, var(--rcAzul), var(--rcAzul2)); border-bottom: 1px solid rgba(0, 0, 0, .15); box-shadow: none; border-radius: var(--win-r) var(--win-r) 0 0; }
+.rcTopo { align-items: center; gap: 4px; height: 100%; flex: 1; min-width: 0; position: relative; z-index: 1; }
+.rcLogo { display: grid; place-items: center; height: 34px; padding: 0 10px; margin-right: 8px; background: #fff; border-radius: 3px; cursor: pointer; flex: none; }
+.rcLogo .rcLogoTxt { font-size: 27px; line-height: 1; }
+.rcLinks { display: flex; align-items: center; height: 100%; min-width: 0; overflow: hidden; }
+.rcLinks button { height: 30px; padding: 0 9px; border: 0; border-left: 1px solid rgba(255, 255, 255, .45); background: none; color: #fff; font: 400 16.5px/1 Georgia, "Times New Roman", serif; cursor: pointer; white-space: nowrap; text-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
+.rcLinks button:first-child { border-left: 0; }
+.rcLinks button:hover { text-decoration: underline; }
+.rcLinks button.on { font-weight: 700; }
+.rcSair { margin-left: auto; border: 0; background: none; color: #fff; font: 400 16px/1 Georgia, serif; padding: 0 12px; cursor: pointer; }
+.rcSair:hover { text-decoration: underline; }
+.rcPesq { display: flex; align-items: center; height: 26px; background: #fff; border: 1px solid #4d6aa6; flex: none; }
+.rcPesq input { width: 170px; height: 100%; border: 0 !important; outline: none; padding: 0 6px !important; font: 12.5px var(--rc-font, Verdana); color: #333; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+.rcPesq input::placeholder { color: #8a93a6; }
+.rcPesq button { width: 28px; height: 100%; border: 0; border-left: 1px solid #c9d3e8; background: #fff; display: grid; place-items: center; cursor: pointer; color: #4d6aa6; }
+.rcPesq button svg { width: 15px; height: 15px; stroke-width: 2.6; }
+[data-theme="recados"] .lights { gap: 4px; margin-left: 10px; }
+[data-theme="recados"] .light { width: 22px; height: 20px; border-radius: 3px; background: rgba(255, 255, 255, .2) !important; border: 1px solid rgba(255, 255, 255, .45); box-shadow: none !important; color: #fff; }
+[data-theme="recados"] .light svg { width: 10px; height: 10px; opacity: 1 !important; stroke: currentColor; stroke-width: 2.4; }
+[data-theme="recados"] .light:hover { background: rgba(255, 255, 255, .35) !important; }
+[data-theme="recados"] .light.red:hover { background: #d9434e !important; border-color: #d9434e; }
+@media (max-width: 1180px) { .rcPesq input { width: 110px; } .rcLinks button { font-size: 14.5px; padding: 0 7px; } }
+
+/* ---------- moldura ---------- */
+[data-theme="recados"] .app { padding: calc(var(--tb) + 10px) 10px 10px; gap: 10px; }
+[data-theme="recados"] :is(.sidebar, .main, .card, .option, .row, .house, .theme, .style, .tuto, .tutoSteps li, .miniStats div, .steps li, .activity) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+[data-theme="recados"] :is(.sidebar, .activity) { background: #fff; border: 0; border-radius: 10px; box-shadow: none !important; }
+[data-theme="recados"] .main { background: #fff; border: 0; border-radius: 10px 40px 10px 10px; box-shadow: none !important; }
+[data-theme="recados"] .activity::after { display: none; }
+
+/* coluna da esquerda: foto + links */
+[data-theme="recados"] .sidebar { padding: 10px 10px 8px; }
+[data-theme="recados"] .sidebar .brand { display: none; }
+.rcFoto { flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 10px; margin-bottom: 6px; border-bottom: 1px solid #dfe6f3; }
+.rcFoto img { width: 100%; max-width: 190px; aspect-ratio: 1; object-fit: cover; border-radius: 4px; background: #eef2f9; }
+.rcFoto.semFoto img { content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%237d93bd'/%3E%3Ccircle cx='50' cy='38' r='18' fill='%23435c8c'/%3E%3Cpath d='M16 100c4-24 18-34 34-34s30 10 34 34z' fill='%23435c8c'/%3E%3C/svg%3E"); }
+.rcFoto b { margin-top: 6px; font: 700 13px/1.3 var(--rc-font, Verdana); color: var(--rcLink, #2a4b8d); text-align: center; word-break: break-word; }
+.rcFoto small { font: 11px/1.3 var(--rc-font, Verdana); color: #777; }
+.sidebar.mini .rcFoto { display: none; }
+[data-theme="recados"] .navTitle, [data-theme="recados"] button.navTitle { font: 700 12px/1.4 var(--rc-font); letter-spacing: 0; text-transform: lowercase; color: #111; margin-top: 8px; }
+[data-theme="recados"] .navGroup + .navGroup { border-top: 1px solid #e3e9f4; padding-top: 2px; }
+[data-theme="recados"] .navItem { border-radius: 0; color: var(--rcLink); font-size: 12px; min-height: 22px; max-height: 24px; padding: 0 6px; gap: 7px; }
+[data-theme="recados"] .navItem svg { width: 14px; height: 14px; color: #c48a1c; }
+[data-theme="recados"] .navItem:nth-child(3n) svg { color: #3b7f3b; }
+[data-theme="recados"] .navItem:nth-child(3n+1) svg { color: #3b62ad; }
+[data-theme="recados"] .navItem:hover { background: none; color: var(--rcLink); text-decoration: underline; }
+[data-theme="recados"] .navItem.active { background: var(--rcFaixa); color: #000; font-weight: 700; box-shadow: none !important; }
+[data-theme="recados"] :is(.me, .swapBtn) { background: var(--glass); border: 1px solid var(--rcBorda); border-radius: 6px; }
+[data-theme="recados"] .me b { color: #222; }
+[data-theme="recados"] .navTip { background: #ffffe1; color: #000; border: 1px solid #a9a9a9; border-radius: 2px; }
+[data-theme="recados"] .sideToggle { background: #fff; border: 1px solid var(--rcBorda); color: var(--rcLink); }
+
+[data-theme="recados"] .topbar { border-bottom: 1px solid #e3e9f4; }
+[data-theme="recados"] .pageIcon { display: none; }
+[data-theme="recados"] .topbar h1 { font: 400 22px/1.2 "Trebuchet MS", Verdana, sans-serif; color: #111; }
+[data-theme="recados"] .topbar p { color: #666; }
+
+/* ---------- Início: Bem-vindo, números e mosaicos ---------- */
+[data-theme="recados"] .page[data-page="home"] .welcome { display: none; }
+[data-theme="recados"] .rcGrade { display: grid; } .rcGrade { grid-template-columns: minmax(0, 1fr) 236px; gap: 12px; margin-bottom: 14px; align-items: start; }
+.rcCentro, .rcDireita { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.rcBox { background: #fff; border: 1px solid #dbe3f2; border-radius: 10px; padding: 12px 14px; }
+.rcBox h3 { margin: 0 0 10px; font: 400 15px/1.2 "Trebuchet MS", Verdana, sans-serif; color: #111; }
+.rcBox h3 small { font-size: 12px; color: #777; }
+.rcBemvindo { border-top-right-radius: 34px; }
+.rcBemvindo h2 { margin: 0 0 12px; font: 400 25px/1.2 "Trebuchet MS", Verdana, sans-serif; color: #111; }
+.rcNums { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-bottom: 12px; border-bottom: 1px solid #dfe6f3; }
+.rcNums > * { display: flex; flex-direction: column; gap: 2px; border: 0; background: none; padding: 0; text-align: left; color: #222; }
+.rcNums button { cursor: pointer; }
+.rcNums button:hover small { text-decoration: underline; }
+.rcNums small { font: 13.5px/1.1 "Trebuchet MS", Verdana, sans-serif; color: #333; }
+.rcNums span { display: flex; align-items: center; gap: 4px; }
+.rcNums span svg { width: 16px; height: 16px; }
+.rcNums b { font: 400 15px/1 "Trebuchet MS", Verdana, sans-serif; color: #222; }
+.rcNota small { font-size: 10.5px; }
+.rcNota span { gap: 1px; }
+.rcNota span svg { width: 15px; height: 15px; }
+.rcDoDia { margin: 10px 0 0; font: 12.5px/1.6 var(--rc-font, Verdana); color: #333; }
+.rcDoDia b { font: 700 11px/1 "Lucida Console", Consolas, monospace; letter-spacing: 1px; color: #555; margin-right: 4px; }
+.rcPostar { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; color: #555; font-size: 12.5px; }
+.rcPostar div { display: flex; align-items: center; gap: 8px; }
+.rcPostar em { font: 400 16px/1 "Trebuchet MS", sans-serif; font-style: normal; color: #333; margin-left: 8px; }
+.rcBtn { height: 28px; padding: 0 14px; border: 1px solid #a9a9a9; border-radius: 2px; background: linear-gradient(180deg, #fff, #e6e6e6); color: #222; font: 700 13px/1 "Trebuchet MS", Verdana, sans-serif; cursor: pointer; }
+.rcBtn:hover { background: linear-gradient(180deg, #fff, #dadada); }
+.rcMosaico { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rcQ { display: flex; flex-direction: column; gap: 3px; min-width: 0; border: 0; background: none; padding: 0; cursor: pointer; text-align: center; }
+.rcQi { position: relative; display: grid; place-items: center; aspect-ratio: 1; background: #8ea6cf; overflow: hidden; }
+.rcQi i { font: 700 22px/1 Verdana, sans-serif; font-style: normal; color: #fff; }
+.rcQi img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rcQn { font: 10.5px/1.2 var(--rc-font, Verdana); color: var(--rcLink, #2a4b8d); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rcQ:hover .rcQn { text-decoration: underline; }
+.rcVazio { grid-column: 1 / -1; margin: 0; padding: 14px 0; font-size: 11.5px; color: #888; text-align: center; }
+.rcVer { margin: 10px 0 0; padding-top: 6px; border-top: 1px solid #e3e9f4; display: flex; gap: 10px; }
+.rcLink { border: 0; background: none; padding: 0; font: 700 11px/1.3 var(--rc-font, Verdana); color: var(--rcLink, #2a4b8d); text-decoration: underline; cursor: pointer; }
+@media (max-width: 1000px) { .rcGrade { grid-template-columns: 1fr; } }
+
+/* ---------- caixas do resto do app ---------- */
+[data-theme="recados"] .main :is(.card, .tuto) { background: #fff; border: 1px solid #dbe3f2; border-radius: 10px; box-shadow: none !important; overflow: hidden; }
+[data-theme="recados"] .main .card > .cardHead:first-child, [data-theme="recados"] .main .card > .clnTopo:first-child { margin: -18px -18px 14px; padding: 10px 18px; background: var(--rcFaixa); border-bottom: 1px solid var(--rcBorda); }
+[data-theme="recados"] .main :is(.option, .row, .house, .theme, .style, .tutoSteps li, .miniStats div, .steps li) { background: var(--glass); border: 1px solid var(--rcBorda); border-radius: 6px; box-shadow: none !important; }
+[data-theme="recados"] .main :is(.option, .row, .house, .theme, .style):hover { background: var(--glass-2); border-color: var(--line-2); }
+[data-theme="recados"] .section { font: 700 11px/1.4 "Lucida Console", Consolas, monospace; letter-spacing: 1px; color: #555; }
+[data-theme="recados"] :is(.cardHead, .heroHead, .row, .switchRow, .option) b { color: #111; }
+[data-theme="recados"] :is(.cardHead, .heroHead, .row, .switchRow, .option) small { color: #666; }
+[data-theme="recados"] .rIco { background: var(--rcFaixa); color: var(--a); border: 1px solid var(--rcBorda); box-shadow: none; }
+[data-theme="recados"] .tutoN { background: var(--a); color: #fff; box-shadow: none; }
+[data-theme="recados"] :is(.hqCard, .hnCard, .pfHero, .lkAtual, .exTile) { background: #fff !important; border-color: #dbe3f2 !important; box-shadow: none !important; }
+[data-theme="recados"] .hqChip { background: var(--glass); border: 1px solid var(--rcBorda); color: var(--rcLink); }
+[data-theme="recados"] .hqChip:hover { background: var(--glass-2); text-decoration: underline; }
+[data-theme="recados"] :is(.hint, .profNone, .eCredito) { color: #666; }
+
+/* botões, campos e chaves (cinza clarinho como os da época) */
+[data-theme="recados"] :is(.primary, .gateEnter, .ghost, .secondary, .lkExplorar) { border-radius: 2px; background: linear-gradient(180deg, #fff, #e4e4e4); color: #222; border: 1px solid #a9a9a9; box-shadow: none !important; filter: none; font: 700 12.5px/1.2 "Trebuchet MS", Verdana, sans-serif; text-shadow: none; }
+[data-theme="recados"] :is(.primary, .gateEnter, .ghost, .secondary, .lkExplorar):hover:not(:disabled) { background: linear-gradient(180deg, #fff, #d6d6d6); color: #000; transform: none; filter: none; }
+[data-theme="recados"] .primary.big { font-size: 14px; }
+[data-theme="recados"] .danger { border-radius: 2px; background: linear-gradient(180deg, #fff, #f6dede); color: #a31e28; border: 1px solid #d69aa0; box-shadow: none !important; }
+[data-theme="recados"] :is(.primary.confirm, .primary.off) { background: linear-gradient(180deg, #e0505a, #c4262e) !important; color: #fff !important; border-color: #a31e28 !important; }
+[data-theme="recados"] :is(.primary, .ghost, .secondary, .danger, .gateEnter):disabled { background: #f1f1f1 !important; color: #a0a0a0 !important; border-color: #d0d0d0 !important; }
+[data-theme="recados"] .link { color: var(--rcLink); text-decoration: underline; }
+[data-theme="recados"] :is(input[type=text], input:not([type]), input[type=password], input[type=number], input[type=date], textarea, select) { background: #fff; color: #111; border: 1px solid #a5acb5; border-radius: 0; box-shadow: none; color-scheme: light; }
+[data-theme="recados"] :is(input[type=text], input:not([type]), input[type=password], input[type=number], input[type=date], textarea, select):focus { border-color: var(--a); box-shadow: none; outline: none; }
+[data-theme="recados"] input::placeholder, [data-theme="recados"] textarea::placeholder { color: #9aa1ab; }
+[data-theme="recados"] :is(input[type=range], input[type=checkbox]) { accent-color: var(--a); }
+[data-theme="recados"] .toggle span { background: #cfd8e6; }
+[data-theme="recados"] .toggle span::after { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+[data-theme="recados"] .toggle input:checked + span { background: var(--a); }
+[data-theme="recados"] .box { border-color: #a5acb5; background: #fff; border-radius: 0; }
+[data-theme="recados"] :is(.segmented, .vSeg) { background: var(--glass-2); border: 1px solid var(--rcBorda); }
+[data-theme="recados"] :is(.segmented, .vSeg) button { color: var(--rcLink); }
+[data-theme="recados"] :is(.segmented, .vSeg) button.on { background: #fff; color: #000; box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+[data-theme="recados"] .chip span { background: var(--glass); border: 1px solid var(--rcBorda); color: var(--rcLink); }
+[data-theme="recados"] .chip input:checked + span { background: var(--a); color: #fff; }
+[data-theme="recados"] ::-webkit-scrollbar-thumb { background: #b9c7de; border: 3px solid #fff; border-radius: 8px; }
+[data-theme="recados"] .userMenu, [data-theme="recados"] .fxDrop { background: #fff; border: 1px solid var(--rcBorda); color: #111; box-shadow: 0 6px 18px rgba(40, 60, 100, .2); }
+
+/* painel Atividade */
+[data-theme="recados"] .activity .st, [data-theme="recados"] .activity .now, [data-theme="recados"] #log { background: var(--glass); border: 1px solid var(--rcBorda); }
+[data-theme="recados"] .activity .st::after { display: none; }
+[data-theme="recados"] .activity .st b { color: #111; background: none; -webkit-background-clip: border-box; background-clip: border-box; }
+[data-theme="recados"] .bar { background: var(--glass-2); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .1); }
+[data-theme="recados"] .bar div { background: var(--grad); box-shadow: none; }
+[data-theme="recados"] .toast { background: #ffffe1; color: #000; border: 1px solid #c9b458; box-shadow: 0 4px 12px rgba(0, 0, 0, .15); border-radius: 3px; }
+[data-theme="recados"] .toast::before { content: "✉ "; color: #c0167a; }
+
+/* ---------- entrada: logo grande à esquerda, entrada à direita, rodapé ---------- */
+[data-theme="recados"] .gate { background: #c9d6ee; display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: 1fr auto auto; gap: 10px; padding: calc(var(--tb) + 10px) 10px 0; align-items: stretch; justify-items: stretch; }
+.rcGateEsq { grid-column: 1; grid-row: 1 / span 2; background: #fff; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 30px; text-align: center; }
+.rcGateLogo { position: relative; margin-bottom: 18px; }
+.rcGateLogo .rcLogoTxt { font-size: 120px; line-height: 1; font-weight: 400; letter-spacing: -.03em; filter: drop-shadow(0 2px 1px rgba(160, 20, 120, .25)); }
+.rcGateLogo sup { position: absolute; right: -34px; top: 18px; font: 13px Verdana, sans-serif; color: #c7c7c7; }
+.rcGateEsq p { margin: 0; font: 15px/1.6 Verdana, sans-serif; color: #444; }
+.rcGateEsq p b { color: #a3137a; font-weight: 400; }
+[data-theme="recados"] .gateBox { grid-column: 2; grid-row: 1; align-self: stretch; width: auto; max-width: none; margin: 0; background: #e8eefa; border: 1px solid #c3d1ec; border-radius: 0; box-shadow: none; padding: 22px 26px; backdrop-filter: none; -webkit-backdrop-filter: none; justify-content: center; }
+.rcGateTit { display: block; text-align: center; font: 16px/1.5 Verdana, sans-serif; color: #333; margin-bottom: 16px; }
+.rcGateTit b { font-weight: 400; color: #a3137a; }
+.rcGateTit .rcDc { font: 700 22px/1.6 "Trebuchet MS", Verdana, sans-serif; color: #5865f2; }
+[data-theme="recados"] .gateHead, [data-theme="recados"] .gateSub { display: none; }
+[data-theme="recados"] .gateLabel { color: #333; font: 13px Verdana, sans-serif; text-transform: none; letter-spacing: 0; }
+[data-theme="recados"] .gateField { background: #fff; border: 1px solid #8e99a8; border-radius: 0; box-shadow: none !important; color: #555; }
+[data-theme="recados"] .gateField input { color: #111; font-size: 13px; }
+[data-theme="recados"] .gateCheck { color: #333; font-size: 13px; }
+[data-theme="recados"] .gateEnter { width: auto; align-self: center; padding: 6px 20px; font-size: 15px; }
+[data-theme="recados"] .gateEnter svg { display: none; }
+[data-theme="recados"] .gateAcc { background: #fff; border: 1px solid #c3d1ec; border-radius: 0; color: #111; }
+[data-theme="recados"] .gateAcc:hover { background: #f4f7fd; }
+[data-theme="recados"] .gateOr { color: #666; }
+[data-theme="recados"] .gateErr { color: #c4262e; }
+.rcGateNovo { grid-column: 2; grid-row: 2; background: #e8eefa; border: 1px solid #c3d1ec; flex-direction: column; align-items: center; gap: 6px; padding: 18px; font: 14px Verdana, sans-serif; color: #333; }
+.rcGateNovo .rcLink { font: 700 16px Georgia, serif; letter-spacing: .5px; }
+.rcGateRod { grid-column: 1 / -1; grid-row: 3; justify-content: center; margin: 0 -10px; padding: 12px; background: #b3c4e5; font: 14px Verdana, sans-serif; color: #333; }
+.rcGateRod u { color: #2a4b8d; cursor: default; }
+[data-theme="recados"] .gate > :not(.gateBox, .fx-recados) { display: none; }
+
+/* ---------- abertura ---------- */
+[data-theme="recados"] .splash { background: #fff; }
+.boot-recados { gap: 16px; }
+.rcBootLogo { font-size: 96px; line-height: 1; font-weight: 400; }
+.rcBootSub { margin: 0; font: 13px/1 Verdana, sans-serif; color: #6b7a96; }
+.rcBarra { width: 240px; height: 8px; border-radius: 6px; background: #eef2f9; border: 1px solid #c3d1ec; overflow: hidden; }
+.rcBarra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7393cd, #e25bb5); transition: width .25s; }
+[data-theme="recados"] .rcGateTit { display: block; }
+[data-theme="recados"] .rcGateRod { display: block; text-align: center; }
+[data-theme="recados"] .rcGateEsq { display: flex; }

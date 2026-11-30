@@ -75,6 +75,7 @@ function idleStop() {
   try { idle.ws?.close(1000); } catch {}
   idle.ws = null;
   idle.me = null;
+  idle.ready = null;
   idleUi("off", "Desligado", "Liga e o tomalerda fica cuidando da sua conta enquanto o app estiver aberto.");
   ilog("Modo ausente desligado.", "warn");
 }
@@ -144,6 +145,11 @@ function onPacket(p, resume) {
 }
 
 function dispatch(t, d) {
+  // a aba Calls usa esta mesma conexão (não abre outra): guarda o READY e repassa o que interessa
+  if (t === "READY") idle.ready = d;
+  if (["READY", "GUILD_CREATE", "VOICE_STATE_UPDATE", "CHANNEL_CREATE", "CHANNEL_UPDATE"].includes(t)) {
+    try { window.dispatchEvent(new CustomEvent("tm-gw", { detail: { t, d } })); } catch {}
+  }
   switch (t) {
     case "READY":
       idle.me = d.user;

@@ -49,7 +49,9 @@ function go(page, focus) {
   const el = focus && $(focus);
   if (el) {
     setTimeout(() => {
-      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      // rola só a área de conteúdo (scrollIntoView rolava a janela toda e cortava a barra do topo)
+      const box = document.querySelector(".content"), r = el.getBoundingClientRect(), cr = box.getBoundingClientRect();
+      box.scrollBy({ top: r.top - cr.top - Math.max(0, (cr.height - r.height) / 2), behavior: "smooth" });
       el.classList.remove("flash");
       void el.offsetWidth;
       el.classList.add("flash");
@@ -123,3 +125,11 @@ $("sideToggle").addEventListener("click", () => setMini(!$("sidebar").classList.
 try { setMini(localStorage.getItem("menuMini") === "1"); } catch {}
 $$("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go, b.dataset.focus)));
 
+
+// Nada fora da área de conteúdo pode ficar rolado: se algum container com overflow
+// hidden for rolado por código (foco, scrollIntoView), volta pro zero na hora.
+document.addEventListener("scroll", (e) => {
+  const el = e.target === document ? document.scrollingElement : e.target;
+  if (!el || el.nodeType !== 1 || el.closest?.(".content, #lkGaleria, #novidades, #busca")) return;
+  if ((el.scrollTop || el.scrollLeft) && getComputedStyle(el).overflowY === "hidden") { el.scrollTop = 0; el.scrollLeft = 0; }
+}, true);

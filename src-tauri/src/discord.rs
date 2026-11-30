@@ -375,6 +375,19 @@ impl Client {
             c => format!("HTTP {c}: {}", discord_error(&text)),
         })
     }
+    /// POST / PATCH / DELETE / PUT com corpo opcional; devolve o JSON da resposta (ou Null).
+    /// Só pra código Rust que monta a URL sozinho (clonar servidor), nunca com caminho vindo da tela.
+    pub(crate) async fn pedir(&self, metodo: &str, url: &str, body: Option<&Value>, cancel: &AtomicBool) -> Result<Value, String> {
+        let m = Method::from_bytes(metodo.as_bytes()).map_err(|e| e.to_string())?;
+        let (status, text) = self.send_body(m, url, body, cancel).await?;
+        if !status.is_success() {
+            return Err(match status.as_u16() {
+                403 => format!("sem permissão ({})", discord_error(&text)),
+                c => format!("HTTP {c}: {}", discord_error(&text)),
+            });
+        }
+        Ok(if text.trim().is_empty() { Value::Null } else { serde_json::from_str(&text).unwrap_or(Value::Null) })
+    }
     /// Busca de mensagens (a resposta 202 = "ainda indexando" espera e tenta de novo).
     pub(crate) async fn search_value(&self, url: &str, cancel: &AtomicBool) -> Result<Value, String> {
         for _ in 0..8 {

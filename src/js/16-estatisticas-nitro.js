@@ -227,7 +227,7 @@
   /** Texto de mensagem do Discord → HTML seguro: emojis viram imagem, markdown básico vira negrito/título. */
   function discordTexto(t) {
     let h = esc(t).replace(EMOJI_RE, (e) => (/^[©®™]$/.test(e) ? e : twemoji(e, "emo")));
-    h = h.replace(/&lt;(a?):([A-Za-z0-9_]{1,32}):(\d{15,21})&gt;/g, (_, a, n, id) => `<img class="emo" src="https://cdn.discordapp.com/emojis/${id}.${a ? "gif" : "webp"}?size=32" alt=":${n}:" title=":${n}:">`);
+    h = h.replace(/&lt;(a?):([A-Za-z0-9_]{1,32}):(\d{15,21})&gt;/g, (_, a, n, id) => `<img class="emo" src="https://cdn.discordapp.com/emojis/${id}.${a ? "gif" : "webp"}?size=48&quality=lossless" data-id="${id}" data-anim="${a ? 1 : ""}" alt=":${n}:" title=":${n}:" draggable="false">`);
     h = h.replace(/&lt;@[!&amp;]*\d{15,21}&gt;/g, `<span class="men">@alguém</span>`).replace(/&lt;#\d{15,21}&gt;/g, `<span class="men">#canal</span>`);
     h = h.replace(/^(#{1,3}) (.+)$/gm, (_, n, x) => `<span class="h${n.length}">${x}</span>`).replace(/^-# (.+)$/gm, `<small>$1</small>`);
     h = h.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/__(.+?)__/g, "<u>$1</u>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>").replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/~~(.+?)~~/g, "<s>$1</s>");
@@ -239,9 +239,17 @@
     if (!(img instanceof HTMLImageElement) || !img.closest(".eTile, .pkMaior")) return;
     const s = document.createElement("span");
     if (img.src.startsWith(TWEMOJI)) { s.textContent = img.alt; img.replaceWith(s); return; } // sem Twemoji: emoji do Windows
-    const nome = img.closest(".eTile")?.title.split(" · ")[0] || img.alt || "";
-    s.className = img.classList.contains("emo") ? "emoTxt" : "eTxt";
-    s.textContent = nome;
+    // emoji de servidor: tenta PNG, depois GIF, antes de desistir
+    const id = img.dataset.id || (img.src.match(/emojis\/(\d{15,21})/) || [])[1];
+    const tent = +(img.dataset.tent || 0);
+    if (id && tent < 2) {
+      img.dataset.tent = tent + 1;
+      img.src = `https://cdn.discordapp.com/emojis/${id}.${tent === 0 ? "png" : img.dataset.anim ? "webp" : "gif"}?size=48`;
+      return;
+    }
+    const nome = (img.closest(".eTile")?.title.split(" · ")[0] || img.alt || "").replace(/:/g, "");
+    if (img.classList.contains("emo")) { s.className = "emoTxt"; s.textContent = `:${nome}:`; }
+    else { s.className = "eFalta"; s.textContent = nome.slice(0, 2) || "?"; s.title = `:${nome}: (apagado do servidor)`; }
     img.replaceWith(s);
   }, true);
   document.addEventListener("click", (e) => {
@@ -350,14 +358,22 @@
       // emojis em quadradinhos: os normais e os de servidor (com a imagem)
       const tile = (ico, total, nome, i) => `<div class="eTile" title="${esc(nome)} · ${num(total)} vezes" style="--d:${i * 20}ms"><span class="e">${ico}</span><b>${num(total)}</b></div>`;
       const normais = (r.top_emojis || []).map((e, i) => tile(twemoji(e.nome), e.total, e.nome, i));
+      // aceita "nome:id", "nome:id:a" (atual) e "<:nome:id>" / só "nome" (análises antigas)
+      let semId = 0;
       const servidor = (r.top_custom || []).map((e, i) => {
-        const [nome, id, a] = String(e.nome).split(":");
-        const ico = /^\d{15,21}$/.test(id || "") ? `<img src="https://cdn.discordapp.com/emojis/${id}.${a ? "gif" : "webp"}?size=48" alt="" loading="lazy">` : `<span class="eTxt">:${esc(nome)}:</span>`;
+        const bruto = String(e.nome);
+        const id = (bruto.match(/\d{15,21}/) || [])[0];
+        const anim = /^<a:|:a$/.test(bruto);
+        const nome = bruto.replace(/[<>]/g, "").split(":").find((p) => p && p !== "a" && !/^\d+$/.test(p)) || "emoji";
+        if (!id) semId++;
+        const ico = id
+          ? `<img class="eSrv" src="https://cdn.discordapp.com/emojis/${id}.${anim ? "gif" : "webp"}?size=48&quality=lossless" data-id="${id}" data-anim="${anim ? 1 : ""}" alt=":${esc(nome)}:" loading="lazy" draggable="false">`
+          : `<span class="eFalta">${esc(nome.slice(0, 2))}</span>`;
         return tile(ico, e.total, `:${nome}:`, i);
       });
       h += `<div class="pkGrid">`;
       h += caixa("Emojis", normais.length ? `<div class="eGrid">${normais.join("")}</div><p class="eCredito">desenhos do Twemoji, os mesmos do Discord (CC-BY 4.0)</p>` : `<p class="profNone">Nenhum emoji.</p>`, "", nota);
-      h += caixa("Emojis de servidor", servidor.length ? `<div class="eGrid">${servidor.join("")}</div>` : `<p class="profNone">Nenhum emoji de servidor.</p>`, "", nota);
+      h += caixa("Emojis de servidor", servidor.length ? `<div class="eGrid">${servidor.join("")}</div>${semId ? `<p class="eCredito">${semId} ${semId === 1 ? "emoji veio" : "emojis vieram"} de uma análise antiga, sem a imagem. Faça a análise de novo pra ver todos.</p>` : ""}` : `<p class="profNone">Nenhum emoji de servidor.</p>`, "", nota);
       h += `</div>`;
 
       if (r.fonte === "conta") h += `<div class="miniStats pkStats">${stat(num(r.anexos), "com anexo")}${stat(num(r.links), "links")}${stat(num(r.mencoes), "menções")}${stat(Math.round(r.media), "letras por mensagem")}</div>`;
