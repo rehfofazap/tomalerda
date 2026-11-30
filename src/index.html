@@ -117,6 +117,7 @@
 
         <p class="navTitle">Conta</p>
         <button class="navItem" data-page="perfil"><i data-i="user"></i>Meu perfil</button>
+        <button class="navItem" data-page="stats"><i data-i="chart"></i>Estatísticas</button>
         <button class="navItem" data-page="friends"><i data-i="users"></i>Amigos e PVs</button>
         <button class="navItem" data-page="leave"><i data-i="logout"></i>Sair de servidores</button>
         <button class="navItem" data-page="backup"><i data-i="download"></i>Backup e exportar</button>
@@ -214,7 +215,8 @@
             <div class="rows">
               <button class="row" data-go="backup" data-focus="cardBackup"><span class="rIco"><i data-i="download"></i></span><span class="rText"><b>Backup de mensagens</b><small>Salva um canal ou PV em HTML, JSON ou texto</small></span><i data-i="arrow"></i></button>
               <button class="row" data-go="backup" data-focus="cardExport"><span class="rIco"><i data-i="users"></i></span><span class="rText"><b>Exportar amigos e servidores</b><small>Uma lista em arquivo</small></span><i data-i="arrow"></i></button>
-              <button class="row" data-go="perfil"><span class="rIco"><i data-i="user"></i></span><span class="rText"><b>Meu perfil</b><small>Selos, Nitro, conexões e idade da conta</small></span><i data-i="arrow"></i></button>
+              <button class="row" data-go="perfil"><span class="rIco"><i data-i="user"></i></span><span class="rText"><b>Meu perfil</b><small>Insígnias, Nitro, impulso e conexões</small></span><i data-i="arrow"></i></button>
+              <button class="row" data-go="stats"><span class="rIco"><i data-i="chart"></i></span><span class="rText"><b>Estatísticas</b><small>Com quem você mais conversa, horários e palavras</small></span><i data-i="arrow"></i></button>
             </div>
 
             <p class="section">Rede</p>
@@ -421,6 +423,56 @@
               </div>
               <button class="primary" id="pkgBtn">Apagar pelo pacote</button>
             </div>
+            <button class="row" data-go="stats"><span class="rIco"><i data-i="chart"></i></span><span class="rText"><b>Ver estatísticas do pacote</b><small>Com quem você mais conversa, horários, palavras e emojis</small></span><i data-i="arrow"></i></button>
+          </section>
+
+          <!-- ================= ESTATÍSTICAS ================= -->
+          <section class="page" data-page="stats">
+            <div class="card" id="cardStats">
+              <div class="cardHead">
+                <b>De onde puxar</b>
+                <small>Só lê. Nada é apagado nem enviado pra lugar nenhum.</small>
+              </div>
+              <div class="vSeg stFonte" id="stFonte">
+                <button class="on" data-v="conta">Da conta (automático)</button>
+                <button data-v="pacote">Do pacote de dados</button>
+              </div>
+              <div id="stConta">
+                <ul class="checks">
+                  <li><i data-i="check"></i>Conta quantas mensagens suas tem em cada PV, grupo e servidor (número exato)</li>
+                  <li><i data-i="check"></i>Lê uma amostra das mais recentes pra horários, palavras e emojis</li>
+                  <li><i data-i="check"></i>Leva alguns minutos (o Discord limita a busca). Dá pra usar o app enquanto isso.</li>
+                </ul>
+                <button class="primary" id="stGo">Analisar minha conta</button>
+              </div>
+              <div id="stPacote" hidden>
+                <ul class="checks">
+                  <li><i data-i="check"></i>Mais completo: todas as mensagens, desde a primeira</li>
+                  <li><i data-i="check"></i>Precisa do package.zip (Configurações → Dados e privacidade → Solicitar dados)</li>
+                </ul>
+                <input id="stPkgPath" placeholder="Caminho do package.zip ou da pasta" />
+                <div class="pickRow">
+                  <button class="secondary" id="stPkgZip"><i data-i="box"></i>Escolher .zip</button>
+                  <button class="secondary" id="stPkgDir"><i data-i="folder"></i>Escolher pasta</button>
+                </div>
+                <button class="primary" id="stPkgGo">Analisar o pacote</button>
+              </div>
+              <div class="stProg" id="stProg" hidden><div class="stBar"><i id="stBarFill"></i></div><small id="stProgTxt"></small></div>
+              <p class="hint" id="stMsg"></p>
+            </div>
+            <div class="stOut" id="stOut" hidden>
+              <div class="stHead">
+                <div class="vSeg stTabs" id="stTabs">
+                  <button class="on" data-v="resumo">Resumo</button>
+                  <button data-v="conversas">Conversas</button>
+                  <button data-v="horarios">Horários</button>
+                  <button data-v="palavras">Palavras</button>
+                  <button data-v="conta">Conta</button>
+                </div>
+                <small class="stQuando" id="stQuando"></small>
+              </div>
+              <div class="stPanel" id="stPanel"></div>
+            </div>
           </section>
 
           <!-- ================= AMIGOS E PVs ================= -->
@@ -478,11 +530,28 @@
                 <div><b id="profGuilds">–</b><span>servidores</span></div>
                 <div><b id="profAge">–</b><span>de conta</span></div>
               </div>
-              <p class="section">Selos</p>
-              <div class="profBadges" id="profBadges"></div>
               <p class="section">Contas conectadas</p>
               <div class="profConns" id="profConns"></div>
               <p class="hint" id="profHint"></p>
+            </div>
+            <div class="card" id="cardNitro">
+              <div class="cardHead">
+                <b>Insígnias, Nitro e impulso</b>
+                <small>Cada insígnia, quando sobe de nível, qual vem depois e quando o Nitro renova</small>
+              </div>
+              <div class="nitroOut" id="nitroOut"><p class="profNone">Abra esta página com a conta conectada.</p></div>
+            </div>
+            <div class="card" id="cardBadges">
+              <div class="cardHead">
+                <b>Insígnias de alguém</b>
+                <small>Cole o ID de uma pessoa pra ver as insígnias, o Nitro e o impulso dela</small>
+              </div>
+              <div class="inputRow">
+                <input id="bdgId" placeholder="ID da pessoa" inputmode="numeric" autocomplete="off" />
+                <button class="ghost small" id="bdgGo">Ver</button>
+              </div>
+              <div class="bdgOut" id="bdgOut" hidden></div>
+              <p class="hint" id="bdgMsg"></p>
             </div>
           </section>
 
@@ -513,6 +582,22 @@
               </div>
               <button class="primary" id="bkGo">Fazer backup</button>
               <p class="hint" id="bkMsg"></p>
+            </div>
+            <div class="card" id="cardSrvBackup">
+              <div class="cardHead">
+                <b>Backup de servidor</b>
+                <small>Salva cargos, categorias, canais, permissões, emojis e figurinhas. Não muda nada no servidor.</small>
+              </div>
+              <div class="inputRow">
+                <select id="sbGuild"><option value="">Carregando servidores…</option></select>
+                <button class="ghost small" id="sbReload" title="Recarregar a lista">↻</button>
+              </div>
+              <div class="switchRow">
+                <div><b>Baixar ícone, banner, emojis e figurinhas</b><small>Ficam nas subpastas imagens, emojis e figurinhas</small></div>
+                <label class="toggle"><input type="checkbox" id="sbImgs" checked /><span></span></label>
+              </div>
+              <button class="primary" id="sbGo">Fazer backup do servidor</button>
+              <p class="hint" id="sbMsg">Usa a pasta de destino do cartão de cima. Sai um servidor.json (tudo) e um resumo.html pra ler.</p>
             </div>
             <div class="card" id="cardExport">
               <div class="cardHead">
@@ -944,6 +1029,8 @@
   <script src="js/vpn/estado.js"></script>
   <script src="js/vpn/ui.js"></script>
   <script src="js/13-eventos.js"></script>
+  <script src="js/15-insignias-servidor.js"></script>
+  <script src="js/16-estatisticas-nitro.js"></script>
   <script src="sons.js"></script>
   <script src="temas-completos.js"></script>
 </body>

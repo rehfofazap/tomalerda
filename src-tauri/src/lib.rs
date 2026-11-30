@@ -7,9 +7,11 @@
 //! - `icone`    ícone do app que acompanha o tema
 //! - `vpn`      aba VPN (WireSock + Proton)
 
+mod analise;
 mod atalhos;
 mod discord;
 mod extras;
+mod servidor;
 mod icone;
 mod update;
 mod vault;
@@ -184,6 +186,12 @@ pub fn run() {
             extras::backup_messages,
             extras::my_profile,
             extras::export_list,
+            extras::user_badges,
+            servidor::listar_servidores,
+            servidor::backup_servidor,
+            analise::analisar_pacote,
+            analise::analisar_conta,
+            extras::minhas_insignias,
             // VPN
             vpn::vpn_info,
             vpn::vpn_open_wiresock_site,

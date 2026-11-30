@@ -37,11 +37,11 @@
 .vPane.on { display: block; animation: fade .25s ease; }
 
 /* ---- campos ---- */
-.vFilters select, .vAdd select {
+.vFilters select, .vAdd select, #sbGuild {
   background: var(--field); border: 1px solid var(--line); color: var(--text); border-radius: 12px;
   padding: 11px 12px; font: inherit; font-size: 13px; color-scheme: dark; min-width: 0;
 }
-.vFilters select:focus, .vAdd select:focus { outline: none; border-color: var(--glow); box-shadow: 0 0 0 3px var(--soft); }
+.vFilters select:focus, .vAdd select:focus, #sbGuild:focus { outline: none; border-color: var(--glow); box-shadow: 0 0 0 3px var(--soft); }
 .vFilters { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .vChips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .vRange { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: 12.5px; color: var(--dim); }
@@ -179,3 +179,189 @@
 /* "Quer outro país?": aparece enquanto só há a WARP */
 .vCountries { margin: 12px 0; padding: 12px 16px; border: 1px dashed var(--line); border-radius: 16px; }
 .vCountries[hidden] { display: none; }
+
+/* ---------- insígnias com ícone ---------- */
+.profChip.bdg { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 7px; }
+.profChip.bdg img { width: 20px; height: 20px; object-fit: contain; flex: none; }
+.profChip.bdg.nitro { border-color: color-mix(in srgb, #ff73fa 45%, transparent); }
+.profChip.bdg.boost { border-color: color-mix(in srgb, #ff6bfa 30%, #7a5cff 40%); }
+.bdgOut { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.bdgWho { display: flex; align-items: center; gap: 12px; }
+.bdgWho b { display: block; font-size: 15px; }
+.bdgWho small { color: var(--dim); font-size: 12px; }
+.bdgAv { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; }
+.bdgAv.vazio { display: grid; place-items: center; background: var(--field); font-weight: 700; text-transform: uppercase; }
+.bdgBio { margin: 0; font-size: 12.5px; color: var(--muted); white-space: pre-wrap; }
+
+/* ---------- backup de servidor ---------- */
+#sbGuild { flex: 1; min-width: 0; }
+
+/* ---------- análise do pacote ---------- */
+.pkgStats { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+.pkStats { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin: 0; }
+.pkStats div { flex-direction: column; gap: 2px; align-items: flex-start; }
+.pkPeriodo { margin: 0; }
+.pkBox { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--glass); min-width: 0; }
+.pkBox h4 { margin: 0 0 10px; font-size: 13px; font-weight: 700; }
+.pkGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.pkBars { display: flex; align-items: flex-end; gap: 3px; height: 120px; }
+.pkBars div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+.pkBars i { width: 100%; border-radius: 4px 4px 1px 1px; background: var(--grad, var(--a2)); opacity: .9; transition: opacity .15s; }
+.pkBars div:hover i { opacity: 1; filter: brightness(1.15); }
+.pkBars span { font-size: 10px; color: var(--dim); height: 12px; white-space: nowrap; }
+.pkRank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; counter-reset: pk; }
+.pkRank li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(40px, 1fr) auto auto; align-items: center; gap: 8px; font-size: 12.5px; counter-increment: pk; }
+.pkRank .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pkRank .nm::before { content: counter(pk) ". "; color: var(--dim); }
+.pkRank .bar { height: 7px; border-radius: 99px; background: var(--field); overflow: hidden; }
+.pkRank .bar i { display: block; height: 100%; border-radius: inherit; background: var(--grad, var(--a2)); }
+.pkRank b { font-variant-numeric: tabular-nums; font-size: 12px; }
+.pkWords { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; line-height: 1.3; }
+.pkWords span { font-weight: 600; }
+.pkEmojis { display: flex; flex-wrap: wrap; gap: 8px; }
+.pkEmojis span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--line); font-size: 17px; }
+.pkEmojis span.cus { font-size: 12.5px; }
+.pkEmojis small { font-size: 11px; color: var(--dim); }
+.pkFatos { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+.pkMaior { margin: 0; padding: 8px 12px; border-left: 3px solid var(--a2); font-size: 13px; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
+
+/* ---------- aba Estatísticas ---------- */
+.stFonte { margin-bottom: 12px; }
+#stConta .checks, #stPacote .checks { margin: 0 0 12px; }
+#stPacote input { margin-bottom: 10px; }
+.stProg { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.stBar { height: 8px; border-radius: 99px; background: var(--field); overflow: hidden; }
+.stBar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--grad, var(--a2)); transition: width .4s ease; }
+.stProg small { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stOut { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+.stHead { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.stTabs { flex: 1 1 auto; }
+.stQuando { font-size: 11.5px; color: var(--dim); padding-left: 4px; }
+.stPanel { display: flex; flex-direction: column; gap: 12px; animation: stEntra .25s ease; }
+@keyframes stEntra { from { opacity: 0; transform: translateY(4px); } }
+.pkBox h4 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pkBox h4 small { font-size: 11px; font-weight: 500; color: var(--dim); }
+.pkRank small { font-size: 11px; color: var(--dim); min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- insígnias, Nitro e impulso ---------- */
+.nitroOut { display: flex; flex-direction: column; gap: 12px; }
+.nxBloco { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--glass); display: flex; flex-direction: column; gap: 10px; }
+.nxBloco > b { font-size: 13px; }
+.nxTopo { display: flex; align-items: center; gap: 12px; }
+.nxTopo > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nxTopo b { font-size: 14.5px; }
+.nxTopo small { font-size: 12px; color: var(--dim); }
+.nxTopo img, .nxSemIco { width: 34px; height: 34px; object-fit: contain; flex: none; }
+.nxSemIco { border-radius: 50%; background: var(--field); }
+.nxPill { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--field); color: var(--dim); white-space: nowrap; }
+.nxPill.ok { background: color-mix(in srgb, #3ba55d 18%, transparent); color: #4fc97a; }
+.nxPill.aviso { background: color-mix(in srgb, #f0b232 18%, transparent); color: #f0b232; }
+.nxPill.ruim { background: color-mix(in srgb, #ed4245 18%, transparent); color: #ff6b6e; }
+.nxNivel { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.nxBar { height: 8px; border-radius: 99px; background: var(--field); overflow: hidden; }
+.nxBar i { display: block; height: 100%; border-radius: inherit; background: var(--grad, var(--a2)); }
+.nxFatos { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.nxBadges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.nxBadges li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--field); min-width: 0; }
+.nxBadges li img, .nxBadges li .nxSemIco { width: 26px; height: 26px; flex: none; }
+.nxBadges li div { display: flex; flex-direction: column; min-width: 0; }
+.nxBadges li b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+.nxBadges li small { font-size: 11.5px; color: var(--dim); }
+.nxLista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.nxLista li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--field); font-size: 12.5px; }
+.nxLista small { color: var(--dim); text-align: right; }
+/* ================= v2 do visual: estatísticas e Nitro ================= */
+@keyframes stSobe { from { opacity: 0; transform: translateY(6px); } }
+@keyframes stCresce { from { transform: scaleY(0); } }
+@keyframes stEnche { from { transform: scaleX(0); } }
+@keyframes nxPulsa { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 55%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
+
+/* destaque do resumo */
+.stHero { display: flex; align-items: stretch; gap: 12px; padding: 18px 20px; border-radius: 18px; border: 1px solid var(--line);
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--a2) 22%, transparent), transparent 60%), var(--glass); animation: stSobe .35s ease; }
+.stHeroNum { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.stHeroNum small { font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.stHeroNum b { font-size: 42px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+  background: var(--grad, var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stHeroNum span { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.stHeroMini { display: flex; gap: 8px; align-items: center; }
+.stHeroMini div { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 74px; padding: 10px 8px; border-radius: 14px; background: var(--field); }
+.stHeroMini b { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stHeroMini span { font-size: 11px; color: var(--dim); }
+
+/* curiosidades em cartões */
+.stFatos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.stFatos div { display: flex; flex-direction: column; gap: 2px; padding: 11px 12px; border-radius: 12px; background: var(--field); min-width: 0;
+  animation: stSobe .35s ease backwards; animation-delay: var(--d, 0ms); transition: transform .2s ease; }
+.stFatos div:hover { transform: translateY(-2px); }
+.stFatos .ico { font-size: 18px; line-height: 1; margin-bottom: 4px; }
+.stFatos b { font-size: 16px; font-weight: 700; color: var(--a2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stFatos small { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+/* abas */
+.stTabs button { transition: color .2s, background .2s; }
+
+/* gráficos de barra */
+.pkBars { height: 140px; padding-top: 18px; }
+.pkBars i { position: relative; }
+.pkBars i { transform-origin: bottom; animation: stCresce .5s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: var(--d, 0ms); opacity: .55; }
+.pkBars div.top i { opacity: 1; box-shadow: 0 0 14px -2px var(--glow, var(--a2)); }
+.pkBars em { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--a2); white-space: nowrap; }
+
+/* rankings com pódio */
+.pkRank li { grid-template-columns: 22px minmax(0, 2fr) minmax(28px, .8fr) auto auto; padding: 4px 6px; border-radius: 10px; animation: stSobe .3s ease backwards; animation-delay: var(--d, 0ms); transition: background .15s; }
+.pkRank li:hover { background: var(--field); }
+.pkRank .nm::before { content: none; }
+.pkRank .nm { display: flex; align-items: center; gap: 8px; }
+.pkRank .nm > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pkRank .ini { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  background: color-mix(in srgb, var(--c) 28%, transparent); color: var(--c); }
+.pkRank .pos { font-size: 11px; font-weight: 700; color: var(--dim); text-align: center; }
+.pkRank li.pod .pos { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #1a1205; }
+.pkRank li.p1 .pos { background: linear-gradient(135deg, #ffe082, #f2b632); }
+.pkRank li.p2 .pos { background: linear-gradient(135deg, #eef1f5, #a9b3bf); }
+.pkRank li.p3 .pos { background: linear-gradient(135deg, #f1b98c, #c07a45); }
+.pkRank .bar i { transform-origin: left; animation: stEnche .6s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: var(--d, 0ms); }
+.pkWords span { transition: color .15s; cursor: default; }
+.pkWords span:nth-child(3n+1) { color: var(--a2); }
+.pkWords span:nth-child(3n+2) { opacity: .85; }
+.pkWords span:hover { color: var(--a2); }
+.pkEmojis span { transition: transform .15s; }
+.pkEmojis span:hover { transform: scale(1.08); }
+
+/* Nitro e impulso */
+.nxBloco { animation: stSobe .35s ease; }
+.nxNitro { background: radial-gradient(130% 120% at 100% 0%, color-mix(in srgb, #7f6bff 20%, transparent), transparent 55%), var(--glass); }
+.nxBoost { background: radial-gradient(130% 120% at 100% 0%, color-mix(in srgb, #ff73fa 18%, transparent), transparent 55%), var(--glass); }
+.nxTopo img { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .35)); }
+.nxNivel { flex-direction: row; align-items: center; gap: 14px; }
+.nxNivelTxt { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.nxNivel .nxBar i { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, transparent), var(--c)); transform-origin: left; animation: stEnche .8s cubic-bezier(.2, .8, .2, 1); }
+.nxConta { flex: none; min-width: 78px; padding: 8px 10px; border-radius: 14px; text-align: center; display: flex; flex-direction: column;
+  background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.nxConta b { font-size: 26px; line-height: 1; font-weight: 800; color: var(--c); font-variant-numeric: tabular-nums; }
+.nxConta small { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.nxTrilha { display: grid; grid-template-columns: repeat(var(--n), 1fr); position: relative; padding-top: 2px; }
+.nxTrilha::before { content: ""; position: absolute; left: calc(50% / var(--n)); right: calc(50% / var(--n)); top: 8px; height: 2px; background: var(--line-2, var(--line)); }
+.nxDeg { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.nxDeg i { width: 14px; height: 14px; border-radius: 50%; background: var(--field); border: 2px solid var(--line-2, var(--line)); z-index: 1; transition: transform .2s; }
+.nxDeg.feito i { background: var(--c); border-color: var(--c); box-shadow: 0 0 10px -1px var(--c); }
+.nxDeg.prox i { border-color: var(--c); animation: nxPulsa 1.8s ease-in-out infinite; }
+.nxDeg:hover i { transform: scale(1.25); }
+.nxDeg span { font-size: 10.5px; font-weight: 600; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.nxDeg.feito span, .nxDeg.prox span { color: var(--text); }
+.nxDeg small { font-size: 9.5px; color: var(--dim); }
+.nxBadges li { transition: transform .2s ease, background .2s; animation: stSobe .3s ease backwards; }
+.nxBadges li:hover { transform: translateY(-2px); }
+.nxBadges li img { filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .3)); }
+@media (prefers-reduced-motion: reduce) { .stPanel *, .nitroOut * { animation: none !important; } }
+
+/* ícones próprios das curiosidades */
+.stFatos .ico { --cor: hsl(var(--h, 330) 85% 66%); width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 6px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--cor) 26%, transparent), color-mix(in srgb, var(--cor) 8%, transparent));
+  border: 1px solid color-mix(in srgb, var(--cor) 32%, transparent); font-size: 0; }
+.stFatos .ico svg { width: 21px; height: 21px; fill: none; stroke: var(--cor); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.stFatos .ico .f { fill: color-mix(in srgb, var(--cor) 30%, transparent); stroke: none; }
+.stFatos .ico .p { fill: var(--cor); stroke: none; }
+.stFatos div:hover .ico svg { transform: scale(1.12) rotate(-6deg); }
+.nxConta.max b svg { width: 24px; height: 24px; fill: var(--c); filter: drop-shadow(0 0 6px var(--c)); }

@@ -373,7 +373,7 @@
   // ícones do XP (os que o usuário mandou, recortados em src/temas/xp)
   const XPI = {
     home: "computador", dm: "pastaaberta", servers: "rede", keyword: "busca", media: "imagem", package: "documentos",
-    perfil: "contas", friends: "usuarios", leave: "locais", backup: "cd", hypesquad: "dados",
+    perfil: "contas", stats: "painel", friends: "usuarios", leave: "locais", backup: "cd", hypesquad: "dados",
     vpn: "globo", idle: "mouse", prefs: "config", look: "pincel", whitelist: "seguranca", settings: "chaves",
     ajuda: "ajuda", desligar: "desligar", lixeira: "lixeira", internet: "ie",
   };

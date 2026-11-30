@@ -260,7 +260,7 @@ fn non_empty(v: &Option<String>) -> Option<String> {
         .filter(|s| !s.is_empty())
 }
 
-async fn sleep_cancellable(d: Duration, cancel: &AtomicBool) -> Result<(), String> {
+pub(crate) async fn sleep_cancellable(d: Duration, cancel: &AtomicBool) -> Result<(), String> {
     let step = Duration::from_millis(200);
     let mut left = d;
     while !left.is_zero() {
@@ -363,6 +363,22 @@ impl Client {
         }
     }
 
+    /// Busca de mensagens (a resposta 202 = "ainda indexando" espera e tenta de novo).
+    pub(crate) async fn search_value(&self, url: &str, cancel: &AtomicBool) -> Result<Value, String> {
+        for _ in 0..8 {
+            let (status, body) = self.send(Method::GET, url, cancel).await?;
+            if status == StatusCode::ACCEPTED {
+                let wait = retry_after(&body).unwrap_or(2.0);
+                sleep_cancellable(Duration::from_secs_f64(wait.clamp(1.0, 15.0)), cancel).await?;
+                continue;
+            }
+            if !status.is_success() {
+                return Err(format!("HTTP {}: {}", status.as_u16(), discord_error(&body)));
+            }
+            return serde_json::from_str(&body).map_err(|e| format!("Resposta inesperada da busca: {e}"));
+        }
+        Err("O Discord ainda está indexando essa conversa.".into())
+    }
     pub(crate) async fn get_json<T: DeserializeOwned>(&self, url: &str, cancel: &AtomicBool) -> Result<T, String> {
         let (status, body) = self.send(Method::GET, url, cancel).await?;
         if !status.is_success() {
@@ -1269,17 +1285,17 @@ impl Job {
 // ---------------------------------------------------------------------------
 
 #[derive(Default)]
-struct PkgChannel {
-    kind: u8,
-    label: String,
-    recipients: Vec<String>,
-    msgs: Vec<PkgMsg>,
+pub(crate) struct PkgChannel {
+    pub(crate) kind: u8,
+    pub(crate) label: String,
+    pub(crate) recipients: Vec<String>,
+    pub(crate) msgs: Vec<PkgMsg>,
 }
 
-struct PkgMsg {
-    id: String,
-    content: String,
-    has_attachments: bool,
+pub(crate) struct PkgMsg {
+    pub(crate) id: String,
+    pub(crate) content: String,
+    pub(crate) has_attachments: bool,
 }
 
 /// messages/c<ID>/{channel.json,messages.json,messages.csv} ou messages/index.json
@@ -1350,7 +1366,7 @@ fn parse_csv(text: &str) -> Vec<Vec<String>> {
     rows
 }
 
-fn read_package(path: &str) -> Result<HashMap<String, PkgChannel>, String> {
+pub(crate) fn read_package(path: &str) -> Result<HashMap<String, PkgChannel>, String> {
     let p = std::path::Path::new(path.trim().trim_matches('"'));
     let mut files: Vec<(String, String, String)> = Vec::new();
 

@@ -18,11 +18,11 @@ const MAX_MESSAGES: usize = 500_000;
 const MAX_MEDIA_BYTES: u64 = 100 * 1024 * 1024;
 const DISCORD_EPOCH_MS: i64 = 1_420_070_400_000;
 
-fn now_secs() -> u64 {
+pub(crate) fn now_secs() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
-fn dir_ok(p: &str) -> Result<PathBuf, String> {
+pub(crate) fn dir_ok(p: &str) -> Result<PathBuf, String> {
     let d = PathBuf::from(p);
     if p.trim().is_empty() || !d.is_dir() {
         return Err("Escolha uma pasta que exista.".into());
@@ -30,11 +30,11 @@ fn dir_ok(p: &str) -> Result<PathBuf, String> {
     Ok(d)
 }
 
-fn s<'a>(v: &'a Value, k: &str) -> &'a str {
+pub(crate) fn s<'a>(v: &'a Value, k: &str) -> &'a str {
     v.get(k).and_then(Value::as_str).unwrap_or("")
 }
 
-fn html_escape(t: &str) -> String {
+pub(crate) fn html_escape(t: &str) -> String {
     t.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
@@ -326,6 +326,176 @@ pub async fn my_profile(token: String, is_bot: bool) -> Result<Profile, String> 
 }
 
 // ---------------------------------------------------------------------------
+// Insígnias (com os ícones oficiais do CDN do Discord)
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize)]
+pub struct Badge {
+    pub id: String,
+    pub description: String,
+    pub icon_url: Option<String>,
+    pub link: Option<String>,
+}
+
+#[derive(Serialize)]
+pub struct BadgeProfile {
+    pub id: String,
+    pub username: String,
+    pub global_name: Option<String>,
+    pub avatar_url: Option<String>,
+    pub badges: Vec<Badge>,
+    /// Nitro desde (ISO), se o perfil mostrar
+    pub premium_since: Option<String>,
+    /// Impulsionando servidores desde (ISO)
+    pub boost_since: Option<String>,
+    pub created_ms: i64,
+    pub bio: Option<String>,
+    /// false = o perfil completo não veio (bot ou sem acesso); só os selos públicos
+    pub full: bool,
+}
+
+/// Ícone de insígnia só se o hash for limpo (vira URL do CDN do Discord).
+fn badge_icon(hash: &str) -> Option<String> {
+    (!hash.is_empty() && hash.len() <= 64 && hash.bytes().all(|b| b.is_ascii_alphanumeric()))
+        .then(|| format!("https://cdn.discordapp.com/badge-icons/{hash}.png"))
+}
+
+fn opt_str(v: &Value, k: &str) -> Option<String> {
+    v.get(k).and_then(Value::as_str).filter(|s| !s.is_empty()).map(String::from)
+}
+
+#[tauri::command]
+pub async fn user_badges(token: String, is_bot: bool, user_id: String) -> Result<BadgeProfile, String> {
+    let id = user_id.trim().to_string();
+    if !is_snowflake(&id) {
+        return Err("O ID tem só números (15 a 21).".into());
+    }
+    let c = Client::new(&token, is_bot, None)?;
+    let never = AtomicBool::new(false);
+    let avatar = |u: &Value| opt_str(u, "avatar").map(|h| format!("https://cdn.discordapp.com/avatars/{}/{h}.png?size=128", s(u, "id")));
+
+    // perfil completo (conta de usuário): traz as insígnias com ícone, Nitro e impulso
+    if !is_bot {
+        let url = format!("{API}/users/{id}/profile?with_mutual_guilds=false&with_mutual_friends=false");
+        if let Ok(p) = c.get_json::<Value>(&url, &never).await {
+            let u = p.get("user").cloned().unwrap_or(Value::Null);
+            let badges = p
+                .get("badges")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .map(|b| Badge {
+                    id: s(b, "id").into(),
+                    description: s(b, "description").into(),
+                    icon_url: badge_icon(s(b, "icon")),
+                    link: opt_str(b, "link").filter(|l| l.starts_with("https://")),
+                })
+                .collect();
+            return Ok(BadgeProfile {
+                username: s(&u, "username").into(),
+                global_name: opt_str(&u, "global_name"),
+                avatar_url: avatar(&u),
+                badges,
+                premium_since: opt_str(&p, "premium_since"),
+                boost_since: opt_str(&p, "premium_guild_since"),
+                created_ms: created_ms(&id),
+                bio: p.get("user_profile").and_then(|x| opt_str(x, "bio")).or_else(|| opt_str(&u, "bio")),
+                full: true,
+                id,
+            });
+        }
+    }
+    // sem o perfil completo: só os selos públicos (sem ícone)
+    let u: Value = c.get_json(&format!("{API}/users/{id}"), &never).await?;
+    let flags = u.get("public_flags").and_then(Value::as_u64).unwrap_or(0);
+    Ok(BadgeProfile {
+        username: s(&u, "username").into(),
+        global_name: opt_str(&u, "global_name"),
+        avatar_url: avatar(&u),
+        badges: badges_from(flags).into_iter().map(|n| Badge { id: n.clone(), description: n, icon_url: None, link: None }).collect(),
+        premium_since: None,
+        boost_since: None,
+        created_ms: created_ms(&id),
+        bio: None,
+        full: false,
+        id,
+    })
+}
+
+/// Tudo sobre as SUAS insígnias, Nitro e impulsos. Só leitura.
+/// As contas de "quando sobe de nível" ficam no JS (js/16-nitro.js).
+#[tauri::command]
+pub async fn minhas_insignias(token: String, is_bot: bool) -> Result<Value, String> {
+    if is_bot {
+        return Err("Bots não têm Nitro nem insígnias de perfil.".into());
+    }
+    let c = Client::new(&token, false, None)?;
+    let never = AtomicBool::new(false);
+    let me: Value = c.get_json(&format!("{API}/users/@me"), &never).await?;
+    let id = s(&me, "id").to_string();
+    let perfil: Value = c
+        .get_json(&format!("{API}/users/{id}/profile?with_mutual_guilds=false&with_mutual_friends=false"), &never)
+        .await
+        .unwrap_or(Value::Null);
+    let badges: Vec<Value> = perfil
+        .get("badges")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|b| json!({ "id": s(b, "id"), "description": s(b, "description"), "icon_url": badge_icon(s(b, "icon")) }))
+        .collect();
+
+    // assinatura do Nitro: quando renova / vence (premium = type 1)
+    let subs: Vec<Value> = c.get_json(&format!("{API}/users/@me/billing/subscriptions"), &never).await.unwrap_or_default();
+    let assinatura = subs
+        .iter()
+        .filter(|x| x.get("type").and_then(Value::as_u64) == Some(1))
+        .min_by_key(|x| x.get("status").and_then(Value::as_u64).unwrap_or(9))
+        .map(|x| {
+            json!({
+                "status": x.get("status"),
+                "inicio_periodo": opt_str(x, "current_period_start"),
+                "fim_periodo": opt_str(x, "current_period_end"),
+                "cancelada_em": opt_str(x, "canceled_at"),
+                "teste_ate": opt_str(x, "trial_ends_at"),
+                "criada": opt_str(x, "created_at"),
+            })
+        });
+
+    // impulsos: em quais servidores e quando cada um pode ser trocado
+    let slots: Vec<Value> = c.get_json(&format!("{API}/users/@me/guilds/premium/subscription-slots"), &never).await.unwrap_or_default();
+    let guilds: Vec<Value> = if slots.is_empty() {
+        Vec::new()
+    } else {
+        c.get_json(&format!("{API}/users/@me/guilds?limit=200"), &never).await.unwrap_or_default()
+    };
+    let nome_guild = |gid: &str| guilds.iter().find(|g| s(g, "id") == gid).map(|g| s(g, "name").to_string());
+    let impulsos: Vec<Value> = slots
+        .iter()
+        .map(|sl| {
+            let sub = sl.get("premium_guild_subscription").filter(|v| !v.is_null());
+            let gid = sub.map(|v| s(v, "guild_id").to_string()).unwrap_or_default();
+            json!({
+                "servidor": if gid.is_empty() { None } else { Some(nome_guild(&gid).unwrap_or_else(|| "Servidor que você saiu".into())) },
+                "troca_em": opt_str(sl, "cooldown_ends_at"),
+                "cancelado": sl.get("canceled").and_then(Value::as_bool).unwrap_or(false),
+            })
+        })
+        .collect();
+
+    Ok(json!({
+        "id": id,
+        "premium_type": me.get("premium_type").and_then(Value::as_u64).unwrap_or(0),
+        "badges": badges,
+        "premium_since": opt_str(&perfil, "premium_since"),
+        "boost_since": opt_str(&perfil, "premium_guild_since"),
+        "assinatura": assinatura,
+        "impulsos": impulsos,
+        "created_ms": created_ms(&id),
+    }))
+}
+
+// ---------------------------------------------------------------------------
 // Exportar listas (amigos e servidores)
 // ---------------------------------------------------------------------------
 
@@ -386,6 +556,13 @@ mod tests {
     fn badges_and_age() {
         assert_eq!(badges_from(64 | 4194304), vec!["HypeSquad Bravery", "Desenvolvedor ativo"]);
         assert_eq!(created_ms("175928847299117063"), 1_462_015_105_796);
+    }
+
+    #[test]
+    fn badge_icons_only_clean_hashes() {
+        assert_eq!(badge_icon("2ba85e8026a8614b640c2837bcdfe21b").as_deref(), Some("https://cdn.discordapp.com/badge-icons/2ba85e8026a8614b640c2837bcdfe21b.png"));
+        assert_eq!(badge_icon("../x"), None);
+        assert_eq!(badge_icon(""), None);
     }
 
     #[test]

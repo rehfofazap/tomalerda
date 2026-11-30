@@ -635,7 +635,7 @@
 /* ================= ícones XP, área de trabalho e entrada (v2) ================= */
 .xpNavIco { display: none; }
 [data-theme="xp"] .navItem > .xpNavIco { display: block; width: 18px; height: 18px; flex: none; object-fit: contain; }
-[data-theme="xp"] .navItem > i { display: none; }
+[data-theme="xp"] .navItem > :is(i, svg) { display: none; }
 .xi { object-fit: contain; flex: none; }
 .xpStartL button .ic:has(.xi) { background: none; box-shadow: none; }
 .xpStartL button .ic .xi { width: 30px; height: 30px; border-radius: 0; }
@@ -715,3 +715,24 @@
 [data-theme="xp"] .gateAjuda:hover { filter: brightness(1.12); }
 [data-theme="xp"] .gateNovaCorpo > .gateRow { margin: 8px 0 0; }
 [data-theme="xp"].xpFundoFoto body::before { background: #3a7ed6 url("temas/xp/fundo.webp") center / cover no-repeat; }
+/* gráficos da análise do pacote no XP: azul do Luna (o --grad do tema é claro demais) */
+[data-theme="xp"] :is(.pkBars i, .pkRank .bar i) { background: linear-gradient(180deg, #6b9bf5, #2257cf); }
+[data-theme="xp"][data-cor="1"] :is(.pkBars i, .pkRank .bar i) { background: linear-gradient(180deg, #a4b97a, #6f8a3c); }
+[data-theme="xp"][data-cor="2"] :is(.pkBars i, .pkRank .bar i) { background: linear-gradient(180deg, #a9b5cc, #6b7d9c); }
+[data-theme="xp"] .pkRank .bar { background: #fff; border: 1px solid #7f9db9; border-radius: 0; height: 9px; }
+[data-theme="xp"] .pkRank .bar i { border-radius: 0; }
+[data-theme="xp"] .pkBox { background: #fff; border-color: #d6d3c6; border-radius: 4px; }
+[data-theme="xp"] :is(.stBar i, .nxBar i) { background: linear-gradient(180deg, #6b9bf5, #2257cf); border-radius: 0; }
+[data-theme="xp"] :is(.stBar, .nxBar) { background: #fff; border: 1px solid #7f9db9; border-radius: 0; }
+[data-theme="xp"] .nxBloco { background: #fff; border-color: #d6d3c6; border-radius: 4px; }
+[data-theme="xp"] :is(.nxBadges li, .nxLista li) { background: #f4f3ee; border-radius: 3px; }
+[data-theme="xp"] .stHead { background: #fff; padding: 4px 0; }
+[data-theme="xp"] :is(.stHero, .nxNitro, .nxBoost) { background: #fff; border: 1px solid #d6d3c6; border-radius: 4px; }
+[data-theme="xp"] .stHeroNum b { background: none; color: #1f4fb4; }
+[data-theme="xp"] :is(.stHeroMini div, .stFatos div) { background: #f4f3ee; border-radius: 3px; }
+[data-theme="xp"] .stFatos b { color: #1f4fb4; }
+[data-theme="xp"] .pkBars i { opacity: .75; }
+[data-theme="xp"] .nxNivel .nxBar i { background: linear-gradient(180deg, #6b9bf5, #2257cf); }
+[data-theme="xp"] .nxConta { border-radius: 3px; }
+[data-theme="xp"] .stFatos .ico { border-radius: 3px; background: #fff; }
+[data-theme="xp"] .stFatos .ico { --cor: hsl(var(--h, 220) 72% 42%); }

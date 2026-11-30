@@ -33,9 +33,8 @@
       $("profFriends").textContent = p.friends ?? "–";
       $("profGuilds").textContent = p.guilds ?? "–";
       $("profAge").textContent = ageText(p.created_ms);
-      $("profBadges").innerHTML = p.badges.length
-        ? p.badges.map((b) => `<span class="profChip">${esc(b)}</span>`).join("")
-        : `<span class="profNone">Nenhum selo.</span>`;
+      // insígnias, Nitro e impulso: cartão próprio (js/16-estatisticas-nitro.js)
+      window.tmNitro?.();
       $("profConns").innerHTML = p.connections.length
         ? p.connections.map((c) => `<span class="profChip">${esc(c.kind)} · ${esc(c.name)}${c.verified ? " ✓" : ""}</span>`).join("")
         : `<span class="profNone">${isBot() ? "Bots não têm contas conectadas." : "Nenhuma conta conectada."}</span>`;
