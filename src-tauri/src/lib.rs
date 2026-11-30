@@ -7,6 +7,7 @@
 //! - `icone`    ícone do app que acompanha o tema
 //! - `vpn`      aba VPN (WireSock + Proton)
 
+mod atalhos;
 mod discord;
 mod extras;
 mod icone;
@@ -175,6 +176,8 @@ pub fn run() {
             vault::forget_account,
             // app
             icone::set_theme_icon,
+            atalhos::abrir_programa,
+            atalhos::navegador_padrao,
             update::check_update,
             update::install_update,
             // extras de conta

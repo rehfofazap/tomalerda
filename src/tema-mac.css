@@ -49,6 +49,8 @@
 .macMenu > button.appName { font-weight: 700; }
 .macMenu > button.logoBtn { padding: 0 9px; }
 .macMenu > button.logoBtn img { width: 15px; height: 15px; border-radius: 4px; }
+.macMenu > button.logoBtn .maca { display: block; width: 14px; height: 16px; margin-top: -2px; background: currentColor;
+  -webkit-mask: url("temas/mac/maca.png") center / contain no-repeat; mask: url("temas/mac/maca.png") center / contain no-repeat; }
 .macMenu > button:hover, .macMenu > button.open, .macStatus > button:hover, .macStatus > button.open { background: rgba(255, 255, 255, .16); }
 .macStatus svg { width: 16px; height: 16px; stroke-width: 1.7; }
 .macStatus .on svg { fill: currentColor; fill-opacity: .25; }
@@ -330,3 +332,45 @@
   --w1: rgba(214, 172, 124, .4); --w2: rgba(160, 122, 92, .34); --w3: rgba(122, 96, 76, .46); --w4: #2f2a25; --w5: #1f1b18; --w6: #14110f; --mwin: #201d1a; --mtop: #2b2723; --mside: rgba(56, 50, 44, .64);
   --glow: rgba(177, 157, 131, .3);
 }
+/* ---------- tela de bloqueio estilo Mac (v2): paisagem, hora no alto, conta pequena embaixo ---------- */
+[data-theme="macos"] .gate {
+  background: #2f4f7a url("temas/mac/bloqueio.svg") center / cover no-repeat;
+  -webkit-backdrop-filter: none; backdrop-filter: none; padding-bottom: 7vh;
+}
+[data-theme="macos"] .gate::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .12), transparent 30%, transparent 70%, rgba(0, 0, 0, .25)); pointer-events: none; }
+[data-theme="macos"] body.locked .macMenu > button:not(.logoBtn) { visibility: hidden; }
+[data-theme="macos"] .macLock { top: 7vh; z-index: 1; }
+.macLock .t { font-size: 104px; font-weight: 600; letter-spacing: -2px; color: rgba(255, 255, 255, .88); }
+[data-theme="macos"] .gateBox { width: 260px; position: relative; z-index: 1; }
+[data-theme="macos"] .gatePic { width: 48px; height: 48px; box-shadow: 0 3px 12px rgba(0, 0, 0, .35); }
+[data-theme="macos"] .gateLogo { font-size: 14px; text-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+[data-theme="macos"] .gateHead { gap: 6px; }
+[data-theme="macos"] .gateSub { display: none; }
+[data-theme="macos"] .gateNova { display: block; margin-top: 10px; }
+[data-theme="macos"] .gateNovaCorpo { display: grid; grid-template-columns: 1fr auto auto; column-gap: 6px; align-items: center; }
+[data-theme="macos"] .gateNovaCorpo > .gateField { height: 26px; padding: 0 4px 0 11px; background: rgba(255, 255, 255, .22); }
+[data-theme="macos"] .gateNovaCorpo > .gateField input { font-size: 12px; }
+[data-theme="macos"] .gateEye { width: 20px; height: 20px; }
+[data-theme="macos"] .gateEye svg { width: 14px; height: 14px; }
+[data-theme="macos"] .gateNovaCorpo > .gateEnter { width: 26px; height: 26px; padding: 0; gap: 0; font-size: 0; justify-content: center; align-items: center; margin: 0; border-radius: 50%; }
+[data-theme="macos"] .gateNovaCorpo > .gateEnter svg { width: 14px; height: 14px; }
+[data-theme="macos"] .gateAjuda {
+  width: 20px; height: 20px; padding: 0; border-radius: 50%; justify-content: center; align-items: center;
+  border: 1.5px solid rgba(255, 255, 255, .75); background: none; color: rgba(255, 255, 255, .9); font: 600 12px var(--mac-font, system-ui);
+}
+[data-theme="macos"] .gateAjuda:hover { background: rgba(255, 255, 255, .18); }
+[data-theme="macos"] .gateNovaCorpo > .gateRow { margin: 9px 0 0; }
+[data-theme="macos"] .gateCheck { font-size: 11px; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+[data-theme="macos"] .gateDica { display: block; margin: 8px 0 0; text-align: center; font-size: 11px; line-height: 1.35; color: rgba(255, 255, 255, .8); text-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+[data-theme="macos"] .gateSaved > .gateLabel { display: none; }
+[data-theme="macos"] .gateAccs { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 14px; }
+[data-theme="macos"] .gateAcc { flex-direction: column; gap: 5px; width: 84px; padding: 6px 2px; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-theme="macos"] .gateAcc:hover { background: rgba(255, 255, 255, .12); }
+[data-theme="macos"] .gateAcc .avatar { width: 48px; height: 48px; border-radius: 50%; box-shadow: 0 3px 12px rgba(0, 0, 0, .35); }
+[data-theme="macos"] .gateAcc .meText { text-align: center; }
+[data-theme="macos"] .gateAcc .meText b { font-size: 12px; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+[data-theme="macos"] .gateAcc .meText small { display: none; }
+[data-theme="macos"] .gateAccX { position: absolute; top: 0; right: 4px; opacity: 0; }
+[data-theme="macos"] .gateAcc { position: relative; }
+[data-theme="macos"] .gateAcc:hover .gateAccX { opacity: 1; }
+[data-theme="macos"] .gateOr { font-size: 11px; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }

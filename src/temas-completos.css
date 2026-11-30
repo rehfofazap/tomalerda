@@ -4,10 +4,12 @@
 .fx, .boot { display: none; }
 [data-theme="macos"] .fx-macos,
 [data-theme="terminal"] .fx-terminal,
-[data-theme="linux"] .fx-linux { display: flex; }
+[data-theme="linux"] .fx-linux,
+[data-theme="xp"] .fx-xp { display: flex; }
 [data-theme="macos"] .boot-macos,
 [data-theme="terminal"] .boot-terminal,
-[data-theme="linux"] .boot-linux { display: flex; }
+[data-theme="linux"] .boot-linux,
+[data-theme="xp"] .boot-xp { display: flex; }
 
 /* nos temas completos a barra do topo, a abertura e a entrada são do tema */
 .fullTheme .tbTitle, .fullTheme .titlebar::after { display: none; }
@@ -58,6 +60,22 @@
 .pv-linux .tb { height: 7px; background: #000; }
 .pv-linux .win { position: absolute; left: 14%; right: 14%; top: 14px; bottom: 9px; border-radius: 5px; background: #242424; box-shadow: 0 4px 10px rgba(0, 0, 0, .5); overflow: hidden; }
 .pv-linux .win u { height: 9px; background: #303030; }
+.pv-xp { background: radial-gradient(140% 60% at 30% 125%, #2f7f1a 0 44%, transparent 45%), radial-gradient(140% 60% at 80% 118%, #5aa832 0 40%, transparent 41%), linear-gradient(180deg, #3a7ed6, #8ec0f2 70%) !important; }
+.pv-xp .win { position: absolute; left: 14%; right: 14%; top: 8px; bottom: 15px; border: 2px solid #0831d9; border-top: 0; border-radius: 4px 4px 0 0; background: #fff; overflow: hidden; }
+.pv-xp .win u { height: 7px; background: linear-gradient(180deg, #3a93ff, #0055eb 50%, #003092); }
+.pv-xp .tk { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: linear-gradient(180deg, #3682e5, #2157d6); }
+.pv-xp .tk::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 24%; border-radius: 0 6px 6px 0; background: linear-gradient(180deg, #5abe55, #2d8f29); }
+
+/* ---------- sons do tema ---------- */
+.fxSomRow .fxSons { display: flex; flex-wrap: wrap; gap: 6px; }
+.fxSom { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.fxSom:hover { background: var(--glass-2); }
+.fxSom svg { width: 13px; height: 13px; }
+.fxSom.meu { border-color: var(--a); }
+.fxSom.meu::after { content: "seu arquivo"; font-size: 10.5px; color: var(--muted); }
+.fxSomVol { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; }
+.fxSomVol input { flex: 1; }
+.fxSomHint { margin: 0; font-size: 11.5px; color: var(--muted); }
 
 /* no boot de verdade não tem barra de menus: ela só aparece quando a abertura some */
 [data-theme="macos"] body:has(> #splash:not(.out)) .titlebar,

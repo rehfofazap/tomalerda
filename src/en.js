@@ -59,6 +59,13 @@
     "ID do servidor (vazio = call de PV)": "Server ID (empty = DM call)", "ID do canal de voz": "Voice channel ID", "ex: tô ausente agora, respondo mais tarde": "e.g. I'm away now, I'll reply later", "Cole seu token aqui": "Paste your token here",
     "De": "From", "Até": "To", "Insira o ID do usuário ou da DM": "Enter the user or DM ID", "Adicionar": "Add", "Insira o ID do servidor": "Enter the server ID",
     "Idioma": "Language", "Português ou inglês": "Portuguese or English",
+    // tema Windows XP e sons
+    "Arquivo": "File", "Exibir": "View", "Ferramentas": "Tools", "Ajuda": "Help", "Voltar": "Back", "Pastas": "Folders", "Endereço": "Address", "Ir": "Go",
+    "Pronto": "Ready", "iniciar": "start", "Todos os programas": "All programs", "Fazer logoff": "Log off", "Desligar": "Turn off", "Ajuda e suporte": "Help and support",
+    "Desligar o tomalerda": "Turn off tomalerda", "Painel do tomalerda": "tomalerda dashboard", "Para começar, entre com a sua conta": "To begin, sign in to your account",
+    "limpeza do Discord": "Discord cleanup", "Sons": "Sounds", "Trocar": "Change", "padrão": "default", "Abertura": "Startup", "Entrar": "Sign in", "Sair / fechar": "Exit / close",
+    "Aviso": "Notification", "Erro": "Error", "Abrir menu": "Open menu", "Trocar de página": "Change page", "Azul": "Blue", "Oliva": "Olive", "Prateado": "Silver",
+    "Sons do tema ligados": "Theme sounds on", "Sons do tema desligados": "Theme sounds off",
   };
   const ATTR = ["placeholder", "title", "aria-label"];
   const orig = new WeakMap();

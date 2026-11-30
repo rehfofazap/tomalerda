@@ -3,7 +3,7 @@
 // tem a classe "fx fx-<tema>" e o CSS só mostra no tema certo. As ações só chamam o que o app já tem:
 // go(página), os botões da janela (#wClose, #wMin, #wHide) e os interruptores da Aparência.
 (() => {
-  const FULL = ["macos", "terminal", "linux"];
+  const FULL = ["macos", "terminal", "linux", "xp"];
   const root = document.documentElement;
   const tema = () => root.dataset.theme;
   const $q = (s, r = document) => r.querySelector(s);
@@ -140,7 +140,8 @@
   {
     const menu = el("div", "fx fx-macos macMenu");
     menu.setAttribute("role", "menubar");
-    const logo = el("img"); logo.alt = ""; logo.src = pic();
+    // a maçã fica na cor do texto da barra (máscara), igual no Mac
+    const logo = el("span", "maca"); logo.setAttribute("aria-hidden", "true");
     const GRUPOS = [
       ["tomalerda", () => [{ t: "Início", k: "⌘1", f: () => ir("home") }, { t: "Conta e token", f: () => ir("settings") }, { t: "Trocar de conta", f: () => clicar("swapBtn") }], "appName"],
       ["Limpeza", () => paginasDe("Limpeza")],
@@ -366,6 +367,309 @@
     });
     hypr.boot = byId("bootArch");
   }
+
+  // =================================================================== Windows XP (Luna)
+  const xp = { hist: [], pos: -1 };
+  // ícones do XP (os que o usuário mandou, recortados em src/temas/xp)
+  const XPI = {
+    home: "computador", dm: "pastaaberta", servers: "rede", keyword: "busca", media: "imagem", package: "documentos",
+    perfil: "contas", friends: "usuarios", leave: "locais", backup: "cd", hypesquad: "dados",
+    vpn: "globo", idle: "mouse", prefs: "config", look: "pincel", whitelist: "seguranca", settings: "chaves",
+    ajuda: "ajuda", desligar: "desligar", lixeira: "lixeira", internet: "ie",
+  };
+  const xi = (k) => (XPI[k] ? `<img class="xi" src="temas/xp/${XPI[k]}.png" alt="" draggable="false">` : icone(k));
+  $all(".navItem").forEach((n) => { if (XPI[n.dataset.page]) n.insertAdjacentHTML("afterbegin", `<img class="xi xpNavIco" src="temas/xp/${XPI[n.dataset.page]}.png" alt="" draggable="false">`); });
+  {
+    const SETA = (d) => svg(d === "l" ? '<path d="M15 5l-7 7 7 7"/>' : d === "r" ? '<path d="m9 5 7 7-7 7"/>' : '<path d="m6 9 6 6 6-6"/>');
+    // título da janela (arrastável, igual à barra de título de verdade)
+    const capt = el("div", "fx fx-xp xpCap", `<img alt=""><span></span>`);
+    capt.setAttribute("data-tauri-drag-region", "");
+    capt.querySelectorAll("img, span").forEach((e) => e.setAttribute("data-tauri-drag-region", ""));
+    capt.addEventListener("dblclick", () => $q(".tbTitle")?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true })));
+    bar.prepend(capt);
+    xp.capImg = capt.querySelector("img"); xp.capTxt = capt.querySelector("span");
+
+    // moldura azul em volta do conteúdo
+    document.body.append(el("div", "fx fx-xp xpFrame"));
+
+    // barra de menus
+    const menu = el("div", "fx fx-xp xpMenu");
+    menu.setAttribute("role", "menubar");
+    const MENUS = [
+      ["Arquivo", () => [
+        { t: "Início", k: "Ctrl+1", f: () => ir("home") },
+        { t: "Conta e token", f: () => ir("settings") },
+        SEP,
+        { t: "Trocar de conta", f: () => clicar("swapBtn") },
+        { t: "Minimizar", k: "Ctrl+M", f: () => clicar("wMin") },
+        { t: "Minimizar na barra do Windows", f: () => window.__TAURI__?.window.getCurrentWindow().minimize() },
+        { t: "Segundo plano", k: "Ctrl+H", f: () => clicar("wHide") },
+        SEP,
+        { t: "Fechar", k: "Alt+F4", f: () => clicar("wClose") },
+      ]],
+      ["Limpeza", () => paginasDe("Limpeza")],
+      ["Conta", () => paginasDe("Conta")],
+      ["Exibir", () => [
+        { t: "Painel de tarefas", chk: () => !byId("sidebar")?.classList.contains("mini"), f: () => clicar("sideToggle") },
+        { t: "Barra de status", chk: () => !root.classList.contains("xpSemStatus"), f: () => { root.classList.toggle("xpSemStatus"); dispatchEvent(new Event("resize")); } },
+        SEP,
+        { t: "Animações", chk: () => !!byId("lookMotion")?.checked, f: () => clicar("lookMotion") },
+        { t: "Sons do tema", chk: () => !!window.tmSons?.ligado(), f: () => window.tmSons?.alternar() },
+        SEP,
+        { t: "Aparência…", f: () => ir("look") },
+      ]],
+      ["Ferramentas", () => [
+        { t: "VPN", chk: () => on("vpnDot"), f: () => ir("vpn") },
+        { t: "Modo ausente", chk: () => on("idleDot"), f: () => ir("idle") },
+        SEP,
+        { t: "Whitelist", f: () => ir("whitelist") },
+        { t: "Opções de pasta… (Preferências)", f: () => ir("prefs") },
+      ]],
+      ["Ajuda", () => [
+        { t: "Como usar o tomalerda", f: () => { ir("home"); if (byId("tuto")?.classList.contains("shut")) clicar("tutoHead"); setTimeout(() => byId("tuto")?.scrollIntoView({ block: "start", behavior: "smooth" }), 80); } },
+        SEP,
+        { t: "Sobre o tomalerda", f: itensApp()[0].f },
+      ]],
+    ];
+    MENUS.forEach(([t, f]) => {
+      const b = menuBtn("", f);
+      b.textContent = t;
+      b.addEventListener("mouseenter", () => { if (dono && dono !== b && menu.contains(dono)) b.click(); });
+      menu.append(b);
+    });
+    document.body.append(menu);
+
+    // barra de ferramentas: Voltar, Avançar, Início, Pastas e o Endereço
+    const tool = el("div", "fx fx-xp xpTool");
+    const tb = (cls, ico, txt, f, titulo) => {
+      const b = el("button", `tb ${cls}`, `<i>${ico}</i>${txt ? `<span></span>` : ""}`);
+      b.type = "button"; if (txt) b.querySelector("span").textContent = txt; b.title = titulo || txt;
+      b.addEventListener("click", f); tool.append(b); return b;
+    };
+    xp.back = tb("", SETA("l"), "Voltar", () => andar(-1));
+    xp.fwd = tb("", SETA("r"), "", () => andar(1), "Avançar");
+    tool.append(el("span", "sep"));
+    tb("pg", svg('<path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10"/>'), "Início", () => ir("home"));
+    tb("sq", svg('<path d="M3 7h6l2 2h10v10H3z"/>'), "Pastas", () => clicar("sideToggle"), "Mostrar/ocultar o painel de tarefas");
+    tool.append(el("span", "sep"));
+    const addr = el("div", "addr", `<span>Endereço</span><div class="field"><img alt=""><input type="text" spellcheck="false" autocomplete="off" aria-label="Endereço"></div>`);
+    const dd = menuBtn(SETA("d"), () => PAGINAS.map((pg) => ({ t: `C:\\tomalerda\\${pg.t}`, f: () => ir(pg.p) })), "dd", "right");
+    dd.title = "Escolher uma página";
+    addr.querySelector(".field").append(dd);
+    const go = el("button", "go", `<i>${SETA("r")}</i><span>Ir</span>`); go.type = "button";
+    addr.append(go);
+    tool.append(addr);
+    document.body.append(tool);
+    xp.addrImg = addr.querySelector("img"); xp.addr = addr.querySelector("input");
+    // digitar o nome da página (ou parte dele) e Enter = abrir
+    const semAcento = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const irEndereco = () => {
+      const q = semAcento(xp.addr.value.split("\\").pop().trim());
+      const pg = q && (PAGINAS.find((x) => semAcento(x.t) === q) || PAGINAS.find((x) => semAcento(x.t).includes(q) || x.p === q));
+      if (pg) { ir(pg.p); xp.addr.blur(); }
+      else { window.tmSons?.tocar("erro"); aviso(`O tomalerda não encontrou "${xp.addr.value}". Confira o nome e tente de novo.`); }
+    };
+    xp.addr.addEventListener("keydown", (e) => { if (e.key === "Enter") irEndereco(); if (e.key === "Escape") { xp.addr.blur(); sincronizar(); } });
+    xp.addr.addEventListener("focus", () => xp.addr.select());
+    go.addEventListener("click", irEndereco);
+    function andar(d) {
+      const n = xp.pos + d;
+      if (n < 0 || n >= xp.hist.length) return;
+      xp.pos = n; xp.navegando = true; ir(xp.hist[n]); xp.navegando = false;
+    }
+    xp.andar = andar;
+
+    // barra de status
+    const st = el("div", "fx fx-xp xpStatus", `<span class="msg"></span><span class="pg"></span><span class="net"></span><span class="grip"></span>`);
+    document.body.append(st);
+    xp.sMsg = st.querySelector(".msg"); xp.sPg = st.querySelector(".pg"); xp.sNet = st.querySelector(".net");
+
+    // barra de tarefas
+    const task = el("div", "fx fx-xp xpTask");
+    const start = el("button", "xpStartBtn", `<img alt=""><span>iniciar</span>`); start.type = "button"; start.title = "Clique aqui para começar (Ctrl+Esc)";
+    const quick = el("div", "xpQuick");
+    const q = (titulo, html, f) => { const b = el("button", "", html); b.type = "button"; b.title = titulo; b.addEventListener("click", f); quick.append(b); return b; };
+    xp.qHome = q("Início", `<img alt="">`, () => ir("home"));
+    q("Mostrar área de trabalho", `<img src="temas/xp/pastajanela.png" alt="">`, () => xp.alternarMin());
+    q("Privados", xi("dm"), () => ir("dm"));
+    q("Aparência", xi("look"), () => ir("look"));
+    const tasks = el("div", "xpTasks");
+    const tbtn = el("button", "xpTaskBtn on", `<img alt=""><span></span>`); tbtn.type = "button";
+    tbtn.title = "Minimizar / restaurar o tomalerda";
+    tbtn.addEventListener("click", () => xp.alternarMin());
+    tasks.append(tbtn);
+    const tray = el("div", "xpTray");
+    xp.tVpn = iconBtn("VPN", ICO.vpn, () => ir("vpn"));
+    xp.tLua = iconBtn("Modo ausente", ICO.lua, () => ir("idle"));
+    xp.tSom = iconBtn("Sons do tema (clique para ligar/desligar)", ICO.som, () => { window.tmSons?.alternar(); sincronizar(); });
+    const relo = relogio(el("button", "fxClock"), "hora");
+    relo.addEventListener("click", () => aviso(cap(F({ weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()))));
+    tray.append(xp.tSom, xp.tVpn, xp.tLua, bateria(), relo);
+    task.append(start, quick, tasks, tray);
+    document.body.append(task);
+    xp.startImg = start.querySelector("img"); xp.tImg = tbtn.querySelector("img"); xp.tTxt = tbtn.querySelector("span");
+
+    // menu Iniciar
+    const sm = el("div", "fx fx-xp xpStart");
+    sm.innerHTML = `<div class="xpStartHead"><img alt=""><b></b></div><div class="xpStartBody"><div class="xpStartL"></div><div class="xpStartR"></div></div><div class="xpStartFoot"></div>`;
+    const L = sm.querySelector(".xpStartL"), R = sm.querySelector(".xpStartR"), FOOT = sm.querySelector(".xpStartFoot");
+    const fecharStart = () => { sm.classList.remove("show"); start.classList.remove("open"); fechar(); };
+    const vai = (f) => () => { fecharStart(); f(); };
+    ["home", "dm", "servers", "keyword", "media", "package"].forEach((p) => {
+      const pg = PAGINAS.find((x) => x.p === p); if (!pg) return;
+      const b = el("button", "", `<span class="ic">${p === "home" ? `<img alt="">` : xi(p)}</span><span class="tx"><b></b><small></small></span>`);
+      b.type = "button"; b.dataset.p = p;
+      b.querySelector("b").textContent = pg.t; b.querySelector("small").textContent = p === "home" ? "Painel do tomalerda" : pg.g;
+      b.addEventListener("click", vai(() => ir(p)));
+      L.append(b);
+    });
+    L.append(el("hr"));
+    const todos = el("button", "all", `<span></span><i>${SETA("r")}</i>`); todos.type = "button";
+    todos.querySelector("span").textContent = "Todos os programas";
+    L.append(todos);
+    todos.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (dono === todos) return fechar();
+      const out = []; let g = null;
+      PAGINAS.forEach((pg) => { if (pg.g !== g) { g = pg.g; if (g) out.push({ head: g }); } out.push({ t: pg.t, f: () => { fecharStart(); ir(pg.p); } }); });
+      abrir(todos, out);
+      drop.classList.add("xpAll");
+      const r = todos.getBoundingClientRect();
+      drop.style.left = `${Math.min(r.right - 4, innerWidth - drop.offsetWidth - 6)}px`;
+      drop.style.top = `${Math.max(6, r.bottom - drop.offsetHeight)}px`;
+    });
+    const dir = (p, forte) => {
+      const pg = PAGINAS.find((x) => x.p === p); if (!pg) return;
+      const b = el("button", "", `${xi(p)}<span></span>`); b.type = "button";
+      const s = b.querySelector("span"); s.textContent = pg.t; if (forte) s.style.fontWeight = "bold";
+      b.addEventListener("click", vai(() => ir(p))); R.append(b);
+    };
+    ["perfil", "friends", "leave", "backup", "hypesquad"].forEach((p, i) => dir(p, i === 0));
+    R.append(el("hr"));
+    ["vpn", "idle"].forEach((p) => dir(p));
+    R.append(el("hr"));
+    ["prefs", "look", "whitelist", "settings"].forEach((p) => dir(p));
+    R.append(el("hr"));
+    const ajuda = el("button", "", `${xi("ajuda")}<span>Ajuda e suporte</span>`); ajuda.type = "button";
+    ajuda.addEventListener("click", vai(() => MENUS[5][1]()[0].f()));
+    R.append(ajuda);
+    const fb = (cls, ico, txt, f) => { const b = el("button", cls, `<i>${svg(ico)}</i><span></span>`); b.type = "button"; b.querySelector("span").textContent = txt; b.addEventListener("click", vai(f)); FOOT.append(b); };
+    fb("off", '<path d="M7 4 3 8l4 4M3 8h13a4 4 0 0 1 4 4M17 20l4-4-4-4M21 16H8a4 4 0 0 1-4-4"/>', "Fazer logoff", () => clicar("swapBtn"));
+    fb("down", ICO.power, "Desligar", () => clicar("wClose"));
+    FOOT.querySelector(".down i").innerHTML = `<img src="temas/xp/desligar.png" alt="">`;
+    document.body.append(sm);
+    xp.smImg = sm.querySelector(".xpStartHead img"); xp.smNome = sm.querySelector(".xpStartHead b");
+    xp.smHomeImg = L.querySelector("[data-p=home] img");
+    function abrirStart() {
+      fechar();
+      sm.classList.add("show"); start.classList.add("open");
+      window.tmSons?.tocar("menu");
+      setTimeout(() => L.querySelector("button")?.focus(), 30);
+    }
+    const alternarStart = () => (sm.classList.contains("show") ? fecharStart() : abrirStart());
+    start.addEventListener("click", (e) => { e.stopPropagation(); alternarStart(); });
+    document.addEventListener("click", (e) => { if (sm.classList.contains("show") && !sm.contains(e.target) && !drop?.contains(e.target)) fecharStart(); });
+    addEventListener("keydown", (e) => {
+      if (tema() !== "xp" || document.body.classList.contains("locked")) return;
+      if (e.ctrlKey && e.key === "Escape") { e.preventDefault(); alternarStart(); return; }
+      if (e.key === "Escape" && sm.classList.contains("show")) fecharStart();
+      if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); andar(-1); }
+      if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); andar(1); }
+      if (e.altKey && e.key === "F4") { e.preventDefault(); clicar("wClose"); }
+    });
+    // setas dentro do menu Iniciar
+    sm.addEventListener("keydown", (e) => {
+      if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
+      e.preventDefault();
+      const bs = $all("button", sm), i = bs.indexOf(document.activeElement);
+      bs[(i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length]?.focus();
+    });
+    xp.fecharStart = fecharStart;
+
+    // ---- área de trabalho: minimizar a janela DENTRO do tomalerda e ver o fundo
+    const invoke = (c, a) => window.__TAURI__?.core?.invoke(c, a);
+    const desk = el("div", "fx fx-xp xpDesk");
+    desk.setAttribute("data-tauri-drag-region", "");
+    const DISCORD = `<svg viewBox="0 0 48 48" class="xiSvg"><rect width="48" height="48" rx="11" fill="#5865f2"/><path fill="#fff" d="M33.6 15.4a22 22 0 0 0-5.5-1.7l-.7 1.4a20.5 20.5 0 0 0-6.8 0l-.7-1.4a22 22 0 0 0-5.5 1.7C10.9 20.6 10 25.6 10.4 30.6a22.3 22.3 0 0 0 6.8 3.4l1.4-2.3a14 14 0 0 1-2.2-1.1l.5-.4a15.8 15.8 0 0 0 14.2 0l.5.4c-.7.4-1.4.8-2.2 1.1l1.4 2.3a22.2 22.2 0 0 0 6.8-3.4c.5-5.8-.9-10.8-4-15.2ZM19.4 27.6c-1.3 0-2.4-1.2-2.4-2.7s1-2.7 2.4-2.7 2.4 1.2 2.4 2.7-1 2.7-2.4 2.7Zm9.2 0c-1.3 0-2.4-1.2-2.4-2.7s1-2.7 2.4-2.7 2.4 1.2 2.4 2.7-1 2.7-2.4 2.7Z"/></svg>`;
+    const SPOTIFY = `<svg viewBox="0 0 48 48" class="xiSvg"><circle cx="24" cy="24" r="22" fill="#1ed760"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M12.5 18.5c7.5-2.3 16.5-1.6 23 2" stroke-width="3.6"/><path d="M14 25.2c6.2-1.8 13.4-1.1 18.8 1.8" stroke-width="3"/><path d="M15.2 31.4c5-1.3 10.4-.8 14.6 1.4" stroke-width="2.5"/></g></svg>`;
+    const ATALHOS = [
+      { k: "tomalerda", nome: "tomalerda", ico: `<img class="xdPic" alt="">`, f: () => restaurar() },
+      { k: "navegador", nome: "Navegador", ico: xi("internet"), msg: "Abrindo o navegador…" },
+      { k: "discord", nome: "Discord", ico: DISCORD, msg: "Abrindo o Discord…" },
+      { k: "spotify", nome: "Spotify", ico: SPOTIFY, msg: "Abrindo o Spotify…" },
+      { k: "lixeira", nome: "Lixeira", ico: xi("lixeira"), msg: "Abrindo a Lixeira…" },
+    ];
+    const abrirAtalho = async (a) => {
+      window.tmSons?.tocar("clique");
+      if (a.f) return a.f();
+      aviso(a.msg);
+      try { await invoke("abrir_programa", { qual: a.k }); }
+      catch (e) { window.tmSons?.tocar("erro"); aviso(`Não deu pra abrir: ${e}`); }
+    };
+    ATALHOS.forEach((a) => {
+      const b = el("button", "xdIco", `${a.ico}<span></span>`); b.type = "button"; b.dataset.k = a.k;
+      b.querySelector("span").textContent = a.nome;
+      b.title = a.k === "tomalerda" ? "Clique duas vezes para voltar ao tomalerda" : `Clique duas vezes para abrir: ${a.nome}`;
+      b.addEventListener("click", (e) => { e.stopPropagation(); $all(".xdIco", desk).forEach((x) => x.classList.toggle("sel", x === b)); });
+      b.addEventListener("dblclick", (e) => { e.stopPropagation(); abrirAtalho(a); });
+      b.addEventListener("keydown", (e) => { if (e.key === "Enter") abrirAtalho(a); });
+      desk.append(b);
+    });
+    desk.addEventListener("click", () => $all(".xdIco", desk).forEach((x) => x.classList.remove("sel")));
+    document.body.append(desk);
+    xp.deskPic = desk.querySelector(".xdPic");
+    // papel de parede: se existir temas/xp/fundo.webp, usa a foto; senão fica o desenho
+    { const f = new Image(); f.onload = () => root.classList.add("xpFundoFoto"); f.src = "temas/xp/fundo.webp"; }
+    // o nome do navegador padrão (Google Chrome, Edge, Firefox…) embaixo do ícone
+    Promise.resolve(invoke("navegador_padrao")).then((n) => { if (n) desk.querySelector("[data-k=navegador] span").textContent = n; }).catch(() => {});
+    function minimizar() {
+      if (root.classList.contains("xpMin")) return;
+      fecharStart(); fechar();
+      root.classList.add("xpMin"); tbtn.classList.remove("on");
+      window.tmSons?.tocar("menu");
+      setTimeout(() => desk.querySelector(".xdIco")?.focus(), 60);
+    }
+    function restaurar() {
+      if (!root.classList.contains("xpMin")) return;
+      root.classList.remove("xpMin"); tbtn.classList.add("on");
+      window.tmSons?.tocar("menu");
+    }
+    xp.alternarMin = () => (root.classList.contains("xpMin") ? restaurar() : minimizar());
+    xp.restaurar = restaurar;
+    new MutationObserver(() => { if (document.body.classList.contains("locked")) restaurar(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    // o botão "minimizar" da janela, no XP, minimiza pra dentro do tomalerda
+    byId("wMin")?.addEventListener("click", (e) => {
+      if (tema() !== "xp" || document.body.classList.contains("locked")) return;
+      e.stopImmediatePropagation(); minimizar();
+    }, true);
+    // abriu uma página por outro caminho (menu Iniciar, atalho) = a janela volta
+    $all(".navItem").forEach((n) => new MutationObserver(() => { if (n.classList.contains("active")) restaurar(); }).observe(n, { attributes: true, attributeFilter: ["class"] }));
+
+    // ---- tela de entrada: cartão "Nova conta" com o token, a seta verde e o "?"
+    {
+      const campo = byId("gateToken")?.closest(".gateField");
+      const rotulo = campo?.previousElementSibling;
+      const linha = byId("gateRemember")?.closest(".gateRow");
+      const entrar = byId("gateEnter");
+      if (campo && linha && entrar) {
+        const card = el("div", "gateNova");
+        card.innerHTML = `<div class="fx fx-xp gateNovaPic"><img src="temas/xp/contas.png" alt=""></div><div class="gateNovaCorpo"><b class="fx fx-xp gateNovaNome">Nova conta</b></div>`;
+        campo.before(card);
+        const corpo = card.querySelector(".gateNovaCorpo");
+        if (rotulo?.classList.contains("gateLabel")) corpo.append(rotulo);
+        const ajuda = el("button", "fx fx-xp fx-macos gateAjuda", "?"); ajuda.type = "button";
+        ajuda.title = "O que é o token?";
+        ajuda.addEventListener("click", () => aviso("O token é a chave da sua conta do Discord. Cole aqui pra entrar: ele fica guardado só neste PC, no Cofre do Windows."));
+        corpo.append(campo, ajuda, linha, entrar);
+        card.after(el("p", "fx fx-macos gateDica", "O token da sua conta é necessário para entrar"));
+      }
+    }
+
+    // tela de boas-vindas: rodapé com "Desligar"
+    const wf = el("div", "fx fx-xp xpWelcomeFoot", `<button type="button"><i>${svg(ICO.power)}</i><span>Desligar o tomalerda</span></button><p>Depois de entrar, você pode adicionar ou trocar de conta.<br>As contas salvas ficam só neste PC.</p>`);
+    wf.querySelector("button").addEventListener("click", () => clicar("wClose"));
+    byId("gate")?.append(wf);
+  }
   // ------------------------------------------------------------ abertura (as três)
   {
     const sp = byId("splash");
@@ -438,9 +742,25 @@
     hypr.ws.forEach((b) => b.classList.toggle("on", b.dataset.g === g));
     hypr.titulo.textContent = `tomalerda — ${nomeDe(p)}`;
     hypr.vpn.classList.toggle("on", on("vpnDot"));
+    // Windows XP: histórico (Voltar/Avançar), título, endereço, barra de tarefas e status
+    if (!xp.navegando && xp.hist[xp.pos] !== p) { xp.hist = xp.hist.slice(0, xp.pos + 1).concat(p).slice(-50); xp.pos = xp.hist.length - 1; }
+    xp.back.disabled = xp.pos <= 0;
+    xp.fwd.disabled = xp.pos >= xp.hist.length - 1;
+    xp.capTxt.textContent = `tomalerda - ${nomeDe(p)}`;
+    xp.tTxt.textContent = `tomalerda - ${nomeDe(p)}`;
+    if (document.activeElement !== xp.addr) xp.addr.value = `C:\\tomalerda\\${nomeDe(p)}`;
+    xp.tVpn.classList.toggle("on", on("vpnDot")); xp.tVpn.classList.toggle("off", !on("vpnDot"));
+    xp.tLua.classList.toggle("on", on("idleDot")); xp.tLua.classList.toggle("off", !on("idleDot"));
+    xp.tSom.classList.toggle("off", !window.tmSons?.ligado());
+    xp.sMsg.textContent = rodando ? `${(byId("taskLabel")?.textContent || "Rodando").trim()} ${(byId("pct")?.textContent || "").trim()}` : "Pronto";
+    xp.sPg.textContent = nomeDe(p);
+    xp.sNet.innerHTML = `${svg(ICO.rede)}<span></span>`;
+    xp.sNet.querySelector("span").textContent = on("vpnDot") ? "VPN ligada" : "Internet";
+    xp.sNet.classList.toggle("ok", on("vpnDot"));
+    xp.smNome.textContent = (byId("userName")?.textContent || "visitante").trim();
     // ícone do tema nos lugares criados aqui
     const s = pic();
-    mac.logo.src = s;
+    [xp.capImg, xp.addrImg, xp.startImg, xp.tImg, xp.qHome.querySelector("img"), xp.smImg, xp.smHomeImg, xp.deskPic, $q(".xpBootPic")].forEach((i) => { if (i && i.getAttribute("src") !== s) i.src = s; });
     $all(".macDock .dk[data-p=home] img, .gnApp[data-p=home] img").forEach((i) => { i.src = s; });
     root.style.setProperty("--fxIcon", `url("${s}")`);
   }
@@ -467,6 +787,8 @@
     root.classList.toggle("fullTheme", FULL.includes(t));
     fechar();
     gnome.fecharOv();
+    xp.fecharStart();
+    if (t !== "xp") xp.restaurar();
     if (luzes) {
       const alvo = t === "macos" ? byId("sidebar") : t === "linux" ? $q(".main .topbar") : casaLuzes;
       if (alvo && luzes.parentElement !== alvo) (t === "macos" ? alvo.prepend(luzes) : alvo.append(luzes));

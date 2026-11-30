@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="tema-mac.css" />
   <link rel="stylesheet" href="tema-terminal.css" />
   <link rel="stylesheet" href="tema-linux.css" />
+  <link rel="stylesheet" href="tema-xp.css" />
   <script src="tema-cedo.js"></script>
 </head>
 <body>
@@ -58,6 +59,12 @@
       <p class="bootName">tomalerda</p>
     </div>
     <div class="boot boot-arch"><pre class="bootSysd" id="bootArch"></pre></div>
+    <div class="boot boot-xp">
+      <div class="xpBootLogo"><img src="kitty.png" alt="" class="xpBootPic" /><b>tomalerda<sup>xp</sup></b></div>
+      <p class="xpBootSub">limpeza do Discord</p>
+      <div class="xpBootBar"><i></i></div>
+      <div class="xpBootFoot"><span>by @rehfofazap</span><b>tomalerda</b></div>
+    </div>
   </div>
 
   <!-- entrada obrigatória: o app só libera depois de conectar um token válido -->
@@ -819,6 +826,7 @@
               <button class="theme full" data-t="macos" style="--c1:#c7c7cc;--c2:#8e8e93;--c0:#1c1c1e"><span class="tPrev pv pv-mac"><s class="mb"></s><s class="win"><u></u><u></u><u></u></s><s class="dk"></s></span><b>macOS</b></button>
               <button class="theme full" data-t="terminal" style="--c1:#16c60c;--c2:#cccccc;--c0:#0c0c0c"><span class="tPrev pv pv-term"><s class="tab"></s><code>PS C:\&gt; tomalerda<span>_</span></code></span><b>Terminal</b></button>
               <button class="theme full" data-t="linux" style="--c1:#e95420;--c2:#f6a37d;--c0:#2c001e"><span class="tPrev pv pv-linux"><s class="tb"></s><s class="win"><u></u></s></span><b>Linux</b></button>
+              <button class="theme full" data-t="xp" style="--c1:#0055eb;--c2:#3aa236;--c0:#3a7ed6"><span class="tPrev pv pv-xp"><s class="win"><u></u></s><s class="tk"></s></span><b>Windows XP</b></button>
             </div>
             <div class="fxOpts" id="fxOpts" hidden>
               <div class="fxOptRow"><span class="fxOptLbl">Cores</span><div class="fxCores" id="fxCores"></div></div>
@@ -936,6 +944,7 @@
   <script src="js/vpn/estado.js"></script>
   <script src="js/vpn/ui.js"></script>
   <script src="js/13-eventos.js"></script>
+  <script src="sons.js"></script>
   <script src="temas-completos.js"></script>
 </body>
 </html>

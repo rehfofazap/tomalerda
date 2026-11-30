@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f4f7a"/>
+      <stop offset=".35" stop-color="#6f7f99"/>
+      <stop offset=".58" stop-color="#d8a983"/>
+      <stop offset=".66" stop-color="#f3b878"/>
+    </linearGradient>
+    <radialGradient id="sol" cx=".22" cy=".6" r=".45">
+      <stop offset="0" stop-color="#ffe2a8" stop-opacity=".95"/>
+      <stop offset=".25" stop-color="#ffc07a" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffb070" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b79a86"/>
+      <stop offset=".25" stop-color="#8c8590"/>
+      <stop offset="1" stop-color="#3c4250"/>
+    </linearGradient>
+    <linearGradient id="reflexo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pedra" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3533"/>
+      <stop offset="1" stop-color="#151314"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#ceu)"/>
+  <rect width="1600" height="1000" fill="url(#sol)"/>
+  <!-- nuvens finas -->
+  <filter id="nuvem" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="14"/></filter>
+  <g fill="#ffe9d6" opacity=".22" filter="url(#nuvem)">
+    <ellipse cx="300" cy="380" rx="240" ry="16"/>
+    <ellipse cx="1300" cy="330" rx="280" ry="14"/>
+    <ellipse cx="950" cy="420" rx="200" ry="10"/>
+  </g>
+  <!-- morros ao longe -->
+  <path d="M0 560 C120 520 210 470 330 480 C430 488 470 430 580 440 C700 452 760 500 880 505 C980 510 1060 470 1180 485 C1300 500 1420 540 1600 545 L1600 640 L0 640Z" fill="#7a5a4c" opacity=".75"/>
+  <path d="M0 600 C150 575 260 540 380 548 C520 558 600 520 720 530 C860 542 980 585 1100 582 C1260 578 1400 560 1600 590 L1600 650 L0 650Z" fill="#4f3b35"/>
+  <!-- mar -->
+  <rect y="640" width="1600" height="360" fill="url(#mar)"/>
+  <path d="M260 640 L420 640 L520 1000 L150 1000Z" fill="url(#reflexo)" opacity=".55"/>
+  <g stroke="#fff" stroke-opacity=".25" stroke-width="2" fill="none">
+    <path d="M80 700 q60 -6 120 0 t120 0"/>
+    <path d="M700 690 q80 -6 160 0 t160 0"/>
+    <path d="M1150 720 q70 -6 140 0 t140 0"/>
+    <path d="M380 770 q90 -8 180 0 t180 0"/>
+  </g>
+  <!-- pedras na praia -->
+  <g fill="url(#pedra)">
+    <path d="M40 930 C40 860 110 820 190 830 C260 840 300 880 300 940 L300 1000 L40 1000Z"/>
+    <path d="M1180 900 C1190 840 1260 810 1330 820 C1400 832 1450 870 1460 930 L1460 1000 L1170 1000Z"/>
+    <path d="M1420 960 C1440 920 1500 905 1560 915 C1600 922 1600 960 1600 1000 L1420 1000Z"/>
+    <path d="M520 800 C530 778 560 770 590 774 C618 778 634 795 630 812 L520 812Z"/>
+    <path d="M900 760 C910 745 935 740 955 744 C975 748 985 760 982 772 L898 772Z"/>
+    <path d="M760 880 C775 850 820 840 860 848 C900 858 915 880 912 905 L755 905Z"/>
+    <path d="M330 990 C350 950 400 940 450 948 C500 958 520 980 520 1000 L330 1000Z"/>
+  </g>
+  <!-- espuma -->
+  <path d="M0 860 C120 850 220 870 340 858 C460 846 560 872 700 860 C840 848 980 875 1100 862 C1240 848 1400 872 1600 858" stroke="#fff" stroke-opacity=".3" stroke-width="5" fill="none"/>
+</svg>
