@@ -363,6 +363,18 @@ impl Client {
         }
     }
 
+    /// PATCH com corpo JSON; devolve o erro do Discord se não der certo.
+    pub(crate) async fn patch_json(&self, url: &str, body: &Value, cancel: &AtomicBool) -> Result<(), String> {
+        let (status, text) = self.send_body(Method::PATCH, url, Some(body), cancel).await?;
+        if status.is_success() {
+            return Ok(());
+        }
+        Err(match status.as_u16() {
+            403 => "sem permissão nesse servidor".to_string(),
+            404 => "a pessoa ou o canal não existe mais".to_string(),
+            c => format!("HTTP {c}: {}", discord_error(&text)),
+        })
+    }
     /// Busca de mensagens (a resposta 202 = "ainda indexando" espera e tenta de novo).
     pub(crate) async fn search_value(&self, url: &str, cancel: &AtomicBool) -> Result<Value, String> {
         for _ in 0..8 {

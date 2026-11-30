@@ -25,6 +25,7 @@ const PAGES = {
   vpn:       { title: "VPN", sub: "Cloudflare WARP grátis ou servidores da Proton, com split tunneling." },
   friends:   { title: "Amigos e PVs", sub: "Desfaça amizades e feche conversas em massa." },
   leave:     { title: "Sair de servidores", sub: "Sai de todos de uma vez." },
+  calls:     { title: "Calls", sub: "Veja quem está em call, mova, mute ou desconecte e fique em call." },
   hypesquad: { title: "HypeSquad", sub: "Troque a casa que aparece no seu perfil." },
   idle:      { title: "Modo ausente", sub: "O app cuida da conta enquanto você está fora." },
   settings:  { title: "Conta e token", sub: "Conecte a conta que será usada." },

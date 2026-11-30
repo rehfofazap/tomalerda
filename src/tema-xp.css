@@ -736,3 +736,10 @@
 [data-theme="xp"] .nxConta { border-radius: 3px; }
 [data-theme="xp"] .stFatos .ico { border-radius: 3px; background: #fff; }
 [data-theme="xp"] .stFatos .ico { --cor: hsl(var(--h, 220) 72% 42%); }
+[data-theme="xp"] :is(.wTop .bar i) { background: linear-gradient(180deg, #6b9bf5, #2257cf); border-radius: 0; }
+[data-theme="xp"] .wTop .bar { background: #fff; border: 1px solid #7f9db9; border-radius: 0; }
+[data-theme="xp"] :is(.eTile, .wMais span) { background: #f4f3ee; border-radius: 3px; }
+[data-theme="xp"] :is(#clGuild, #clDestino, #clFarmCanal) { background: #fff; color: #000; border: 1px solid #7f9db9; border-radius: 0; color-scheme: light; }
+[data-theme="xp"] .clCanal { background: #fff; border-color: #d6d3c6; border-radius: 4px; }
+[data-theme="xp"] .clCanal header { background: linear-gradient(180deg, #fff, #ece9d8); }
+[data-theme="xp"] .clPessoa.on { background: #c1d2ee; border-color: #316ac5; }

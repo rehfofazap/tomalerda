@@ -6,5 +6,7 @@
     if (["macos", "terminal", "linux", "xp"].includes(t)) r.classList.add("fullTheme");
     r.dataset.cor = Math.min(2, Math.max(0, (l.fxCor && l.fxCor[t]) | 0));
     r.dataset.de = l.de === "gnome" ? "gnome" : "hypr";
+    if (l.leve) r.classList.add("leve", "still");
+    else if (l.motion === false) r.classList.add("still");
   }
 } catch {} })();

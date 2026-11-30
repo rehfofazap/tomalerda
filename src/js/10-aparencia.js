@@ -281,7 +281,7 @@ const THEMES = ["preto", "rosa", "azul", "roxo", "vermelho", "cinza", "menta", "
 // temas completos: mudam o app inteiro (temas-completos.js + tema-*.css)
 const FULL_THEMES = ["macos", "terminal", "linux", "xp"];
 const STYLES = ["solido", "translucido", "vidro", "glass", "acrilico", "neon"];
-const LOOK_DEF = { theme: "rosa", style: "vidro", motion: true, splash: true, blur: 6, dim: 45, pk: 100, pb: 100, fxCor: {}, de: "hypr" };
+const LOOK_DEF = { theme: "rosa", style: "vidro", motion: true, leve: false, splash: true, blur: 6, dim: 45, pk: 100, pb: 100, fxCor: {}, de: "hypr" };
 // as 3 cores de cada tema completo: [nome, cor de destaque, fundo]
 const FX_CORES = {
   macos: [["Grafite", "#a1a1a6", "#2a2a2d"], ["Meia-noite", "#8fa4c4", "#1a2233"], ["Areia", "#c8b59b", "#2b2622"]],
@@ -382,7 +382,8 @@ function applyLook() {
     $$("#fxDe button").forEach((b) => b.classList.toggle("on", b.dataset.de === look.de));
   }
   root.dataset.style = look.style;
-  root.classList.toggle("still", !look.motion);
+  root.classList.toggle("leve", !!look.leve);
+  root.classList.toggle("still", !look.motion || !!look.leve);
   const pat = PATTERNS[look.theme], el = $("pattern");
   el.style.backgroundImage = pat ? pat.img : "none";
   if (pat) Object.assign(el.style, { backgroundSize: pat.size, backgroundPosition: pat.pos, backgroundRepeat: pat.rep });
@@ -395,6 +396,7 @@ function applyLook() {
   $$(".theme").forEach((t) => t.classList.toggle("on", t.dataset.t === look.theme));
   $$(".style").forEach((t) => t.classList.toggle("on", t.dataset.s === look.style));
   $("lookMotion").checked = look.motion;
+  $("lookLeve").checked = !!look.leve;
   $("lookSplash").checked = look.splash;
   $("bgBlur").value = look.blur; $("bgBlurV").textContent = look.blur;
   $("bgDim").value = look.dim; $("bgDimV").textContent = `${look.dim}%`;
@@ -405,6 +407,7 @@ $$(".theme").forEach((t) => t.addEventListener("click", () => { if (look.theme !
 $$("#fxDe button").forEach((b) => b.addEventListener("click", () => { if (look.de !== b.dataset.de) { look.de = b.dataset.de; applyLook(); } }));
 $$(".style").forEach((t) => t.addEventListener("click", () => { if (look.style !== t.dataset.s) { look.style = t.dataset.s; applyLook(); } }));
 $("lookMotion").addEventListener("change", () => { look.motion = $("lookMotion").checked; applyLook(); });
+$("lookLeve").addEventListener("change", () => { look.leve = $("lookLeve").checked; applyLook(); });
 $("lookSplash").addEventListener("change", () => { look.splash = $("lookSplash").checked; applyLook(); });
 $("bgBlur").addEventListener("input", () => { look.blur = +$("bgBlur").value; applyLook(); });
 $("bgDim").addEventListener("input", () => { look.dim = +$("bgDim").value; applyLook(); });

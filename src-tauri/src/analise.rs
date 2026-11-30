@@ -51,21 +51,66 @@ fn ms_do_id(id: &str) -> Option<i64> {
 
 fn eh_emoji(c: char) -> bool {
     let n = c as u32;
-    ((0x1F300..=0x1FAFF).contains(&n) && !(0x1F3FB..=0x1F3FF).contains(&n)) || (0x2600..=0x27BF).contains(&n)
+    ((0x1F300..=0x1FAFF).contains(&n) && !(0x1F3FB..=0x1F3FF).contains(&n)) || (0x2600..=0x27BF).contains(&n) || (0x1F1E6..=0x1F1FF).contains(&n)
+}
+
+/// Emojis normais, inteiros: junta tom de pele, U+FE0F e sequências com U+200D
+/// (🙋‍♀️ conta como um só, e não "🙋" + "♀"); bandeiras são pares de letras.
+fn emojis_unicode(t: &str) -> Vec<String> {
+    let cs: Vec<char> = t.chars().collect();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < cs.len() {
+        if !eh_emoji(cs[i]) {
+            i += 1;
+            continue;
+        }
+        let bandeira = |c: char| (0x1F1E6..=0x1F1FF).contains(&(c as u32));
+        let mut e = String::from(cs[i]);
+        if bandeira(cs[i]) {
+            if i + 1 < cs.len() && bandeira(cs[i + 1]) {
+                e.push(cs[i + 1]);
+                out.push(e);
+            }
+            i += 2;
+            continue;
+        }
+        i += 1;
+        while i < cs.len() {
+            let n = cs[i] as u32;
+            if n == 0xFE0F || (0x1F3FB..=0x1F3FF).contains(&n) || n == 0x20E3 {
+                e.push(cs[i]);
+                i += 1;
+            } else if n == 0x200D && i + 1 < cs.len() {
+                e.push(cs[i]);
+                e.push(cs[i + 1]);
+                i += 2;
+            } else {
+                break;
+            }
+        }
+        out.push(e);
+    }
+    out
 }
 
 /// Emojis próprios de servidor: <:nome:id> e <a:nome:id>.
+/// Chave = "nome:id" ou "nome:id:a" (animado), pra tela montar a imagem.
 fn emojis_custom(t: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut resto = t;
     while let Some(i) = resto.find('<') {
         resto = &resto[i + 1..];
-        let corpo = resto.strip_prefix("a:").or_else(|| resto.strip_prefix(':'));
+        let (animado, corpo) = match resto.strip_prefix("a:") {
+            Some(c) => (true, Some(c)),
+            None => (false, resto.strip_prefix(':')),
+        };
         if let Some(c) = corpo {
             if let Some(fim) = c.find('>') {
                 if let Some((nome, id)) = c[..fim].split_once(':') {
-                    if !nome.is_empty() && nome.len() <= 32 && !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit()) {
-                        out.push(nome.to_string());
+                    let nome_ok = !nome.is_empty() && nome.len() <= 32 && nome.chars().all(|c| c.is_alphanumeric() || c == '_');
+                    if nome_ok && !id.is_empty() && id.len() <= 21 && id.bytes().all(|b| b.is_ascii_digit()) {
+                        out.push(if animado { format!("{nome}:{id}:a") } else { format!("{nome}:{id}") });
                     }
                 }
             }
@@ -154,7 +199,7 @@ impl Acum {
         self.links += (content.matches("https://").count() + content.matches("http://").count()) as u64;
         self.mencoes += content.matches("<@").count() as u64;
         if len > self.maior.0 {
-            self.maior = (len, content.chars().take(160).collect());
+            self.maior = (len, content.chars().take(1200).collect());
         }
         if let Some(ms) = ms_do_id(id) {
             self.primeira = Some(self.primeira.map_or(ms, |p| p.min(ms)));
@@ -170,8 +215,8 @@ impl Acum {
         for e in emojis_custom(content) {
             *self.custom.entry(e).or_default() += 1;
         }
-        for c in content.chars().filter(|&c| eh_emoji(c)) {
-            *self.emojis.entry(c.to_string()).or_default() += 1;
+        for e in emojis_unicode(content) {
+            *self.emojis.entry(e).or_default() += 1;
         }
         for w in content.split(|c: char| !(c.is_alphanumeric() || c == '\'')) {
             if w.is_empty() {
@@ -225,9 +270,9 @@ impl Acum {
             "top_grupos": topo(&self.grupos, 8),
             "top_servidores": topo(&self.servidores, 15),
             "top_canais": topo(&self.canais, 10),
-            "top_palavras": topo(&self.palavras, 40),
-            "top_emojis": topo(&self.emojis, 16),
-            "top_custom": topo(&self.custom, 16),
+            "top_palavras": topo(&self.palavras, 60),
+            "top_emojis": topo(&self.emojis, 20),
+            "top_custom": topo(&self.custom, 20),
             "feito_ms": crate::extras::now_secs() * 1000,
         })
     }
@@ -538,7 +583,8 @@ mod tests {
 
     #[test]
     fn emojis() {
-        assert_eq!(emojis_custom("oi <:pepe:123> e <a:dance:456> <@789> <:x:>"), vec!["pepe", "dance"]);
+        assert_eq!(emojis_custom("oi <:pepe:123> e <a:dance:456> <@789> <:x:>"), vec!["pepe:123", "dance:456:a"]);
+        assert_eq!(emojis_unicode("oi 🙋‍♀️ 👍🏽 🇧🇷 ❤️ x"), vec!["🙋‍♀️", "👍🏽", "🇧🇷", "❤️"]);
         assert!(eh_emoji('😂') && eh_emoji('❤') && !eh_emoji('a') && !eh_emoji('\u{1F3FB}'));
     }
 
@@ -586,7 +632,7 @@ mod tests {
         assert_eq!(r["conversas"]["pvs"], 1);
         assert_eq!(r["top_servidores"][0]["nome"], "Servidor X");
         assert_eq!(r["top_palavras"][0], json!({"nome":"pizza","total":3}));
-        assert_eq!(r["top_custom"][0]["nome"], "pepe");
+        assert_eq!(r["top_custom"][0]["nome"], "pepe:123");
         assert_eq!(r["conta"]["amigos"], 2);
         assert_eq!(r["conta"]["gasto"]["BRL"], 999);
         assert_eq!(r["meses"]["2016-04"], 3);

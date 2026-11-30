@@ -9,6 +9,7 @@
 
 mod analise;
 mod atalhos;
+mod calls;
 mod discord;
 mod extras;
 mod servidor;
@@ -192,6 +193,7 @@ pub fn run() {
             analise::analisar_pacote,
             analise::analisar_conta,
             extras::minhas_insignias,
+            calls::call_acao,
             // VPN
             vpn::vpn_info,
             vpn::vpn_open_wiresock_site,

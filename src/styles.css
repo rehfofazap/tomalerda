@@ -1550,3 +1550,10 @@ label.mini input:checked + span::after { content: ""; width: 4px; height: 8px; b
 .houses { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
 .mediaKinds { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 .miniStats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+/* ---------- Modo leve: nada de desfoque, sombra grande nem animação contínua ---------- */
+.leve *, .leve *::before, .leve *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; animation-iteration-count: 1 !important; animation-duration: .01ms !important; transition-duration: .08s !important; }
+.leve .blob, .leve #pattern { display: none !important; }
+.leve :is(.card, .activity, .panel, .sidebar, .navItem, button) { box-shadow: none !important; filter: none !important; }
+.leve body::before, .leve body::after { filter: none !important; }
+.leve { --bgBlur: 0px !important; }

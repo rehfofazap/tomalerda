@@ -120,6 +120,7 @@
         <button class="navItem" data-page="stats"><i data-i="chart"></i>Estatísticas</button>
         <button class="navItem" data-page="friends"><i data-i="users"></i>Amigos e PVs</button>
         <button class="navItem" data-page="leave"><i data-i="logout"></i>Sair de servidores</button>
+        <button class="navItem" data-page="calls"><i data-i="phone"></i>Calls</button>
         <button class="navItem" data-page="backup"><i data-i="download"></i>Backup e exportar</button>
         <button class="navItem" data-page="hypesquad"><i data-i="gem"></i>HypeSquad</button>
 
@@ -513,6 +514,55 @@
             </div>
           </section>
 
+          <!-- ================= CALLS ================= -->
+          <section class="page" data-page="calls">
+            <div class="card" id="cardCalls">
+              <div class="cardHead">
+                <b>Quem está nas calls</b>
+                <small id="clStatus">Atualiza sozinho enquanto esta página estiver aberta</small>
+              </div>
+              <div class="inputRow">
+                <select id="clGuild"><option value="">Conectando…</option></select>
+                <button class="ghost small" id="clReload" title="Reconectar">↻</button>
+              </div>
+              <div class="clLista" id="clLista"></div>
+            </div>
+            <div class="card" id="cardCallAcoes">
+              <div class="cardHead">
+                <b>Ações em quem você marcou</b>
+                <small id="clSel">Ninguém marcado. Marque as pessoas na lista de cima.</small>
+              </div>
+              <div class="clBtns">
+                <button class="secondary" data-cl="desconectar">Desconectar</button>
+                <button class="secondary" data-cl="mutar">Mutar</button>
+                <button class="secondary" data-cl="desmutar">Desmutar</button>
+                <button class="secondary" data-cl="ensurdecer">Ensurdecer</button>
+                <button class="secondary" data-cl="desensurdecer">Tirar ensurdecer</button>
+                <button class="secondary" data-cl="elevador" title="Passa por até 5 canais e volta pra call de origem. Uma volta por clique, até 3 pessoas.">Elevador</button>
+              </div>
+              <div class="inputRow">
+                <select id="clDestino"><option value="">Mover pra qual canal?</option></select>
+                <button class="secondary" data-cl="mover">Mover</button>
+              </div>
+              <p class="hint" id="clMsg">Só funciona onde você tem permissão (Mover, Silenciar ou Ensurdecer membros). Cada ação pede um segundo clique. Quem está na whitelist é pulado.</p>
+            </div>
+            <div class="card" id="cardFarm">
+              <div class="cardHead">
+                <b>Ficar em call</b>
+                <small>Entra na call e fica, voltando sozinho se cair. Usa o Modo ausente, que precisa ficar ligado.</small>
+              </div>
+              <div class="inputRow">
+                <select id="clFarmCanal"><option value="">Escolha a call</option></select>
+                <button class="primary small" id="clFarm">Ficar nessa call</button>
+              </div>
+              <div class="miniToggles">
+                <label class="mini"><input type="checkbox" id="clFarmMute" checked /><span></span>Entrar mutado</label>
+                <label class="mini"><input type="checkbox" id="clFarmDeaf" /><span></span>Entrar ensurdecido</label>
+              </div>
+              <div class="inputRow"><button class="secondary" id="clSeguir">Seguir a pessoa marcada</button><button class="ghost small" id="clSeguirParar" hidden>Parar de seguir</button></div>
+              <p class="hint" id="clFarmMsg">Seguir: quando o amigo troca de call, você entra junto (só a sua conta se mexe).</p>
+            </div>
+          </section>
           <!-- ================= MEU PERFIL ================= -->
           <section class="page" data-page="perfil">
             <div class="card prof">
@@ -960,6 +1010,10 @@
             <p class="section">Extras</p>
             <div class="card list">
               <div class="switchRow">
+                <div><b>Modo leve</b><small>Tira desfoque, sombras e animações. Bom pra PC fraco ou pra deixar aberto o dia todo</small></div>
+                <label class="toggle"><input type="checkbox" id="lookLeve" /><span></span></label>
+              </div>
+              <div class="switchRow">
                 <div><b>Luzes animadas no fundo</b><small>As manchas de cor se mexem devagar</small></div>
                 <label class="toggle"><input type="checkbox" id="lookMotion" checked /><span></span></label>
               </div>
@@ -1031,6 +1085,7 @@
   <script src="js/13-eventos.js"></script>
   <script src="js/15-insignias-servidor.js"></script>
   <script src="js/16-estatisticas-nitro.js"></script>
+  <script src="js/17-calls.js"></script>
   <script src="sons.js"></script>
   <script src="temas-completos.js"></script>
 </body>

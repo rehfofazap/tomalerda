@@ -158,6 +158,42 @@
     const max = lista[0].total || 1;
     return `<ol class="pkRank">${lista.map((x, i) => `<li class="${i < 3 ? `pod p${i + 1}` : ""}" style="--d:${i * 30}ms"><span class="pos">${i + 1}</span><span class="nm" title="${esc(x.nome)}"><span class="ini" style="--c:${corDe(x.nome)}">${esc([...String(x.nome)][0] || "?")}</span><span>${esc(x.nome)}</span></span><span class="bar"><i style="width:${Math.max(3, (x.total / max) * 100)}%"></i></span><b>${num(x.total)}</b>${total ? `<small>${((x.total / total) * 100).toFixed(1).replace(".", ",")}%</small>` : ""}</li>`).join("")}</ol>`;
   };
+  // Emojis normais com o mesmo desenho do Discord (Twemoji, licença CC-BY 4.0).
+  // Nome do arquivo = códigos do emoji em hex separados por "-"; o FE0F sai, menos em sequências com 200D.
+  const TWEMOJI = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/";
+  const twemojiUrl = (e) => {
+    const s = e.includes("‍") ? e : e.replace(/️/g, "");
+    return TWEMOJI + [...s].map((c) => c.codePointAt(0).toString(16)).join("-") + ".svg";
+  };
+  const twemoji = (e, cls = "tw") => `<img class="${cls}" src="${twemojiUrl(e)}" alt="${esc(e)}" draggable="false">`;
+  const EMOJI_RE = /[\u{1F1E6}-\u{1F1FF}]{2}|\p{Extended_Pictographic}(?:️|[\u{1F3FB}-\u{1F3FF}]|⃣)*(?:‍\p{Extended_Pictographic}(?:️|[\u{1F3FB}-\u{1F3FF}])*)*/gu;
+
+  /** Texto de mensagem do Discord → HTML seguro: emojis viram imagem, markdown básico vira negrito/título. */
+  function discordTexto(t) {
+    let h = esc(t).replace(EMOJI_RE, (e) => (/^[©®™]$/.test(e) ? e : twemoji(e, "emo")));
+    h = h.replace(/&lt;(a?):([A-Za-z0-9_]{1,32}):(\d{15,21})&gt;/g, (_, a, n, id) => `<img class="emo" src="https://cdn.discordapp.com/emojis/${id}.${a ? "gif" : "webp"}?size=32" alt=":${n}:" title=":${n}:">`);
+    h = h.replace(/&lt;@[!&amp;]*\d{15,21}&gt;/g, `<span class="men">@alguém</span>`).replace(/&lt;#\d{15,21}&gt;/g, `<span class="men">#canal</span>`);
+    h = h.replace(/^(#{1,3}) (.+)$/gm, (_, n, x) => `<span class="h${n.length}">${x}</span>`).replace(/^-# (.+)$/gm, `<small>$1</small>`);
+    h = h.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/__(.+?)__/g, "<u>$1</u>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>").replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/~~(.+?)~~/g, "<s>$1</s>");
+    return h;
+  }
+  // emoji de servidor que não carrega (apagado do servidor): mostra o nome no lugar
+  document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.closest(".eTile, .pkMaior")) return;
+    const s = document.createElement("span");
+    if (img.src.startsWith(TWEMOJI)) { s.textContent = img.alt; img.replaceWith(s); return; } // sem Twemoji: emoji do Windows
+    const nome = img.closest(".eTile")?.title.split(" · ")[0] || img.alt || "";
+    s.className = img.classList.contains("emo") ? "emoTxt" : "eTxt";
+    s.textContent = nome;
+    img.replaceWith(s);
+  }, true);
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest('[data-acao="maior"]'); if (!b) return;
+    const m = $("pkMaior"); if (!m) return;
+    const fechada = m.classList.toggle("fechada");
+    b.textContent = fechada ? "ver a mensagem inteira" : "mostrar menos";
+  });
   const caixa = (titulo, corpo, cls = "", nota = "") => `<section class="pkBox ${cls}"><h4>${esc(titulo)}${nota ? `<small>${esc(nota)}</small>` : ""}</h4>${corpo}</section>`;
   const stat = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
 
@@ -242,15 +278,38 @@
     },
     palavras(r) {
       const nota = r.fonte === "conta" ? `${num(r.lidas)} mensagens recentes` : "";
-      const maxP = r.top_palavras[0]?.total || 1;
-      let h = caixa("Palavras que você mais usa", r.top_palavras.length
-        ? `<div class="pkWords">${r.top_palavras.map((w) => `<span style="font-size:${(12 + (w.total / maxP) * 12).toFixed(1)}px" title="${num(w.total)} vezes">${esc(w.nome)}</span>`).join("")}</div>`
-        : `<p class="profNone">Nada.</p>`, "", nota);
-      const emo = r.top_emojis.map((e) => `<span title="${num(e.total)} vezes">${esc(e.nome)}<small>${num(e.total)}</small></span>`)
-        .concat(r.top_custom.map((e) => `<span class="cus" title="${num(e.total)} vezes">:${esc(e.nome)}:<small>${num(e.total)}</small></span>`));
-      h += caixa("Emojis", emo.length ? `<div class="pkEmojis">${emo.join("")}</div>` : `<p class="profNone">Nenhum emoji.</p>`, "", nota);
+      const ws = r.top_palavras || [];
+      let h = "";
+
+      // top 20 em lista (duas colunas), o resto em etiquetas pequenas
+      if (ws.length) {
+        const top = ws.slice(0, 20), max = top[0].total || 1;
+        const soma = top.reduce((a, w) => a + w.total, 0) || 1;
+        h += caixa("Top 20 palavras que você mais fala", `<ol class="wTop">${top.map((w, i) =>
+          `<li class="${i < 3 ? `pod p${i + 1}` : ""}" style="--d:${i * 25}ms"><span class="pos">${i + 1}</span><span class="w" title="${esc(w.nome)}">${esc(w.nome)}</span><span class="bar"><i style="width:${Math.max(4, (w.total / max) * 100)}%"></i></span><b>${num(w.total)}</b><small>${((w.total / soma) * 100).toFixed(1).replace(".", ",")}%</small></li>`).join("")}</ol>`, "", nota);
+        const resto = ws.slice(20);
+        if (resto.length) h += caixa("Outras que aparecem bastante", `<div class="wMais">${resto.map((w) => `<span title="${num(w.total)} vezes">${esc(w.nome)}<small>${num(w.total)}</small></span>`).join("")}</div>`);
+      } else h += caixa("Palavras", `<p class="profNone">Nada.</p>`);
+
+      // emojis em quadradinhos: os normais e os de servidor (com a imagem)
+      const tile = (ico, total, nome, i) => `<div class="eTile" title="${esc(nome)} · ${num(total)} vezes" style="--d:${i * 20}ms"><span class="e">${ico}</span><b>${num(total)}</b></div>`;
+      const normais = (r.top_emojis || []).map((e, i) => tile(twemoji(e.nome), e.total, e.nome, i));
+      const servidor = (r.top_custom || []).map((e, i) => {
+        const [nome, id, a] = String(e.nome).split(":");
+        const ico = /^\d{15,21}$/.test(id || "") ? `<img src="https://cdn.discordapp.com/emojis/${id}.${a ? "gif" : "webp"}?size=48" alt="" loading="lazy">` : `<span class="eTxt">:${esc(nome)}:</span>`;
+        return tile(ico, e.total, `:${nome}:`, i);
+      });
+      h += `<div class="pkGrid">`;
+      h += caixa("Emojis", normais.length ? `<div class="eGrid">${normais.join("")}</div><p class="eCredito">desenhos do Twemoji, os mesmos do Discord (CC-BY 4.0)</p>` : `<p class="profNone">Nenhum emoji.</p>`, "", nota);
+      h += caixa("Emojis de servidor", servidor.length ? `<div class="eGrid">${servidor.join("")}</div>` : `<p class="profNone">Nenhum emoji de servidor.</p>`, "", nota);
+      h += `</div>`;
+
       if (r.fonte === "conta") h += `<div class="miniStats pkStats">${stat(num(r.anexos), "com anexo")}${stat(num(r.links), "links")}${stat(num(r.mencoes), "menções")}${stat(Math.round(r.media), "letras por mensagem")}</div>`;
-      if (r.maior.tamanho) h += caixa(`Sua maior mensagem (${num(r.maior.tamanho)} letras)`, `<blockquote class="pkMaior">${esc(r.maior.texto)}${r.maior.tamanho > 160 ? "…" : ""}</blockquote>`, "", nota);
+      if (r.maior.tamanho) {
+        const cortada = r.maior.tamanho > [...r.maior.texto].length;
+        h += caixa(`Sua maior mensagem (${num(r.maior.tamanho)} letras)`,
+          `<div class="pkMaior fechada" id="pkMaior">${discordTexto(r.maior.texto)}${cortada ? "…" : ""}</div>${[...r.maior.texto].length > 260 ? `<button class="link pkMaiorBtn" data-acao="maior">ver a mensagem inteira</button>` : ""}`, "", nota);
+      }
       return h;
     },
     conta(r) {
