@@ -19,9 +19,9 @@ PVs, servidores, palavra-chave, mídias e pacote de dados, num app leve pra Wind
 
 <br>
 
-### [⬇️ Baixar a última versão](https://github.com/rehfofazap/tomalerda/releases/latest)
+### [⬇️ Baixar pro Windows](https://github.com/rehfofazap/tomalerda/releases/latest) &nbsp;•&nbsp; [🍎 Baixar pro Mac](https://github.com/rehfofazap/tomalerda/releases/latest)
 
-<sub>Windows 10 e 11 • Instalador de 4 MB • Atualiza sozinho<br>Mac (Apple Silicon e Intel) • <code>.dmg</code> universal, sem atualização automática ainda</sub>
+<sub>Windows 10 e 11 • Instalador de 4 MB • Atualiza sozinho<br>Mac (Apple Silicon e Intel) • <code>.dmg</code> universal, <a href="#-no-mac">como abrir no Mac</a></sub>
 
 <br><br>
 
