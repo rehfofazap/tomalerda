@@ -1,54 +1,64 @@
 {
-    "$schema":  "https://schema.tauri.app/config/2",
-    "productName":  "tomalerda",
-    "version":  "0.1.34",
-    "identifier":  "com.tomalerda.app",
-    "build":  {
-                  "frontendDist":  "../src"
-              },
-    "app":  {
-                "withGlobalTauri":  true,
-                "windows":  [
-                                {
-                                    "title":  "tomalerda",
-                                    "width":  1280,
-                                    "height":  820,
-                                    "minWidth":  980,
-                                    "minHeight":  640,
-                                    "backgroundColor":  "#00000000",
-                                    "decorations":  false,
-                                    "shadow":  false,
-                                    "transparent":  true,
-                                    "additionalBrowserArgs":  "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
-                                }
-                            ],
-                "security":  {
-                                 "csp":  "default-src \u0027self\u0027; style-src \u0027self\u0027 \u0027unsafe-inline\u0027; img-src \u0027self\u0027 https://cdn.discordapp.com https://cdn.jsdelivr.net data: blob:; connect-src ipc: http://ipc.localhost https://discord.tomalerda.com wss://gateway.discord.gg wss://*.discord.gg; object-src \u0027none\u0027; base-uri \u0027none\u0027; frame-src \u0027none\u0027; form-action \u0027none\u0027"
-                             }
-            },
-    "bundle":  {
-                   "active":  true,
-                   "targets":  "all",
-                   "icon":  [
-                                "icons/32x32.png",
-                                "icons/128x128.png",
-                                "icons/128x128@2x.png",
-                                "icons/icon.png",
-                                "icons/icon.ico"
-                            ],
-                   "createUpdaterArtifacts":  true,
-                   "windows":  { "nsis":  { "installerIcon":  "icons/icon.ico" } }
-               },
-    "plugins":  {
-                    "updater":  {
-                                    "pubkey":  "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDRCQzY3OENDNUM5M0I3REUKUldUZXQ1TmN6SGpHUzdYRGNORjFiTndjb3JiSStnOVdnZHppSzZ4b2MvMjhVb0ZiSTRrRk5EMGsK",
-                                    "endpoints":  [
-                                                      "https://tomalerda.com/download/latest.json",
-          "https://rehbet.com.br/tomalerda/latest.json"
-                                                  ],
-                                    "windows":  {
-                                                    "installMode":  "passive"
-                                                }
-                                }
-                }
+    "$schema": "https://schema.tauri.app/config/2",
+    "productName": "tomalerda",
+    "version": "0.1.34",
+    "identifier": "com.tomalerda.app",
+    "build": {
+        "frontendDist": "../src"
+    },
+    "app": {
+        "withGlobalTauri": true,
+        "windows": [
+            {
+                "title": "tomalerda",
+                "width": 1280,
+                "height": 820,
+                "minWidth": 980,
+                "minHeight": 640,
+                "backgroundColor": "#00000000",
+                "decorations": false,
+                "shadow": false,
+                "transparent": true,
+                "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+            }
+        ],
+        "security": {
+            "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://cdn.discordapp.com https://cdn.jsdelivr.net data: blob:; connect-src ipc: http://ipc.localhost https://discord.tomalerda.com wss://gateway.discord.gg wss://*.discord.gg; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'"
+        },
+        "macOSPrivateApi": true
+    },
+    "bundle": {
+        "active": true,
+        "targets": "all",
+        "icon": [
+            "icons/32x32.png",
+            "icons/128x128.png",
+            "icons/128x128@2x.png",
+            "icons/icon.png",
+            "icons/icon.ico",
+            "icons/icon.icns"
+        ],
+        "createUpdaterArtifacts": true,
+        "windows": {
+            "nsis": {
+                "installerIcon": "icons/icon.ico"
+            }
+        },
+        "macOS": {
+            "minimumSystemVersion": "10.15",
+            "signingIdentity": "-"
+        }
+    },
+    "plugins": {
+        "updater": {
+            "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDRCQzY3OENDNUM5M0I3REUKUldUZXQ1TmN6SGpHUzdYRGNORjFiTndjb3JiSStnOVdnZHppSzZ4b2MvMjhVb0ZiSTRrRk5EMGsK",
+            "endpoints": [
+                "https://tomalerda.com/download/latest.json",
+                "https://rehbet.com.br/tomalerda/latest.json"
+            ],
+            "windows": {
+                "installMode": "passive"
+            }
+        }
+    }
 }

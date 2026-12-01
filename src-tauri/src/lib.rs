@@ -126,6 +126,15 @@ fn abrir_no_navegador(url: &str) {
         let (op, alvo) = (w("open"), w(url));
         unsafe { ShellExecuteW(std::ptr::null_mut(), op.as_ptr(), alvo.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL) };
     }
+    // Só endereços https: o texto vem da tela e nunca vira argumento de comando
+    #[cfg(target_os = "macos")]
+    if url.starts_with("https://") {
+        let _ = std::process::Command::new("open").arg(url).spawn();
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    if url.starts_with("https://") {
+        let _ = std::process::Command::new("xdg-open").arg(url).spawn();
+    }
 }
 
 fn show_main(app: &AppHandle) {

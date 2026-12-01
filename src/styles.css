@@ -1939,3 +1939,6 @@ img.bdg.falhou { visibility: hidden; }
 .clBtns { gap: 10px !important; margin-bottom: 4px !important; }
 #cardCalls .inputRow { gap: 10px; }
 #cardCallAcoes .hint, #cardFarm .hint { margin-top: 12px; }
+
+/* macOS: a aba VPN usa o WireSock, que só existe no Windows */
+.os-mac .navItem[data-page="vpn"], .os-mac [data-go="vpn"] { display: none !important; }
