@@ -5,7 +5,7 @@
 # tomalerda
 
 Apaga suas mensagens do Discord sem ficar clicando uma por uma.<br>
-PVs, servidores, palavra-chave, mídias e pacote de dados, num app leve pra Windows.
+PVs, servidores, palavra-chave, mídias e pacote de dados, num app leve pra Windows e Mac.
 
 <br>
 
@@ -21,7 +21,7 @@ PVs, servidores, palavra-chave, mídias e pacote de dados, num app leve pra Wind
 
 ### [⬇️ Baixar a última versão](https://github.com/rehfofazap/tomalerda/releases/latest)
 
-<sub>Windows 10 e 11 • Instalador de 4 MB • Atualiza sozinho</sub>
+<sub>Windows 10 e 11 • Instalador de 4 MB • Atualiza sozinho<br>Mac (Apple Silicon e Intel) • <code>.dmg</code> universal, sem atualização automática ainda</sub>
 
 <br><br>
 
@@ -195,6 +195,28 @@ Ao instalar, o **SmartScreen** pode mostrar "o Windows protegeu o computador" e 
 **Pra instalar mesmo assim:** clique em **Mais informações → Executar assim mesmo**.
 
 **Pra conferir se o arquivo é o original:** cada release traz o SHA-256 do instalador nas notas. No PowerShell, rode `Get-FileHash .\tomalerda_x.x.x_x64-setup.exe` e compare com o das notas.
+
+<br>
+
+## 🍎 No Mac
+
+Tem versão pra Mac, um `.dmg` só que serve pros chips da Apple (M1, M2, M3) e pros Macs com Intel. Baixe o `tomalerda_x.x.x_universal.dmg` na [página de versões](https://github.com/rehfofazap/tomalerda/releases/latest).
+
+> [!IMPORTANT]
+> O app **não tem assinatura da Apple** (ela custa US$ 99 por ano e o tomalerda é grátis). Por isso o Mac avisa na primeira vez que você abre. É esperado.
+
+**Pra abrir:**
+
+1. Abra o `.dmg` e arraste o **tomalerda** pra pasta **Aplicativos**.
+2. Tente abrir. O Mac vai dizer que não pôde verificar o app. Pode fechar o aviso.
+3. Vá em **Ajustes do Sistema → Privacidade e Segurança**, role até o fim e clique em **Abrir mesmo assim** (macOS 15 ou mais novo). Em versões mais antigas, é só clicar com o botão direito no app e escolher **Abrir**.
+4. Se aparecer "o app está danificado", abra o Terminal e rode: `xattr -dr com.apple.quarantine /Applications/tomalerda.app`
+
+Depois da primeira vez ele abre normal.
+
+**O que muda no Mac:** a aba **VPN** e os atalhos do tema XP não existem (dependem do Windows). O token fica no **Keychain** do Mac. Ainda não atualiza sozinho: pra atualizar, baixe o `.dmg` novo.
+
+**Pra conferir o arquivo:** o SHA-256 vem nas notas de cada release. No Terminal, `shasum -a 256 ~/Downloads/tomalerda_*_universal.dmg`.
 
 <br>
 
