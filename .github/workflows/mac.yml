@@ -30,7 +30,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Compilar (universal: M1/M2/M3 e Intel)
+      - name: "Compilar (universal, M1/M2/M3 e Intel)"
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
