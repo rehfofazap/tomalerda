@@ -5,6 +5,18 @@
 
 const NOVIDADES = [
   {
+    v: "0.1.35", data: "2026-12-14",
+    novidades: [],
+    correcoes: [
+      ["Apagar PV com todos os amigos", "parava no primeiro amigo que dava erro (bloqueou você, conta apagada, captcha) e não apagava nada. Agora pula só esse amigo e segue. Também reaproveita os PVs que já estão abertos em vez de abrir de novo, o que evita o Discord pedir captcha."],
+      ["PVs e DMs abertas", "uma conversa com erro não para mais as outras."],
+      ["Atalho do Início", "PV com todos os amigos agora leva direto pra opção."],
+    ],
+    melhorias: [
+      ["Abrindo PVs", "enquanto abre os PVs com os amigos aparece quantos faltam, com a barra andando."],
+    ],
+  },
+  {
     v: "0.1.34", data: "2026-11-30",
     novidades: [
       ["Tema completo Blocos", "no estilo dos jogos de blocos: HUD com corações (caem quando dá erro), armadura (VPN ligada), comida (gasta enquanto limpa) e nível (itens feitos), barra verde de experiência = progresso, 9 espaços de atalho (teclas 1 a 9 ou a rodinha), painéis cinza de crafting, letreiro de pedra na abertura e um gatinho dormindo no registro. Dá pra trocar o logo e o fundo pelas suas imagens. Cores Grama, Caverna e Neve."],

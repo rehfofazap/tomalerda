@@ -22,7 +22,7 @@ function showProgress(p) {
   $("lDeleted").textContent = p.dryRun ? "encontradas" : "feitas";
   state.lastP = p;
   // várias conversas: mostra em qual está (ex.: "PVs e DMs abertas · 6/14")
-  if (state.current) $("taskLabel").textContent = p.steps > 0 && p.step > 0 && !p.counting ? `${state.current.label} · ${p.step}/${p.steps}` : state.current.label;
+  if (state.current) $("taskLabel").textContent = p.steps > 0 && p.step > 0 && !p.counting && !p.opening ? `${state.current.label} · ${p.step}/${p.steps}` : state.current.label;
   // o tempo restante conta a partir de quando terminou de contar as mensagens
   if (p.counting) state.countingSeen = true;
   else if (state.countingSeen && !state.delStart) state.delStart = Date.now();
@@ -30,7 +30,8 @@ function showProgress(p) {
   const n = (x) => Number(x || 0).toLocaleString("pt-BR");
   const total = p.grandTotal != null ? p.grandTotal : !p.steps ? p.total : null;
   const cl = $("countLine");
-  if (p.counting) cl.innerHTML = `Contando suas mensagens… <b>${n(p.step)}/${n(p.steps)}</b> conversas · <b>${n(p.grandTotal)}</b> achadas`;
+  if (p.opening) cl.innerHTML = `Abrindo os PVs com seus amigos… <b>${n(p.step)}/${n(p.steps)}</b>`;
+  else if (p.counting) cl.innerHTML = `Contando suas mensagens… <b>${n(p.step)}/${n(p.steps)}</b> conversas · <b>${n(p.grandTotal)}</b> achadas`;
   else if (total != null) cl.innerHTML = `<b>${n(p.deleted)}</b> de <b>${n(total)}</b> mensage${total === 1 ? "m apagada" : "ns apagadas"}`;
   else if (state.running) cl.innerHTML = `<b>${n(p.deleted)}</b> apagada${p.deleted === 1 ? "" : "s"}`;
   else cl.textContent = "";
@@ -62,7 +63,7 @@ function fmtDur(ms) {
 function showEta() {
   const p = state.lastP;
   if (!state.running || !p || !state.taskStart) { $("eta").textContent = ""; $("rate").textContent = ""; return; }
-  if (p.counting) { $("eta").textContent = "contando antes de apagar…"; $("rate").textContent = ""; return; }
+  if (p.counting || p.opening) { $("eta").textContent = p.opening ? "abrindo PVs antes de apagar…" : "contando antes de apagar…"; $("rate").textContent = ""; return; }
   const el = Date.now() - (state.delStart || state.taskStart);
   const done = p.deleted + p.skipped;
   const perMin = el > 5000 && done ? (done / el) * 60000 : 0;

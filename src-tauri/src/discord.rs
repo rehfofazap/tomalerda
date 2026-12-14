@@ -13,6 +13,7 @@ use tauri::{AppHandle, Emitter};
 pub(crate) const API: &str = "https://discord.com/api/v10";
 const DISCORD_EPOCH_MS: i64 = 1_420_070_400_000;
 pub(crate) const CANCELLED: &str = "__cancelled__";
+const CAPTCHA: &str = "O Discord pediu captcha";
 
 // ---------------------------------------------------------------------------
 // Tipos trocados com o frontend
@@ -101,6 +102,8 @@ pub struct Progress {
     pub grand_total: Option<u64>,
     /// Ainda contando as mensagens antes de começar a apagar.
     pub counting: bool,
+    /// PV com todos os amigos: abrindo os PVs que ainda não estavam abertos.
+    pub opening: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -152,8 +155,6 @@ struct PartialGuild {
 
 #[derive(Debug, Deserialize)]
 struct Relationship {
-    #[serde(rename = "type")]
-    kind: u8,
     user: User,
 }
 
@@ -414,15 +415,70 @@ impl Client {
 
     /// Abre (ou reaproveita) a DM com um usuário e devolve o ID do canal.
     async fn open_dm(&self, user_id: &str, cancel: &AtomicBool) -> Result<String, String> {
-        let body = serde_json::json!({ "recipient_id": user_id });
+        // conta de usuário: o app do Discord manda {"recipients":[id]}; bot usa recipient_id
+        let body = if self.auth.starts_with("Bot ") {
+            serde_json::json!({ "recipient_id": user_id })
+        } else {
+            serde_json::json!({ "recipients": [user_id] })
+        };
         let (status, text) = self
             .send_body(Method::POST, &format!("{API}/users/@me/channels"), Some(&body), cancel)
             .await?;
         if !status.is_success() {
+            if text.contains("captcha") {
+                return Err(format!("{CAPTCHA} (HTTP {})", status.as_u16()));
+            }
             return Err(format!("HTTP {}: {}", status.as_u16(), discord_error(&text)));
         }
         let ch: DmChannel = serde_json::from_str(&text).map_err(|e| e.to_string())?;
         Ok(ch.id)
+    }
+
+    /// Lista de amigos (relationship tipo 1). Lê entrada por entrada: uma que venha
+    /// num formato diferente é ignorada em vez de derrubar a lista inteira.
+    pub(crate) async fn friends(&self, cancel: &AtomicBool) -> Result<Vec<User>, String> {
+        let rels: Vec<Value> = self.get_json(&format!("{API}/users/@me/relationships"), cancel).await?;
+        Ok(rels
+            .into_iter()
+            .filter(|r| r.get("type").and_then(|t| t.as_u64()) == Some(1))
+            .filter_map(|r| {
+                let mut u = r.get("user").cloned()?;
+                // sem username (raro) vira o próprio ID, pra não perder o amigo
+                if u.get("username").and_then(|n| n.as_str()).is_none() {
+                    let id = u.get("id")?.as_str()?.to_string();
+                    u["username"] = Value::String(id);
+                }
+                serde_json::from_value::<User>(u).ok()
+            })
+            .collect())
+    }
+
+    /// PVs 1:1 já abertos: id da pessoa → id do PV.
+    async fn open_dm_map(&self, cancel: &AtomicBool) -> HashMap<String, String> {
+        let dms: Vec<Value> = self
+            .get_json(&format!("{API}/users/@me/channels"), cancel)
+            .await
+            .unwrap_or_default();
+        let mut map = HashMap::new();
+        for d in dms {
+            if d.get("type").and_then(|t| t.as_u64()) != Some(1) {
+                continue;
+            }
+            let Some(ch) = d.get("id").and_then(|v| v.as_str()) else { continue };
+            // a API às vezes manda recipients (objetos) e às vezes recipient_ids
+            let ids: Vec<String> = match d.get("recipients").and_then(|r| r.as_array()) {
+                Some(a) => a.iter().filter_map(|u| u.get("id").and_then(|i| i.as_str()).map(String::from)).collect(),
+                None => d
+                    .get("recipient_ids")
+                    .and_then(|r| r.as_array())
+                    .map(|a| a.iter().filter_map(|i| i.as_str().map(String::from)).collect())
+                    .unwrap_or_default(),
+            };
+            for uid in ids {
+                map.insert(uid, ch.to_string());
+            }
+        }
+        map
     }
 
     /// Pedido avulso à API (modo ausente e HypeSquad). Só aceita as poucas
@@ -618,6 +674,8 @@ impl Job {
         let frac = p.total.filter(|t| *t > 0).map(|t| (done.saturating_sub(p.conv_base) as f64 / t as f64).min(1.0));
         p.percent = if p.counting {
             Some(0.0)
+        } else if p.opening {
+            Some((p.step.saturating_sub(1)) as f64 / p.steps.max(1) as f64 * 100.0)
         } else if let Some(g) = p.grand_total.filter(|g| *g > 0) {
             Some((done as f64 / g as f64 * 100.0).min(100.0))
         } else if p.steps > 0 {
@@ -862,10 +920,16 @@ impl Job {
         for (i, (id, label)) in chans.into_iter().enumerate() {
             self.progress.step = i as u64 + 1;
             emit_log(&self.app, "info", format!("→ DM com {label}"));
-            if self.wants_keyword_search() {
-                self.keyword_search_in(&id).await?;
+            // uma conversa com erro (ex.: sem acesso) não para as outras
+            let r = if self.wants_keyword_search() {
+                self.keyword_search_in(&id).await
             } else {
-                self.clean_channel(&id).await?;
+                self.clean_channel(&id).await
+            };
+            match r {
+                Err(e) if e == CANCELLED || e.starts_with("Token inválido") => return Err(e),
+                Err(e) => emit_log(&self.app, "warn", format!("DM com {label} pulada: {e}")),
+                Ok(()) => {}
             }
         }
         if self.cfg.close_after {
@@ -893,27 +957,80 @@ impl Job {
     /// Abre a DM com cada amigo e limpa.
     async fn run_friends(&mut self) -> Result<(), String> {
         self.require_user_token()?;
-        let rels: Vec<Relationship> = self
-            .client
-            .get_json(&format!("{API}/users/@me/relationships"), &self.cancel)
-            .await?;
-        let friends: Vec<User> = rels.into_iter().filter(|r| r.kind == 1).map(|r| r.user).collect();
+        let friends = self.client.friends(&self.cancel).await?;
         emit_log(&self.app, "info", format!("{} amigos encontrados.", friends.len()));
-        // abre (ou reaproveita) o PV com cada amigo
+        if friends.is_empty() {
+            return Ok(());
+        }
+        // reaproveita os PVs que já estão abertos; só abre PV novo com quem não tem
+        // (abrir PV à toa é o que faz o Discord pedir captcha)
+        let open = self.client.open_dm_map(&self.cancel).await;
         let mut chans = Vec::new();
         let mut friend_of: HashMap<String, String> = HashMap::new(); // PV → id do amigo
+        let mut to_open: Vec<User> = Vec::new();
         for f in friends {
             if self.whitelisted(&f.id) {
                 emit_log(&self.app, "warn", format!("Whitelist, pulando: {}", f.username));
                 continue;
             }
-            let channel_id = self.client.open_dm(&f.id, &self.cancel).await?;
-            if self.whitelisted(&channel_id) {
+            match open.get(&f.id) {
+                Some(ch) if self.whitelisted(ch) => {
+                    emit_log(&self.app, "warn", format!("Whitelist, pulando: {}", f.username));
+                }
+                Some(ch) => {
+                    friend_of.insert(ch.clone(), f.id.clone());
+                    chans.push((ch.clone(), f.username));
+                }
+                None => to_open.push(f),
+            }
+        }
+        emit_log(&self.app, "info", format!("{} já com PV aberto, {} pra abrir.", chans.len(), to_open.len()));
+        // abrir PV: um que falhe (bloqueou, conta apagada) não para o resto
+        let n_open = to_open.len() as u64;
+        let mut failed = 0u64;
+        let mut captcha = false;
+        for (i, f) in to_open.into_iter().enumerate() {
+            if captcha {
+                failed += 1;
                 continue;
             }
-            friend_of.insert(channel_id.clone(), f.id.clone());
-            chans.push((channel_id, f.username));
-            sleep_cancellable(Duration::from_millis(250), &self.cancel).await?;
+            self.progress.opening = true;
+            self.progress.step = i as u64 + 1;
+            self.progress.steps = n_open;
+            self.emit_progress();
+            match self.client.open_dm(&f.id, &self.cancel).await {
+                Ok(ch) => {
+                    if !self.whitelisted(&ch) {
+                        friend_of.insert(ch.clone(), f.id.clone());
+                        chans.push((ch, f.username));
+                    }
+                }
+                Err(e) if e == CANCELLED || e.starts_with("Token inválido") => return Err(e),
+                Err(e) => {
+                    failed += 1;
+                    if e.starts_with(CAPTCHA) {
+                        // insistir só piora (pode travar a conta): para de abrir e segue com o que tem
+                        captcha = true;
+                        emit_log(&self.app, "warn", format!("{e}: parei de abrir PVs novos e sigo com os que já estão abertos."));
+                    } else {
+                        emit_log(&self.app, "warn", format!("Não deu pra abrir o PV com {}: {e}", f.username));
+                    }
+                }
+            }
+            sleep_cancellable(Duration::from_millis(self.cfg.delay_ms.max(800)), &self.cancel).await?;
+        }
+        self.progress.opening = false;
+        self.progress.step = 0;
+        if failed > 0 {
+            emit_log(
+                &self.app,
+                "warn",
+                format!("{failed} amigo{} sem PV aberto, pulado{}.", if failed == 1 { "" } else { "s" }, if failed == 1 { "" } else { "s" }),
+            );
+        }
+        if chans.is_empty() {
+            emit_log(&self.app, "warn", "Nenhum PV com amigo pra limpar.");
+            return Ok(());
         }
         let all: Vec<(String, String)> = chans.clone();
         let chans = self.precount(chans).await?;
@@ -921,10 +1038,16 @@ impl Job {
         for (i, (id, label)) in chans.into_iter().enumerate() {
             self.progress.step = i as u64 + 1;
             emit_log(&self.app, "info", format!("→ DM com {label}"));
-            if self.wants_keyword_search() {
-                self.keyword_search_in(&id).await?;
+            // um PV com erro (ex.: sem acesso) não para os outros
+            let r = if self.wants_keyword_search() {
+                self.keyword_search_in(&id).await
             } else {
-                self.clean_channel(&id).await?;
+                self.clean_channel(&id).await
+            };
+            match r {
+                Err(e) if e == CANCELLED || e.starts_with("Token inválido") => return Err(e),
+                Err(e) => emit_log(&self.app, "warn", format!("PV com {label} pulado: {e}")),
+                Ok(()) => {}
             }
         }
         // "remover amizade": depois de apagar todos os PVs, desfaz cada amizade
@@ -1149,11 +1272,7 @@ impl Job {
 
     async fn run_remove_friends(&mut self) -> Result<(), String> {
         self.require_user_token()?;
-        let rels: Vec<Relationship> = self
-            .client
-            .get_json(&format!("{API}/users/@me/relationships"), &self.cancel)
-            .await?;
-        let friends: Vec<User> = rels.into_iter().filter(|r| r.kind == 1).map(|r| r.user).collect();
+        let friends = self.client.friends(&self.cancel).await?;
         self.progress.total = Some(friends.len() as u64);
         emit_log(&self.app, "info", format!("{} amigos encontrados.", friends.len()));
         for f in friends {
